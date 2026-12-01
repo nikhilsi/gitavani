@@ -1,14 +1,19 @@
 import SwiftUI
 
 /// The chapter's reading view (docs/reading-view-spec.md 4): the header, the translation menu, then every
-/// verse top to bottom with one translation. Tapping a verse opens the verse screen.
+/// verse top to bottom with one translation. Tapping a verse opens the verse screen. The player at the
+/// bottom plays the chapter and highlights the verse being recited (spec 5).
 struct ChapterDetailView: View {
     let chapterNumber: Int
     let dataService: GitaDataService
     let themeManager: ThemeManager
     let settings: AppSettings
     let readingProgress: ReadingProgress
+    let chapterPlayer: ChapterPlayer
     @Binding var navigationPath: NavigationPath
+
+    @AppStorage("followAlong") private var follow = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var theme: AppTheme { themeManager.currentTheme }
 
@@ -28,12 +33,14 @@ struct ChapterDetailView: View {
     private let initialTop: String?
 
     init(chapterNumber: Int, initialVerse: Int?, dataService: GitaDataService, themeManager: ThemeManager,
-         settings: AppSettings, readingProgress: ReadingProgress, navigationPath: Binding<NavigationPath>) {
+         settings: AppSettings, readingProgress: ReadingProgress, chapterPlayer: ChapterPlayer,
+         navigationPath: Binding<NavigationPath>) {
         self.chapterNumber = chapterNumber
         self.dataService = dataService
         self.themeManager = themeManager
         self.settings = settings
         self.readingProgress = readingProgress
+        self.chapterPlayer = chapterPlayer
         _navigationPath = navigationPath
         initialTop = initialVerse.map { "BG\(chapterNumber).\($0)" }
     }
@@ -56,6 +63,27 @@ struct ChapterDetailView: View {
     }
 
     private var isSearching: Bool { searchPresented && ReadingLogic.isSearching(debouncedSearchText) }
+
+    // MARK: - Player state (spec 5.1, 5.2)
+
+    private var verseIds: [String] { chapterVerses.map(\.id) }
+
+    private var isLoaded: Bool { chapterPlayer.isLoaded(chapter: chapterNumber) }
+
+    private var isPlaying: Bool { isLoaded && chapterPlayer.isPlaying }
+
+    /// Where Play starts when nothing is loaded: verse 1 after the chapter played to its end, else the verse
+    /// at the top of the screen.
+    private var startIndex: Int {
+        chapterPlayer.endedChapter == chapterNumber ? 0 : ReadingLogic.startIndex(top: top, verseIds: verseIds)
+    }
+
+    /// "Verse 47 of 72": the verse playing or paused, else the one Play starts from.
+    private var positionText: String {
+        let index = (isLoaded ? chapterPlayer.position : nil) ?? startIndex
+        let number = chapterVerses.indices.contains(index) ? chapterVerses[index].verse : index + 1
+        return "Verse \(number) of \(chapterVerses.count)"
+    }
 
     /// English default: transliteration title, Hindi meaning subtitle.
     /// Hindi default: Sanskrit name title, English meaning subtitle.
@@ -99,6 +127,22 @@ struct ChapterDetailView: View {
         }
         .scrollPosition(id: $top, anchor: .top)
         .background(theme.backgroundColor)
+        .safeAreaInset(edge: .bottom) {
+            if !searchPresented && !chapterVerses.isEmpty {
+                PlayerBarView(
+                    player: chapterPlayer,
+                    positionText: positionText,
+                    isPlaying: isPlaying,
+                    canGoNext: ReadingLogic.nextIndex(current: (isLoaded ? chapterPlayer.position : nil) ?? startIndex,
+                                                      count: chapterVerses.count) != nil,
+                    theme: theme,
+                    follow: $follow,
+                    onPlay: playTapped,
+                    onPrevious: { chapterPlayer.previous(chapter: chapterNumber, verseIds: verseIds, start: startIndex) },
+                    onNext: { chapterPlayer.next(chapter: chapterNumber, verseIds: verseIds, start: startIndex) }
+                )
+            }
+        }
         .searchable(text: $searchText, isPresented: $searchPresented, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search this chapter...")
         .task(id: searchText) {
@@ -110,6 +154,7 @@ struct ChapterDetailView: View {
         .onChange(of: searchPresented) { _, presented in
             if presented {
                 topBeforeSearch = top
+                chapterPlayer.unload()      // search stops playback (spec 4.5)
             } else {
                 debouncedSearchText = ""
                 let back = topBeforeSearch
@@ -117,8 +162,12 @@ struct ChapterDetailView: View {
                 Task { @MainActor in top = back }
             }
         }
-        .onChange(of: top) { _, id in savePlace(id) }
+        .onChange(of: top) { _, id in
+            if !isPlaying { savePlace(id) }      // while playing, the verse being recited is the place
+        }
+        .onChange(of: chapterPlayer.verseId) { _, id in recitedVerseChanged(id) }
         .onAppear { appear() }
+        .onDisappear { chapterPlayer.unload() }     // leaving the chapter in any direction stops it (spec 5.8)
         #if DEBUG
         .task { await runDebugAids() }
         #endif
@@ -182,6 +231,30 @@ struct ChapterDetailView: View {
         navigationPath.append(verse.id)
     }
 
+    // MARK: - Player (spec 5)
+
+    private func playTapped() {
+        if isPlaying {
+            chapterPlayer.pause()
+        } else {
+            chapterPlayer.play(chapter: chapterNumber, verseIds: verseIds, from: startIndex)
+        }
+    }
+
+    private func playFrom(_ verse: Verse) {
+        guard let index = verseIds.firstIndex(of: verse.id) else { return }
+        chapterPlayer.start(chapter: chapterNumber, verseIds: verseIds, at: index)
+    }
+
+    /// The verse being recited (or paused, or stepped to) changed: it's the reader's place, and Follow puts
+    /// it at the top of the screen (spec 4.6, 5.4).
+    private func recitedVerseChanged(_ id: String?) {
+        guard isLoaded, let id, let verse = dataService.verse(id: id) else { return }
+        readingProgress.update(chapter: verse.chapter, verse: verse.verse, screen: .chapter)
+        guard follow, !searchPresented else { return }
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { top = id }
+    }
+
     #if DEBUG
     /// Test aids for the simulator, which can't be tapped from a script. Once per launch:
     /// "-GVSearch <text>" opens search with that text, "-GVScrollTo BG2.30" scrolls as a reader would,
@@ -196,6 +269,10 @@ struct ChapterDetailView: View {
             args.firstIndex(of: flag).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
         }
         try? await Task.sleep(for: .seconds(1))
+        if args.contains("-GVPlay") && args.contains("-GVSearch") {
+            playTapped()
+            try? await Task.sleep(for: .seconds(2))
+        }
         if let text = value("-GVSearch") {
             searchPresented = true
             searchText = text
@@ -204,6 +281,14 @@ struct ChapterDetailView: View {
         if let id = value("-GVTapVerse"), let verse = dataService.verse(id: id) {
             try? await Task.sleep(for: .seconds(1))
             open(verse)
+        }
+        // "-GVPlay" presses Play. "-GVPlayerNext 2" presses Next twice after that.
+        if args.contains("-GVPlay") && !args.contains("-GVSearch") { playTapped() }
+        if let count = value("-GVPlayerNext").flatMap(Int.init) {
+            for _ in 0..<count {
+                try? await Task.sleep(for: .milliseconds(600))
+                chapterPlayer.next(chapter: chapterNumber, verseIds: verseIds, start: startIndex)
+            }
         }
     }
     #endif
@@ -298,15 +383,20 @@ struct ChapterDetailView: View {
     }
 
     private func verseRow(_ verse: Verse, shown: ReadingLogic.Shown?, showTransliteration: Bool) -> some View {
+        let isCurrent = isLoaded && chapterPlayer.verseId == verse.id
         let view = ReadingVerseView(verse: verse, shown: shown, showTransliteration: showTransliteration,
-                                    isCurrent: false, theme: theme, fontSize: settings.scaledFontSize)
+                                    isCurrent: isCurrent, theme: theme, fontSize: settings.scaledFontSize)
         return VStack(spacing: 0) {
             Button { open(verse) } label: { view }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    Button { playFrom(verse) } label: { Label("Play from This Verse", systemImage: "play") }
+                }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(view.spokenText)
                 .accessibilityHint("Opens the verse.")
-                .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(isCurrent ? [.isButton, .isSelected] : .isButton)
+                .accessibilityAction(named: "Play from This Verse") { playFrom(verse) }
             Divider()
                 .background(theme.secondaryTextColor.opacity(0.3))
                 .padding(.horizontal, 14)

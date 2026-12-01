@@ -14,6 +14,7 @@ struct ContentView: View {
     let readingProgress: ReadingProgress
     let audioService: AudioService
     let learnProgress: LearnProgress
+    let chapterPlayer: ChapterPlayer
 
     @State private var navigationPath = NavigationPath()
     @AppStorage("hasSeenOnboarding") private var hasSeenOnboarding = false
@@ -40,6 +41,7 @@ struct ContentView: View {
                         themeManager: themeManager,
                         settings: settings,
                         readingProgress: readingProgress,
+                        chapterPlayer: chapterPlayer,
                         navigationPath: $navigationPath
                     )
                 }
