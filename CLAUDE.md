@@ -54,8 +54,8 @@ Bundled JSON (gita_data.json, 35.6 MB)
         │
         ├── OnboardingView (first launch only)
         ├── ChapterListView (Home — book cover + chapter list)
-        ├── ChapterDetailView (Summary snippet + verse list)
-        ├── VerseDetailView (Reading screen — swipe between verses)
+        ├── ChapterDetailView (Reading view: every verse with its translation, listen and read along)
+        ├── VerseDetailView (The verse screen: one verse, swipe between verses)
         ├── SettingsView (Themes, font, language)
         └── HelpView (Feature guide)
 ```
@@ -200,7 +200,7 @@ GitaVani/
 5. ✅ GitaDataService — load and parse JSON
 6. ✅ ThemeManager + AppSettings — 4 themes + persistent settings
 7. ✅ ChapterListView — home screen with book cover header
-8. ✅ ChapterDetailView — read-more summary + verse list
+8. ✅ ChapterDetailView: read-more summary + verse list (the reading view since 1.2)
 9. ✅ VerseDetailView — main reading screen
 10. ✅ Verse navigation — DragGesture + prev/next buttons (cross-chapter)
 11. ✅ Settings screen — theme, font size, language, transliteration

@@ -1,5 +1,34 @@
 # Changelog
 
+## [1.2.0] - 2026-12-01 (iOS, in testing; Android later)
+
+The reading view and listen along, for iOS (docs/reading-view-spec.md). A tester asked for AmritBani's basic design: each verse with its English, read top to bottom. Android follows later (idea #670).
+
+- iOS 1.2 (build 9) is on Nikhil's iPhone. TestFlight with a public link waits for his go.
+
+### Added
+- The reading view (#666): a chapter opens with every verse top to bottom, each with its Sanskrit, the Roman letters when they're on, and one translation. Tap a verse for the verse screen.
+- A translator menu at the top of a chapter: English (6 translators) or Hindi (2). The defaults are A.C. Bhaktivedanta Swami Prabhupada and Swami Tejomayananda. Sri Shankaracharya, Sri Ramanuja and Sri Abhinav Gupta carry commentary-length text and stay on the verse screen.
+- A verse without the chosen translator shows the next one and names it under the text. BG12.3 and BG12.18, which have no Hindi, show their English.
+- Listen and read along (#669): Play at the bottom of a chapter plays its verses back to back. The verse being recited is highlighted with a bar in the margin, and the page follows it (Follow).
+- Speed from 0.25x to 2x with natural pitch, remembered (#512).
+- Background playback: the chapter keeps playing with the phone locked or another app in front, with play, pause, next and previous on the lock screen.
+- Word follow (#688): the word being recited lights up inside the highlighted verse. scripts/build_word_timings.py builds data/word_times.json from Apple's recognizer: 96.1% of lines have word times.
+- Continue Reading returns to the screen the reader was on: the chapter at that verse, or the verse screen.
+- Help entries for both, and scripts/check_theme_contrast.py for the four themes.
+
+### Changed
+- Search inside a chapter stays at the top and looks only at the text on screen.
+- The verse screen starts on the same default translators when none is chosen. In Hindi it used to start on Sri Shankaracharya's commentary-length text.
+- Opening GitaVani no longer stops other apps' music. The audio session starts when something plays.
+- The verse screen's Play pauses for a call or when headphones come out.
+- Help says "verse screen" for the single verse, names the real Read more button, and the app's text has no em dashes.
+- iOS 1.2 (build 9).
+
+### Fixed (before release, from the breaker passes)
+- 19 findings in the first pass (docs/reviews/reading-view-breaker.md), among them: Continue Reading to a verse losing the place, the page jumping after a text size change, and closing search not returning to the verse.
+- Placeholder entries and BG18.45's copy of 5.10's text no longer show in the reading view.
+
 ## [1.1.0] - 2026-11-11 (iOS live; Android not released yet)
 
 Word by word and Learn, on iOS and Android ([docs/chant-coach-spec.md](docs/chant-coach-spec.md)).

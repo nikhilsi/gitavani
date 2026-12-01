@@ -1,10 +1,31 @@
 # Current State
 
-**Last Updated**: November 11, 2026
+**Last Updated**: December 1, 2026
 
 ## Status: iOS Live on the App Store / Android Live on F-Droid and GitHub (Google Play not public yet)
 
 All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.1.0 (Word by word and Learn) has been live on the App Store since Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. Android 1.1.0 is built and waits for Nikhil's go.
+
+iOS 1.2 (build 9), the reading view and listen along, is built and on Nikhil's iPhone (Dec 1, 2026). TestFlight waits for his go.
+
+### 1.2: The Reading View and Listen Along (iOS)
+
+Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-review.md and docs/reviews/reading-view-breaker.md.
+
+- [x] The chapter screen is the reading view: every verse with its Sanskrit, Roman letters and one translation (#666)
+- [x] Translator menu: 6 English and 2 Hindi translators, defaults Prabhupada and Tejomayananda, a named fallback
+- [x] Search inside a chapter at the top, over the text on screen
+- [x] Continue Reading returns to the chapter or the verse screen, whichever the reader was on
+- [x] Listen and read along (#669): verses back to back, the verse highlighted, Follow, speed 0.25x to 2x (#512)
+- [x] Background playback with lock-screen controls
+- [x] Word follow (#688): word_times.json from Apple's recognizer, 96.1% of lines timed
+- [x] ReadingLogic tests (26, in ios/ReadingLogicTests) and scripts/check_theme_contrast.py
+- [x] Independent spec review (22 findings) and breaker pass (20 findings), all answered
+- [x] Help entries, em dashes gone from the app's text
+- [x] Nikhil's iPhone check (Dec 1): playing on, the lock screen, word follow, calls and AirPods
+- [ ] Second breaker pass on background playback and word follow
+- [ ] TestFlight with a public link (Nikhil's go)
+- [ ] Android (idea #670)
 
 ### What's Done
 

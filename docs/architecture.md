@@ -26,7 +26,7 @@ GitaVani is a clean, ad-free iOS app for reading and studying the Bhagavad Gita.
 |-------|----------|--------|
 | **V1** | Chapter list, verse reader, Sanskrit/Hindi/English translations, 4 themes, bookmarking, transliteration, onboarding, help | Complete |
 | **V2** | Commentaries (17 scholars, 3 languages), search, favorites, share verse, Dynamic Type | Complete |
-| **V3** | Audio recitation of Sanskrit verses, read-along mode | Future |
+| **V3** | Audio recitation of Sanskrit verses; read-along mode (1.2: the chapter reading view, listen and read along, word follow) | Complete |
 | **V4** | Additional languages (Telugu, Tamil, Gujarati, Bengali, etc.), study group sharing features | Future |
 
 ---
@@ -187,7 +187,17 @@ The chant coach. Full design: `docs/chant-coach-spec.md`.
 - **Listening:** `Services/ChantListener.swift` (iOS 27+). AVAudioEngine records the mic. iOS 27's `AnalyzerInputConverter` feeds `SpeechAnalyzer` with `SpeechTranscriber` (hi-IN). Each take and each calibration line gets a fresh `RecognizerSession`. Audio stays in memory for "Hear my try" and is never saved.
 - **Scoring:** `Services/ChantScorer.swift`, a port of `scripts/chant_scorer.py`. Shared cases in `scripts/data/scorer_fixtures.json`. Tests: `cd ios/ChantScorerTests && swift test`.
 - **Lesson:** `Views/Learn/LessonModel.swift` (steps, calibration, takes) and `LessonView.swift`. Opened full screen from the Learn button on the verse screen, shown only when `ChantListener.deviceCanLearn()` and the verse's `learn` flag are true.
-- **Audio session:** `AudioService.setLessonMode(true)` switches to `.playAndRecord` with speaker and A2DP output for the lesson. Closing the lesson restores `.playback`.
+- **Audio session:** `AudioService.setLessonMode(true)` switches to `.playAndRecord` with speaker and A2DP output for the lesson. Closing the lesson restores `.playback`. Since 1.2 the session is activated only when something plays (verse Play, the chapter player, a lesson) and given back with `.notifyOthersOnDeactivation`, so opening the app doesn't stop other apps' audio. A lesson keeps it while it runs.
+
+### 2.12 The Reading View and Listen Along (1.2)
+
+Full design: `docs/reading-view-spec.md`. Reviews: `docs/reviews/reading-view-spec-review.md`, `docs/reviews/reading-view-breaker.md`.
+
+- **Reading view:** `Views/Chapters/ChapterDetailView.swift` shows every verse of a chapter (`ReadingVerseView`): Sanskrit, Roman letters when on, and one translation. One `scrollPosition(id:anchor: .top)` binding over a plain VStack tracks the verse at the top.
+- **Rules:** `Services/ReadingLogic.swift`, plain tested functions: the eight translators the reading view offers, the defaults (Prabhupada, Tejomayananda), the named fallback, entries that count as missing, removing a verse's own leading number, search over shown text, the player's steps and the lit word. Tests: `cd ios/ReadingLogicTests && swift test`.
+- **Player:** `Services/ChapterPlayer.swift`, one app-owned `AVQueuePlayer` holding the verse playing and the next. Speeds 0.25x to 2x with natural pitch. Plays in the background (audio background mode in `GitaVani-Info.plist`) with lock-screen controls and Now Playing info. `Views/Chapters/PlayerBarView.swift` is its bar.
+- **Word follow:** `data/word_times.json` (`scripts/build_word_timings.py`, Apple's recognizer with word times, AmritBani's matching rules) gives each line's word starts. The player publishes the word being recited, and only the highlighted verse reads it.
+- **Debug aids:** `-GVOpenChapter 2.47`, `-GVTapVerse`, `-GVScrollTo`, `-GVSearch` with `-GVSearchCloseAfter`, `-GVPlay`, `-GVPlayerNext`, `-GVNextVerses`, `-GVBackAfter`, `-GVContinue`. The simulator can't be tapped from a script; these act out the gestures.
 - **Debug aids:** launch with `-GVOpenVerse BG4.7 -GVOpenLesson` to open a lesson. `-GVListenerSelfTest` runs `Services/ListenerSelfTest.swift` on a phone. Debug builds install as "GitaVani (test)" (`com.nikhilsi.GitaVani.debug`).
 
 ## 3. Data Model (Swift)
@@ -315,16 +325,22 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 │                                                  │
 │   ↓ Tap chapter                                  │
 │                                                  │
-│   Chapter Detail (Verse List)                    │
+│   Chapter Detail (Reading View, 1.2)             │
 │   ┌──────────────────────────────────────────┐   │
+│   │ Search this chapter...                   │   │
 │   │ Chapter Summary (3-line preview)         │   │
 │   │ Read more...                             │   │
+│   │ English · A.C. Bhaktivedanta Swami ... ⌄ │   │
 │   ├──────────────────────────────────────────┤   │
-│   │ 1.1  धृतराष्ट्र उवाच | धर्मक्षेत्रे...       │   │
-│   ├──────────────────────────────────────────┤   │
-│   │ 1.2  सञ्जय उवाच | दृष्ट्वा तु...           │   │
+│   │ Verse 47 >                               │   │
+│   │ कर्मण्येवाधिकारस्ते मा फलेषु कदाचन |        │   │
+│   │ karmaṇyevādhikāraste mā phaleṣu ...      │   │
+│   │ You have a right to perform your ...     │   │
 │   ├──────────────────────────────────────────┤   │
 │   │ ...                                      │   │
+│   ├──────────────────────────────────────────┤   │
+│   │            Verse 47 of 72                │   │
+│   │ 1x    |◀   ▶   ▶|           ✓ Follow     │   │
 │   └──────────────────────────────────────────┘   │
 │                                                  │
 │   ↓ Tap verse                                    │
@@ -398,7 +414,7 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 - **Settings** accessible via gear icon from all screens (Home, chapter detail, verse detail)
 - **Help** accessible via ? icon from Home screen
 - **About** accessible from Settings screen (credits, license, privacy)
-- **Resume reading** banner on Home screen (taps navigate directly to saved verse)
+- **Resume reading** banner on Home screen: opens the chapter at the saved verse, or the verse screen on top of it if that's where the reader was (`ChapterPlace`, `lastReadScreen`)
 - **Onboarding** shown as full-screen cover on first launch only
 
 ---
@@ -417,10 +433,11 @@ GitaVaniApp.swift                    (App entry point — creates shared service
 │   ├── Chapters/
 │   │   ├── ChapterListView.swift    (Home screen — book cover header + chapter list)
 │   │   ├── ChapterRowView.swift     (Single chapter row component)
-│   │   └── ChapterDetailView.swift  (Chapter summary snippet + verse list)
+│   │   ├── ChapterDetailView.swift  (Reading view: summary, translator menu, every verse, player)
+│   │   ├── ReadingVerseView.swift   (One verse with its translation, highlight and lit word)
+│   │   └── PlayerBarView.swift      (Listen and read along controls)
 │   │
 │   ├── Verses/
-│   │   ├── VerseListRowView.swift   (Single verse row in chapter detail)
 │   │   ├── VerseDetailView.swift    (Main reading screen — swipe + nav buttons)
 │   │   ├── ShlokView.swift          (Sanskrit text + transliteration toggle)
 │   │   ├── TranslationView.swift    (Language toggle + author picker + text)
@@ -453,11 +470,14 @@ GitaVaniApp.swift                    (App entry point — creates shared service
 │   └── ChantData.swift              (Word by word: VerseWords, WordLine, WordPart)
 │
 ├── Services/
-│   └── GitaDataService.swift        (Async load + dictionary lookups)
+│   ├── GitaDataService.swift        (Async load + dictionary lookups, word times)
+│   ├── ReadingLogic.swift           (The reading view's rules, tested in ios/ReadingLogicTests)
+│   ├── ChapterPlayer.swift          (Listen and read along: queue, speed, lock screen, word clock)
+│   └── AudioService.swift           (The verse screen's Play and Learn's reciter)
 │
 ├── State/
 │   ├── AppSettings.swift            (Font size, language, transliteration, preferred authors, favorites)
-│   └── ReadingProgress.swift        (Last read chapter/verse)
+│   └── ReadingProgress.swift        (Last read chapter, verse and screen)
 │
 ├── Theme/
 │   ├── AppTheme.swift               (Theme definitions — 4 themes with colors)
@@ -497,6 +517,9 @@ Using `@Observable` classes with `UserDefaults` persistence:
 | `showWordByWord` | Bool | false | Word by word card open or closed |
 | `learnProgress` | {String: String} (JSON) | {} | Learn status per verse: "learning" or "learned" (LearnProgress) |
 | `learnSeenNotCheckedNote` | Bool | false | The lesson's "Not checked" note has been shown |
+| `lastReadScreen` | String | "" | "chapter" or "verse": where Continue Reading returns. Empty (before 1.2) reads as "verse" |
+| `playbackSpeed` | Float | 1 | The chapter player's speed, one of 0.25 to 2 |
+| `followAlong` | Bool | true | The page follows the verse being recited |
 
 ### 6.2 Transient State (in-memory only)
 
@@ -535,14 +558,19 @@ struct AppTheme {
     let secondaryTextColor: Color
     let accentColor: Color
     let cardBackgroundColor: Color
+    let slippedColor: Color          // Learn's Slipped mark
+    let highlightColor: Color        // behind the verse being recited (1.2)
+    let highlightBarColor: Color     // margin bar, verse labels, player bar, the lit word's fill (1.2)
 }
 ```
+
+`python3 scripts/check_theme_contrast.py` checks every text and mark pair the reading view uses in all four themes.
 
 ### 7.3 Theme Application
 - **ThemeManager** is `@Observable`, updates `UINavigationBarAppearance` on theme change
 - Navigation bar background and title colors honor the active theme
 - Status bar adapts via `preferredColorScheme` (dark for Dusk theme)
-- Font size applies globally: chapter list, verse list, chapter detail, reading screen
+- Font size applies globally: chapter list, the reading view, the verse screen
 
 ### 7.4 Font Considerations
 - Sanskrit (Devanagari): System font — iOS renders Devanagari natively

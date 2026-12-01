@@ -24,6 +24,8 @@ Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, an
 - 4 visual themes (Sattva, Parchment, Dusk, Lotus)
 - Adjustable font size (14-28pt) with Dynamic Type support
 - Auto-bookmark (resume where you left off)
+- Read a whole chapter top to bottom, each verse with one translation (iOS)
+- Listen and read along: the chapter plays verse after verse, with the verse and the word being recited highlighted, 0.25x to 2x, and it keeps playing with the phone locked (iOS)
 - Swipe and button navigation between verses (cross-chapter)
 - First-launch onboarding walkthrough
 - Help screen for feature discovery

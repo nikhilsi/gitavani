@@ -1,11 +1,14 @@
 # Now: Current Priorities
 
-**Last Updated**: November 11, 2026
+**Last Updated**: December 1, 2026
 
-## Phase: 1.1 (Word by word and Learn) is live on iOS. Android is next
+## Phase: iOS 1.2 (the reading view and listen along) is built and on Nikhil's iPhone. TestFlight is next
 
 ### Decided
 
+- 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is idea #670.
+- Testers get 1.2 through a public TestFlight link, as AmritBani did (Nikhil, Dec 1). The upload, beta review and the link each wait for his go.
+- The chapter keeps playing with the phone locked, and the word being recited is highlighted, both in 1.2 (Nikhil, Dec 1).
 - Nikhil is not testing Android himself (Nov 10). Android stands on the session's Pixel 8a checks.
 - Family Testers in both apps keep two old, never-accepted invites (Nikhil's kids). Leave them.
 - Android 1.1 (the v1.1.0 tag, GitHub Releases, F-Droid, Play) waits until ClearNews's Android work is done (Nov 10). ClearNews is paused until about Nov 12. Its first Android step is the move to Android 16. GitaVani makes the same move after it (Nov 11).
@@ -16,12 +19,14 @@
 
 ### In Flight
 
-- Nothing. iOS 1.1.0 went live on the App Store on Nov 11 (see CHANGELOG).
+- iOS 1.2 (9): the reading view (#666), listen and read along with background playback (#669), word follow (#688). On Nikhil's iPhone since Dec 1; he checked playing on, the lock screen, word follow, calls and AirPods ("yes. works").
+- A second breaker pass on the background playback and word follow code (813f738, 4cc5fb8). Its findings go in docs/reviews/.
 
 ### Next
 
-1. Labelled take set (#495, spec section 11): recordings from Nikhil (and Urmila if willing) to check the scoring thresholds.
-2. Android 1.1 release after ClearNews's Android work (#506, see Decided). First move GitaVani to Android 16: Google Play takes only updates that target it since Aug 31, 2026. Then tag v1.1.0 on Nikhil's go.
+1. TestFlight 1.2 (9) on Nikhil's go: upload, internal group, beta review, then a public link. The "What to Test" text is drafted for his OK first.
+2. Labelled take set (#495, spec section 11): recordings from Nikhil (and Urmila if willing) to check the scoring thresholds.
+3. Android 1.1 release after ClearNews's Android work (#506, see Decided). First move GitaVani to Android 16: Google Play takes only updates that target it since Aug 31, 2026. Then tag v1.1.0 on Nikhil's go.
 
 ### Where It Stands
 

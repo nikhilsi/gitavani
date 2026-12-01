@@ -1,9 +1,9 @@
 # Reading View and Listen Along: Spec
 
-**Status:** Reviewed. Revised after the independent review (docs/reviews/reading-view-spec-review.md). Nikhil approved the short plan in chat on Dec 1, 2026.  
+**Status:** Built as iOS 1.2 (9), on Nikhil's iPhone, Dec 1, 2026. Reviewed before the build (docs/reviews/reading-view-spec-review.md) and attacked after it (docs/reviews/reading-view-breaker.md). Background playback (D12) and word follow (D13) were added on Nikhil's ask after the review.  
 **Written:** December 1, 2026  
 **Release:** iOS 1.2 (build 9). Android later (idea #670).  
-**Tasks:** #666 (the reading view), #669 (listen and read along). Speed covers #512.
+**Tasks:** #666 (the reading view), #669 (listen and read along), #688 (word follow). Speed covers #512.
 
 ---
 
@@ -11,7 +11,7 @@
 
 **The reading view.** Opening a chapter shows the whole chapter top to bottom. Each verse shows its Sanskrit, its Roman letters when they're on, and one translation. You read the Gita like a book. Tap any verse to open the verse screen: audio, Word by word, Learn and commentary.
 
-**Listen and read along.** A player at the bottom of the chapter plays the verses one after another. The verse being recited is highlighted and the page follows it. You can slow it down or speed it up.
+**Listen and read along.** A player at the bottom of the chapter plays the verses one after another. The verse being recited is highlighted, its words light up one by one, and the page follows it. You can slow it down or speed it up. It keeps playing with the phone locked.
 
 **Getting back.** Continue Reading on the home screen returns you to where you were: the chapter at your verse, or the verse screen if that's where you were.
 
@@ -35,12 +35,14 @@
 | D3 | Build both the reading view and listen along for 1.2 (Nikhil: "build both"). | Dec 1, 2026 |
 | D4 | iOS only for now. Android lags (Nikhil: "Android will probably lag behind in many new features. thats ok."). | Dec 1, 2026 |
 | D5 | Testers get 1.2 through a public TestFlight link, as AmritBani did. Upload, beta review and the link wait for Nikhil's go. | Dec 1, 2026 |
-| D6 | Playback works with the screen on only. Locked-phone playback and lock-screen controls are not in 1.2. | Dec 1, 2026 |
+| D6 | Replaced by D12. (Was: playback works with the screen on only.) | Dec 1, 2026 |
 | D7 | Speeds are AmritBani's seven: 0.25x, 0.5x, 0.75x, 1x, 1.25x, 1.5x, 2x, natural pitch, remembered (#512). | Dec 1, 2026 |
 | D8 | No new dependencies. SwiftUI, AVFoundation and UIKit only. | Dec 1, 2026 |
 | D9 | The reading view offers only the eight translators whose entries are translations. Sri Shankaracharya, Sri Ramanuja and Sri Abhinav Gupta stay on the verse screen (review S1). | Dec 1, 2026 |
 | D10 | Default translators: A.C. Bhaktivedanta Swami Prabhupada in English, Swami Tejomayananda in Hindi, on both screens (review S1). | Dec 1, 2026 |
 | D11 | Continue Reading returns to the screen you were on (Nikhil's approved plan). The reviewer's simpler option, always the chapter, was weighed and not taken (review S13). | Dec 1, 2026 |
+| D12 | Playback keeps going on the home screen and with the phone locked, with play, pause, next and previous on the lock screen (Nikhil: "I thought it would keep playing"). Leaving the chapter inside the app still stops it. | Dec 1, 2026 |
+| D13 | The word being recited lights up inside the highlighted verse, in 1.2 (Nikhil: "Why not both now?"). AmritBani's method (#673 there). No setting to turn it off, unlike AmritBani, to keep it simple. | Dec 1, 2026 |
 
 ---
 
@@ -175,15 +177,21 @@ The margin bar against the highlight is 4.01, 4.25, 5.88 and 4.00, above the 3:1
 - **Screen awake.** `UIApplication.shared.isIdleTimerDisabled` is true while the chapter plays and false on pause, stop and unload. Only one reading view can exist at a time, so AmritBani's token helper isn't needed (review S9).
 - **Calls and Siri.** When an interruption begins: note whether it was playing, mark it paused. When it ends, resume only with `.shouldResume` and only if it was playing (AmritBani player-review 3).
 - **Headphones out** (`.oldDeviceUnavailable`): pause.
-- **Background.** GitaVani has no background audio mode, so iOS stops the sound when the app leaves the screen. On `scenePhase == .background` the player pauses and forgets whether it was playing, so a call that ends later can't restart it. `.inactive` (Control Center, a call banner) doesn't pause it.
+- **Background (D12).** The audio background mode, in ios/GitaVani/GitaVani-Info.plist (Xcode's generated Info.plist can't express it). The chapter keeps playing with the phone locked or another app in front. The lock screen and Control Center get play, pause, and next and previous verse (MPRemoteCommandCenter), with "Chapter 2, Verse 47", the verse's length and place, and the app icon (MPNowPlayingInfoCenter). Unloading clears them.
 - **Other apps' audio.** Today AudioService activates the audio session at launch, so just opening GitaVani stops someone's music or podcast. From 1.2 the session is activated when something plays (chapter player, verse Play, Learn) and deactivated with `.notifyOthersOnDeactivation` when it stops, so their audio can resume (review S12).
-- **The verse screen's Play** gets the same pause on interruption, headphones out and background, so its button never says Pause over silence (reviewer's note outside the spec). It's a few lines in AudioService.
+- **The verse screen's Play** gets the same pause on interruption and headphones out, so its button never says Pause over silence (reviewer's note outside the spec). It's a few lines in AudioService.
 
 ### 5.8 What stops it
 
 - Leaving the chapter screen in any direction: back to home, or opening a verse, Settings or Favorites. The player unloads. Coming back, Play starts from the verse at the top of the screen.
 - Opening the search field.
 - The verse screen's own Play can't overlap with it, since the chapter player has already stopped.
+
+### 5.9 The word being recited (#688, D13)
+
+- **Data.** data/word_times.json, from scripts/build_word_timings.py: for each verse line of chant_data.json, the start of each of its Devanagari words, or null. Apple's recognizer (hi-IN, with word times) hears each recording once. Its words are matched to the line's words inside Learn's line span, by AmritBani's rules: at least half the words heard, word 1 starts with the line, heard words in order, the rest spaced by length. 1,510 of 1,572 lines (96.1%) have word times. 95% of their words were heard rather than spaced. Null lines light as a whole verse, as before.
+- **App.** ChapterPlayer reads its own verse's clock ten times a second and publishes the word only when it changes (`litWord`). Only the highlighted verse reads it, so a new word redraws one verse.
+- **Drawing.** The word is drawn in the page's color on the bar color (4.54:1 or more in every theme). It lights in the Sanskrit, and in the Roman letters where their words line up one for one with the Sanskrit's: all 6,304 timed words light in the Sanskrit, and 5,580 in the Roman letters (ReadingLogicTests).
 
 ---
 
@@ -206,7 +214,7 @@ Nikhil approved the first drafts on Dec 1. The review (S15) found problems in th
 New entries, revised:
 
 - **Read a Chapter.** "Open a chapter to read it top to bottom, each verse with one translation. Tap the translator's name at the top to choose another. Tap a verse for its word meanings, commentary and Learn (iOS 27)."
-- **Listen and Read Along.** "Tap Play at the bottom of a chapter to hear it from the verse named above Play. The verse being recited is highlighted and the page follows it. Tap the speed to change it. Playback stops if you lock the phone or leave the chapter."
+- **Listen and Read Along.** "Tap Play at the bottom of a chapter to hear it from the verse named above Play. The page follows the verse being recited and highlights each word. Tap the speed to change it. Playback keeps going when you lock the phone and stops when you leave the chapter." (Updated for D12 and D13.)
 
 Changed entries:
 
@@ -220,9 +228,10 @@ Changed entries:
 
 - Labels: "English · <translator>", "Hindi · <translator>", "Translation: <author>", "English: <author>", "Verse 47 of 72", "Follow", "Speed", "Play from This Verse", and the VoiceOver labels in 5.1.
 - Em dashes in app text the user reads, replaced (writing-rules 19):
-  - ResumeReadingBanner: "Chapter 2: गीता का सार — Verse 47" becomes "Chapter 2: गीता का सार · Verse 47".
-  - TranslationView and CommentaryView attribution lines: "— Swami Sivananda" becomes "Swami Sivananda".
-  - Shared text and the share card: "— Swami Sivananda" becomes "Swami Sivananda", and "Bhagavad Gita — Chapter 2, Verse 47" becomes "Bhagavad Gita, Chapter 2, Verse 47".
+  - ResumeReadingBanner: the dash before "Verse 47" becomes a middle dot ("Chapter 2: गीता का सार · Verse 47").
+  - TranslationView and CommentaryView attribution lines: the dash before the author's name goes ("Swami Sivananda").
+  - Shared text and the share card: the same for the author, and "Bhagavad Gita, Chapter 2, Verse 47" takes a comma.
+  - OnboardingView's first page: the dash goes from "Read all 701 verses across 18 chapters in Sanskrit, Hindi, and English." (found while building).
   These go to Nikhil with 7.1.
 
 ### 7.3 Store and TestFlight text
@@ -309,23 +318,20 @@ The 1.2 "What to Test" and App Store "What's New" are drafted in chat for Nikhil
 
 ---
 
-## 12. Not Verified Yet
+## 12. What the Build Found
 
-Each gets checked in step 1 or 2. The spec changes if one fails.
-
-- What `scrollPosition(id:anchor: .top)` reports with the header and rows of different heights, and whether setting it on open lands on the right verse.
-- Whether the reading view's `onAppear` runs again when the verse screen pops (4.4, 4.6).
-- Whether `.navigationBarDrawer` keeps the search field at the top on iOS 26.3 and 27.2.
-- The gap between verses with a two-item AVQueuePlayer, by ear.
-- What AVQueuePlayer reports after iOS suspends an app with no background audio mode.
-- Whether GitaVani becomes the Now Playing app and what an AirPods press does, since it registers no remote commands.
+- A scroll view ignores a starting `scrollPosition`. Continue Reading sets it once the view is laid out.
+- The binding goes nil when the layout changes under it (search opening, the header coming back), and it keeps naming the old verse after a text size change. The view keeps the last named place and puts it back (breaker B2, B3).
+- `onAppear` runs again when a tapped verse pops, but not when two screens were pushed at once. Continue Reading to a verse now pushes the chapter, which opens the verse itself (breaker B1).
+- `.navigationBarDrawer(displayMode: .always)` keeps the search field at the top on iOS 26.3 and 27.2.
+- Verses play back to back and the lock screen shows the verse, checked on Nikhil's iPhone 15 Pro (iOS 27.2.1). A call and AirPods out pause it.
 
 ---
 
 ## 13. Out of Scope
 
-- Playback with the phone locked, lock-screen controls, Control Center (D6).
-- Lighting each line of a verse. Learn's line timings exist, but verse-level is enough here.
+- Playing on after leaving the chapter inside the app (D12).
+- A setting to turn word follow off (D13).
 - Speed on the verse screen's Play button and in Learn.
 - Showing a grouped translation once instead of under each verse it covers (review S19).
 - Android (idea #670).
