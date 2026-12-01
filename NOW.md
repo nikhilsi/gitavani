@@ -24,7 +24,7 @@
 
 ### Next
 
-1. When Apple approves 1.2: check it's live, close #666, #669 and #688, and note #512 (speed) as done for the chapter player.
+1. When Apple approves 1.2: check it's live. #666, #669, #688 and #512 are closed (Nikhil, Dec 1). Anything Apple flags gets a new task.
 2. Labelled take set (#495, spec section 11): recordings from Nikhil (and Urmila if willing) to check the scoring thresholds.
 3. Android 1.1 release after ClearNews's Android work (#506, see Decided). First move GitaVani to Android 16: Google Play takes only updates that target it since Aug 31, 2026. Then tag v1.1.0 on Nikhil's go.
 
