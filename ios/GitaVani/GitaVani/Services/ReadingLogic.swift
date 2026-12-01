@@ -60,20 +60,55 @@ nonisolated enum ReadingLogic {
     static func shown(_ entries: [Entry], chapter: Int, verse: Int, language: String, preferred: String) -> Shown? {
         let lang = normalized(language)
         let wanted = translator(language: lang, preferred: preferred)
-        if let pick = pick(entries, language: lang, wanted: wanted) {
+        if let pick = pick(entries, chapter: chapter, verse: verse, language: lang, wanted: wanted) {
             let caption: Shown.Caption = pick.author == wanted ? .inHeader : .translator(pick.author)
             return Shown(author: pick.author, text: stripOwnNumber(pick.text, chapter: chapter, verse: verse), caption: caption)
         }
-        guard lang == "hindi", let pick = pick(entries, language: "english", wanted: defaultEnglish) else { return nil }
+        guard lang == "hindi", let pick = pick(entries, chapter: chapter, verse: verse, language: "english",
+                                               wanted: defaultEnglish) else { return nil }
         return Shown(author: pick.author, text: stripOwnNumber(pick.text, chapter: chapter, verse: verse),
                      caption: .english(pick.author))
     }
 
     /// The wanted translator if the verse has it, else the first offered one it has, alphabetically.
-    private static func pick(_ entries: [Entry], language: String, wanted: String) -> Entry? {
+    private static func pick(_ entries: [Entry], chapter: Int, verse: Int, language: String, wanted: String) -> Entry? {
         let offered = translators(language: language)
-        let mine = entries.filter { $0.language == language && offered.contains($0.author) }
+        let mine = entries.filter {
+            $0.language == language && offered.contains($0.author) && isUsable($0.text, chapter: chapter, verse: verse)
+        }
         return mine.first { $0.author == wanted } ?? mine.min { $0.author < $1.author }
+    }
+
+    /// False for the source's placeholders ("There is no such translation for this sloka.", BG5.29, 10.30 and
+    /// 13.1) and for text numbered for another verse (BG18.45 carries 5.10's text for seven translators).
+    /// The verse then shows the next translator, named under it (breaker B8, B9).
+    static func isUsable(_ text: String, chapter: Int, verse: Int) -> Bool {
+        let lower = text.lowercased()
+        if lower.contains("no such translation") { return false }
+        guard let refs = leadingReferences(text) else { return true }
+        let (first, last) = refs
+        if first == last { return first == (chapter, verse) }
+        return first.0 == chapter && last.0 == chapter && first.1 <= verse && verse <= last.1
+    }
+
+    /// The verse number or range a text opens with: "2.47", "।।2.47।।", "1.23. - 1.24.", "2.42-2.43",
+    /// "1.24  1.25", "।।1.4 -- 1.6।।". Nil when it opens with none.
+    static func leadingReferences(_ text: String) -> ((Int, Int), (Int, Int))? {
+        var rest = Substring(text).drop { $0 == "।" || $0.isWhitespace }
+        guard let first = reference(&rest) else { return nil }
+        var tail = rest.drop { $0 == "." || $0.isWhitespace || $0 == "-" || $0 == "–" }
+        if let second = reference(&tail) { return (first, second) }
+        return (first, first)
+    }
+
+    /// Reads "<chapter>.<verse>" off the front of the text.
+    private static func reference(_ text: inout Substring) -> (Int, Int)? {
+        let chapter = text.prefix(while: \.isNumber)
+        guard !chapter.isEmpty, text.dropFirst(chapter.count).first == "." else { return nil }
+        let verse = text.dropFirst(chapter.count + 1).prefix(while: \.isNumber)
+        guard !verse.isEmpty, let c = Int(chapter), let v = Int(verse) else { return nil }
+        text = text.dropFirst(chapter.count + 1 + verse.count)
+        return (c, v)
     }
 
     /// The verse screen's first translator when nothing is saved for this verse (spec 4.2): the saved
@@ -91,6 +126,11 @@ nonisolated enum ReadingLogic {
     static func stripOwnNumber(_ text: String, chapter: Int, verse: Int) -> String {
         let own = "\(chapter).\(verse)"
         let space: (Character) -> Bool = { $0.isWhitespace }
+        // Swami Ramsukhdas's BG18.2 opens with a byline before its number (breaker B10).
+        let byline = "Hindi Translation By Swami Ramsukhdas"
+        if text.hasPrefix(byline) {
+            return stripOwnNumber(String(text.dropFirst(byline.count).drop(while: space)), chapter: chapter, verse: verse)
+        }
         if text.hasPrefix("।।") {
             let inner = text.dropFirst(2).drop(while: space)
             guard inner.hasPrefix(own) else { return text }
@@ -113,6 +153,68 @@ nonisolated enum ReadingLogic {
         let chapter = text.prefix(while: \.isNumber)
         guard !chapter.isEmpty, text.dropFirst(chapter.count).first == "." else { return false }
         return text.dropFirst(chapter.count + 1).first?.isNumber ?? false
+    }
+
+    // MARK: - Word follow (#688)
+
+    /// The word being recited: its line (as in chant_data.json) and its place in that line.
+    struct WordPosition: Equatable {
+        let line: Int
+        let word: Int
+    }
+
+    /// The word lit at `time` seconds into a verse's recording. `lineStarts` are the lines' starts (Learn's
+    /// line timings); `words` holds each line's word starts, or nil for a line that lights whole. Before
+    /// the first line, or inside a line without word times, nothing is lit.
+    static func litWord(at time: Double, lineStarts: [Double], words: [[Double]?]) -> WordPosition? {
+        guard let line = lineStarts.lastIndex(where: { $0 <= time }), words.indices.contains(line),
+              let starts = words[line], let word = starts.lastIndex(where: { $0 <= time }) else { return nil }
+        return WordPosition(line: line, word: word)
+    }
+
+    /// The verse text's lines that hold words, in order: the lines chant_data.json numbers. Lines left with
+    /// nothing once the verse number, dandas and alternate readings go are skipped, as build_chant_data.py does.
+    static func wordLineIndices(_ text: String) -> [Int] {
+        let lines = text.components(separatedBy: "\n")
+        return lines.indices.filter { !wordTokens(lines[$0]).isEmpty }
+    }
+
+    /// The words of one displayed line: tokens with at least one letter, so "|", "||२-४७||", "." and
+    /// "||2-47||" don't count, and neither does an alternate reading in parentheses ("(or वियुक्तैस्तु)"),
+    /// which build_chant_data.py drops too.
+    static func wordTokens(_ line: String) -> [Range<String.Index>] {
+        var out: [Range<String.Index>] = []
+        var inParentheses = false
+        var i = line.startIndex
+        while i < line.endIndex {
+            while i < line.endIndex, line[i].isWhitespace { i = line.index(after: i) }
+            let start = i
+            while i < line.endIndex, !line[i].isWhitespace { i = line.index(after: i) }
+            guard start < i else { continue }
+            let token = line[start..<i]
+            if token.hasPrefix("(") { inParentheses = true }
+            if inParentheses {
+                if token.contains(")") { inParentheses = false }
+                continue
+            }
+            if token.contains(where: { $0.isLetter }), !token.hasPrefix("||") {
+                out.append(start..<i)
+            }
+        }
+        return out
+    }
+
+    /// Where to light word `word` of a line in the displayed text (the Sanskrit or the Roman letters): the
+    /// display line's index and the word's range in it. Nil when this text's words don't line up with the
+    /// line's words one for one, so the verse lights whole there.
+    static func litRange(in text: String, line: Int, word: Int, wordCount: Int,
+                         lineCount: Int) -> (line: Int, range: Range<String.Index>)? {
+        let rows = wordLineIndices(text)
+        guard rows.count == lineCount, rows.indices.contains(line) else { return nil }
+        let display = text.components(separatedBy: "\n")[rows[line]]
+        let tokens = wordTokens(display)
+        guard tokens.count == wordCount, tokens.indices.contains(word) else { return nil }
+        return (rows[line], tokens[word])
     }
 
     // MARK: - Search in a chapter (spec 4.5)

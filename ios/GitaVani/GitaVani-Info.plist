@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Keys Xcode's generated Info.plist can't express. The build merges the rest (GENERATE_INFOPLIST_FILE). -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<!-- Keep reciting the chapter with the phone locked or another app in front (#669). -->
+		<string>audio</string>
+	</array>
+</dict>
+</plist>

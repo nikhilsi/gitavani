@@ -254,6 +254,7 @@
 				DEVELOPMENT_TEAM = F66D7QPY4N;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "GitaVani-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "GitaVani (test)";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "GitaVani listens while you chant so it can show where you slipped. Audio stays on your device.";
@@ -290,6 +291,7 @@
 				DEVELOPMENT_TEAM = F66D7QPY4N;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "GitaVani-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = GitaVani;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "GitaVani listens while you chant so it can show where you slipped. Audio stays on your device.";

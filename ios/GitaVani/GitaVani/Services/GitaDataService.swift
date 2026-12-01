@@ -12,6 +12,8 @@ class GitaDataService {
     private var versesByChapter: [Int: [Verse]] = [:]
     private var chapterByNumber: [Int: Chapter] = [:]
     private var wordsByVerse: [String: VerseWords] = [:]
+    /// When each word of each verse line starts in the recording (#688). Optional, like Word by word.
+    private var wordStartsByVerse: [String: [[Double]?]] = [:]
 
     init() {
         Task { await loadData() }
@@ -54,6 +56,19 @@ class GitaDataService {
                 }
             }
 
+            if let url = Bundle.main.url(forResource: "word_times", withExtension: "json"),
+               let data = try? Data(contentsOf: url) {
+                do {
+                    wordStartsByVerse = try await Task.detached(operation: {
+                        try JSONDecoder().decode(WordTimes.self, from: data)
+                    }).value.verses
+                } catch {
+                    #if DEBUG
+                    print("GitaDataService: word times not loaded: \(error)")
+                    #endif
+                }
+            }
+
             isLoaded = true
             #if DEBUG
             print("GitaDataService: Loaded \(chapters.count) chapters, \(verses.count) verses")
@@ -81,4 +96,19 @@ class GitaDataService {
     func words(forVerse verseId: String) -> VerseWords? {
         wordsByVerse[verseId]
     }
+
+    /// A verse's line starts (Learn's line timings) and each line's word starts, for lighting the word
+    /// being recited (#688). Nil when either file lacks the verse.
+    func timing(forVerse verseId: String) -> (lineStarts: [Double], words: [[Double]?])? {
+        guard let lines = wordsByVerse[verseId]?.lines, let words = wordStartsByVerse[verseId],
+              words.count == lines.count else { return nil }
+        let starts = lines.map { $0.audio?.first ?? .infinity }
+        return (starts, words)
+    }
+}
+
+/// word_times.json (scripts/build_word_timings.py).
+nonisolated struct WordTimes: Codable {
+    let source: String
+    let verses: [String: [[Double]?]]
 }

@@ -12,11 +12,6 @@ struct ChapterListView: View {
 
     var theme: AppTheme { themeManager.currentTheme }
 
-    private var resumeVerseId: String? {
-        guard readingProgress.hasProgress else { return nil }
-        return "BG\(readingProgress.lastReadChapter).\(readingProgress.lastReadVerse)"
-    }
-
     private var isSearching: Bool {
         debouncedSearchText.trimmingCharacters(in: .whitespaces).count >= 2
     }
@@ -68,14 +63,13 @@ struct ChapterListView: View {
         return snippet
     }
 
-    /// Back to the screen the reader was on (docs/reading-view-spec.md 6). The verse screen opens on top of
-    /// its chapter, so Back lands in the chapter at that verse.
+    /// Back to the screen the reader was on (docs/reading-view-spec.md 6). For the verse screen, the chapter
+    /// opens at that verse and opens the verse on top itself, so Back lands in the chapter at that verse and
+    /// the chapter sees the verse screen come and go (breaker B1).
     private func continueReading() {
         guard readingProgress.hasProgress else { return }
-        navigationPath.append(ChapterPlace(chapter: readingProgress.lastReadChapter, verse: readingProgress.lastReadVerse))
-        if readingProgress.screen == .verse, let verseId = resumeVerseId {
-            navigationPath.append(verseId)
-        }
+        navigationPath.append(ChapterPlace(chapter: readingProgress.lastReadChapter, verse: readingProgress.lastReadVerse,
+                                           openVerse: readingProgress.screen == .verse))
     }
 
     var body: some View {

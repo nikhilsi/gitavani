@@ -71,6 +71,8 @@ struct PlayerBarView: View {
             Text(ReadingLogic.speedLabel(player.speed))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
+                .lineLimit(1)
+                .fixedSize()            // "0.25x" never wraps at the largest text sizes (breaker B13)
                 .foregroundStyle(theme.highlightBarColor)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
@@ -97,6 +99,7 @@ struct PlayerBarView: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: min(playSize, 64), height: min(playSize, 64))
+                .frame(minHeight: 44)   // a 44-point target even at the smallest text size (breaker B14)
                 .foregroundStyle(theme.highlightBarColor)
                 .padding(.horizontal, 14)
                 .contentShape(Rectangle())
@@ -120,6 +123,7 @@ struct PlayerBarView: View {
         .buttonStyle(.plain)
         .accessibilityLabel("Follow along")
         .accessibilityValue(follow ? "On" : "Off")
+        .accessibilityAddTraits(.isToggle)
     }
 }
 

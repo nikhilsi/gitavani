@@ -26,13 +26,25 @@ struct ChapterDetailView: View {
     /// The verse (or "header") at the top of the screen. Read for the place, set to restore it (spec 4.1).
     @State private var top: String?
     @State private var topBeforeSearch: String?
+    /// The last place the scroll position named (a verse or the header). The binding itself goes to nil
+    /// when the layout changes under it, as when search opens, so this is what gets put back (breaker B2, B3).
+    @State private var lastTop: String?
+    /// Set when search closes: the place goes back once the header is laid out again, since the header's
+    /// return moves everything under it (breaker B3).
+    @State private var returnAfterSearch: String?
     @State private var appeared = false
     /// The verse tapped open, so coming back scrolls only if the verse screen moved on (spec 4.4).
     @State private var openedVerseId: String?
     /// Continue Reading's verse. A scroll view ignores a starting position, so it's set once laid out.
     private let initialTop: String?
+    /// Continue Reading to the verse screen: open that verse on top once this view is up, the same way a tap
+    /// does, so coming back works as after a tap (breaker B1).
+    private let openVerseOnAppear: Bool
+    /// A place the app scrolled to itself. Its change of `top` isn't the reader's, so it saves nothing.
+    @State private var restoring: String?
+    @State private var width: CGFloat = 0
 
-    init(chapterNumber: Int, initialVerse: Int?, dataService: GitaDataService, themeManager: ThemeManager,
+    init(chapterNumber: Int, initialVerse: Int?, openVerse: Bool = false, dataService: GitaDataService, themeManager: ThemeManager,
          settings: AppSettings, readingProgress: ReadingProgress, chapterPlayer: ChapterPlayer,
          navigationPath: Binding<NavigationPath>) {
         self.chapterNumber = chapterNumber
@@ -43,6 +55,7 @@ struct ChapterDetailView: View {
         self.chapterPlayer = chapterPlayer
         _navigationPath = navigationPath
         initialTop = initialVerse.map { "BG\(chapterNumber).\($0)" }
+        openVerseOnAppear = openVerse && initialVerse != nil
     }
 
     private var chapter: Chapter? { dataService.chapter(number: chapterNumber) }
@@ -111,6 +124,11 @@ struct ChapterDetailView: View {
                 if !searchPresented {
                     header
                         .id(Self.headerId)
+                        .onAppear {
+                            guard let back = returnAfterSearch else { return }
+                            returnAfterSearch = nil
+                            scroll(to: back)
+                        }
                 }
                 if isSearching && listed.isEmpty {
                     noResults
@@ -124,6 +142,12 @@ struct ChapterDetailView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: 720)
             .frame(maxWidth: .infinity)
+            .background(GeometryReader { geometry in
+                Color.clear.onChange(of: geometry.size.width, initial: true) { _, newWidth in
+                    if width != 0, newWidth != width { reanchor() }      // rotation, iPad split view
+                    width = newWidth
+                }
+            })
         }
         .scrollPosition(id: $top, anchor: .top)
         .background(theme.backgroundColor)
@@ -153,18 +177,34 @@ struct ChapterDetailView: View {
         }
         .onChange(of: searchPresented) { _, presented in
             if presented {
-                topBeforeSearch = top
+                topBeforeSearch = lastTop
                 chapterPlayer.unload()      // search stops playback (spec 4.5)
             } else {
                 debouncedSearchText = ""
-                let back = topBeforeSearch
-                // After the header comes back: return to the verse the reader was on (spec 4.5).
-                Task { @MainActor in top = back }
+                // Return to the verse the reader was on (spec 4.5), once the header is back (breaker B3).
+                returnAfterSearch = topBeforeSearch ?? Self.headerId
             }
         }
+        .onChange(of: debouncedSearchText) { _, _ in
+            // New results start at the first match, not at the old scroll position (breaker B4).
+            guard isSearching else { return }
+            scroll(to: listed.first?.verse.id)
+        }
         .onChange(of: top) { _, id in
+            if let id, !searchPresented { lastTop = id }
+            if let id, id == restoring {
+                restoring = nil
+                return
+            }
             if !isPlaying { savePlace(id) }      // while playing, the verse being recited is the place
         }
+        // A change of text size, letters or translation moves every verse. Put the reader's verse back at
+        // the top, since the scroll position keeps the old one (breaker B2).
+        .onChange(of: settings.scaledFontSize) { _, _ in reanchor() }
+        .onChange(of: settings.showTransliteration) { _, _ in reanchor() }
+        .onChange(of: settings.defaultLanguage) { _, _ in reanchor() }
+        .onChange(of: settings.preferredEnglishAuthor) { _, _ in reanchor() }
+        .onChange(of: settings.preferredHindiAuthor) { _, _ in reanchor() }
         .onChange(of: chapterPlayer.verseId) { _, id in recitedVerseChanged(id) }
         .onAppear { appear() }
         .onDisappear { chapterPlayer.unload() }     // leaving the chapter in any direction stops it (spec 5.8)
@@ -203,32 +243,60 @@ struct ChapterDetailView: View {
     }
 
     private func appear() {
+        chapterPlayer.timings = Dictionary(uniqueKeysWithValues: verseIds.compactMap { id in
+            dataService.timing(forVerse: id).map { (id, $0) }
+        })
         guard appeared else {
             appeared = true
             if let initialTop {
-                Task { @MainActor in top = initialTop }
+                Task { @MainActor in
+                    restoring = initialTop
+                    top = initialTop
+                    if openVerseOnAppear, let verse = dataService.verse(id: initialTop) {
+                        open(verse, animated: false)
+                    }
+                }
             }
             return
         }
         // Back from the verse screen, Settings or Favorites: the reader is in this chapter again.
         if let opened = openedVerseId {
             openedVerseId = nil
-            if readingProgress.lastReadChapter == chapterNumber {
-                let id = "BG\(chapterNumber).\(readingProgress.lastReadVerse)"
-                if id != opened {
-                    top = id        // the verse screen moved on: follow it (savePlace runs on the change)
-                } else {
-                    readingProgress.update(chapter: chapterNumber, verse: readingProgress.lastReadVerse, screen: .chapter)
-                }
-                return
+            // Swiped on into another chapter: keep that further place (breaker B7).
+            guard readingProgress.lastReadChapter == chapterNumber else { return }
+            let id = "BG\(chapterNumber).\(readingProgress.lastReadVerse)"
+            if id != opened {
+                scroll(to: id)      // the verse screen moved on: follow it
+            } else {
+                reanchor()          // a setting may have changed while the verse was open (breaker B2)
             }
+            readingProgress.update(chapter: chapterNumber, verse: readingProgress.lastReadVerse, screen: .chapter)
+            return
         }
+        reanchor()
         savePlace(top)
     }
 
-    private func open(_ verse: Verse) {
+    private func open(_ verse: Verse, animated: Bool = true) {
         openedVerseId = verse.id
-        navigationPath.append(verse.id)
+        var transaction = Transaction()
+        transaction.disablesAnimations = !animated
+        withTransaction(transaction) { navigationPath.append(verse.id) }
+    }
+
+    /// Scrolls to a verse (or the header for nil) as the app, not the reader: it saves nothing. Through nil,
+    /// so the scroll happens even when the binding already holds that verse.
+    private func scroll(to id: String?) {
+        let target = id ?? Self.headerId
+        restoring = target
+        top = nil
+        Task { @MainActor in top = target }
+    }
+
+    /// Puts the verse at the top back at the top after the layout changed under it.
+    private func reanchor() {
+        guard let current = top ?? lastTop else { return }
+        scroll(to: current)
     }
 
     // MARK: - Player (spec 5)
@@ -242,14 +310,15 @@ struct ChapterDetailView: View {
     }
 
     private func playFrom(_ verse: Verse) {
-        guard let index = verseIds.firstIndex(of: verse.id) else { return }
+        // Search stops playback, so nothing starts while it's open (breaker B5).
+        guard !searchPresented, let index = verseIds.firstIndex(of: verse.id) else { return }
         chapterPlayer.start(chapter: chapterNumber, verseIds: verseIds, at: index)
     }
 
     /// The verse being recited (or paused, or stepped to) changed: it's the reader's place, and Follow puts
     /// it at the top of the screen (spec 4.6, 5.4).
     private func recitedVerseChanged(_ id: String?) {
-        guard isLoaded, let id, let verse = dataService.verse(id: id) else { return }
+        guard isLoaded, !searchPresented, let id, let verse = dataService.verse(id: id) else { return }
         readingProgress.update(chapter: verse.chapter, verse: verse.verse, screen: .chapter)
         guard follow, !searchPresented else { return }
         withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { top = id }
@@ -276,6 +345,11 @@ struct ChapterDetailView: View {
         if let text = value("-GVSearch") {
             searchPresented = true
             searchText = text
+            // "-GVSearchCloseAfter 3" closes search that many seconds later, as Cancel would.
+            if let seconds = value("-GVSearchCloseAfter").flatMap(Double.init) {
+                try? await Task.sleep(for: .seconds(seconds))
+                searchPresented = false
+            }
         }
         if let id = value("-GVScrollTo") { top = id }
         if let id = value("-GVTapVerse"), let verse = dataService.verse(id: id) {
@@ -384,13 +458,21 @@ struct ChapterDetailView: View {
 
     private func verseRow(_ verse: Verse, shown: ReadingLogic.Shown?, showTransliteration: Bool) -> some View {
         let isCurrent = isLoaded && chapterPlayer.verseId == verse.id
+        // Only the verse being recited reads the word, so a new word redraws one verse (#688).
+        let lit = isCurrent ? chapterPlayer.litWord : nil
+        let wordCounts = lit == nil ? [] : (dataService.words(forVerse: verse.id)?.lines ?? []).map {
+            $0.deva.split(separator: " ").count
+        }
         let view = ReadingVerseView(verse: verse, shown: shown, showTransliteration: showTransliteration,
-                                    isCurrent: isCurrent, theme: theme, fontSize: settings.scaledFontSize)
+                                    isCurrent: isCurrent, litWord: lit, lineWordCounts: wordCounts,
+                                    theme: theme, fontSize: settings.scaledFontSize)
         return VStack(spacing: 0) {
             Button { open(verse) } label: { view }
                 .buttonStyle(.plain)
                 .contextMenu {
-                    Button { playFrom(verse) } label: { Label("Play from This Verse", systemImage: "play") }
+                    if !searchPresented {
+                        Button { playFrom(verse) } label: { Label("Play from This Verse", systemImage: "play") }
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(view.spokenText)

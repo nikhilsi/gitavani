@@ -1,10 +1,12 @@
 import AVFoundation
+import MediaPlayer
 import UIKit
 
 /// Listen and read along (docs/reading-view-spec.md 5): plays a chapter's verses back to back from the
 /// bundled recordings. The verses are a plain array with an index. The queue player holds only the verse
 /// playing and the next one, always as fresh items (AmritBani's pattern). One instance, owned by the app;
-/// the reading view loads it and unloads it when it goes away.
+/// the reading view loads it and unloads it when it goes away. It keeps playing with the phone locked or
+/// another app in front, with play, pause, next and previous on the lock screen.
 @Observable
 final class ChapterPlayer {
     /// The chapter loaded, while a verse is playing or paused.
@@ -14,23 +16,35 @@ final class ChapterPlayer {
     private(set) var isPlaying = false
     /// The chapter that last played to its end, so Play starts again from verse 1 (spec 5.2).
     private(set) var endedChapter: Int?
+    /// The word being recited in the current verse (#688). Only the highlighted verse reads it, so a new
+    /// word redraws that one verse.
+    private(set) var litWord: ReadingLogic.WordPosition?
 
     var speed: Float {
         didSet {
             UserDefaults.standard.set(speed, forKey: "playbackSpeed")
             player?.defaultRate = speed
             if isPlaying { player?.rate = speed }
+            updateNowPlaying()
         }
     }
+
+    /// Each verse's line starts and word starts, set by the reading view for its chapter (#688).
+    @ObservationIgnored var timings: [String: (lineStarts: [Double], words: [[Double]?])] = [:]
 
     @ObservationIgnored private var verseIds: [String] = []
     @ObservationIgnored private var index = 0
     @ObservationIgnored private var player: AVQueuePlayer?
     @ObservationIgnored private var currentItem: AVPlayerItem?
     @ObservationIgnored private var queuedItem: AVPlayerItem?
-    @ObservationIgnored private var itemObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var itemObservers: [ObjectIdentifier: NSObjectProtocol] = [:]
     @ObservationIgnored private var sessionObservers: [NSObjectProtocol] = []
+    @ObservationIgnored private var timeObserver: Any?
     @ObservationIgnored private var wasPlayingBeforeInterruption = false
+    /// True once this player activated the audio session, so it never gives up a session it didn't take
+    /// (breaker B15).
+    @ObservationIgnored private var ownsSession = false
+    @ObservationIgnored private var remoteConfigured = false
 
     /// No audio work here (review S10): the player and its observers are made on first use.
     init() {
@@ -39,16 +53,17 @@ final class ChapterPlayer {
 
     func isLoaded(chapter: Int) -> Bool { self.chapter == chapter && verseId != nil }
 
+    /// The verse playing or paused, as an index into the chapter, while loaded.
+    var position: Int? { verseId == nil ? nil : index }
+
     // MARK: - Controls
 
     /// Play: resume this chapter if it's paused, else start it at `index`.
     func play(chapter: Int, verseIds: [String], from index: Int) {
-        if isLoaded(chapter: chapter) {
-            resume()
-        } else {
+        if !isLoaded(chapter: chapter) {
             load(chapter: chapter, verseIds: verseIds, at: index)
-            resume()
         }
+        resume()
     }
 
     /// Play from a given verse, loaded or not ("Play from This Verse").
@@ -72,35 +87,35 @@ final class ChapterPlayer {
         move(chapter: chapter, verseIds: verseIds, to: target)
     }
 
-    /// The verse playing or paused, as an index into the chapter, while loaded.
-    var position: Int? { verseId == nil ? nil : index }
-
     func previous(chapter: Int, verseIds: [String], start: Int) {
         if isLoaded(chapter: chapter) {
-            let elapsed = player?.currentTime().seconds ?? 0
-            move(chapter: chapter, verseIds: verseIds, to: ReadingLogic.previousIndex(current: index, elapsed: elapsed))
+            move(chapter: chapter, verseIds: verseIds, to: ReadingLogic.previousIndex(current: index, elapsed: listened))
         } else {
             move(chapter: chapter, verseIds: verseIds, to: ReadingLogic.previousIndex(current: start, elapsed: 0))
         }
     }
 
-    /// Leaving the reading view, opening search, or the app going away (spec 5.8).
+    /// Seconds of listening into the current verse: media time over the speed, so the 2-second rule for
+    /// Previous means the same at 0.25x as at 1x (breaker B16).
+    private var listened: Double {
+        let media = player?.currentTime().seconds ?? 0
+        return media.isFinite ? media / Double(max(speed, 0.25)) : 0
+    }
+
+    /// Leaving the reading view or opening search (spec 5.8).
     func unload() {
         player?.pause()
         player?.removeAllItems()
         clearItems()
+        removeTimeObserver()
         chapter = nil
         verseId = nil
+        litWord = nil
+        endedChapter = nil          // a later visit starts where the reader is (breaker B6)
         setPlaying(false)
         wasPlayingBeforeInterruption = false
         deactivateSession()
-    }
-
-    /// iOS stops the sound when an app with no background audio mode leaves the screen. Pause, and forget
-    /// whether it was playing, so a call that ends later can't restart it (spec 5.7).
-    func appWentToBackground() {
-        pause()
-        wasPlayingBeforeInterruption = false
+        updateNowPlaying()
     }
 
     // MARK: - Queue
@@ -122,11 +137,14 @@ final class ChapterPlayer {
         endedChapter = nil
         index = target
         verseId = verseIds[target]
+        litWord = nil
         guard let item = makeItem(verseIds[target]) else { return }
         currentItem = item
         observeEnd(of: item)
         player.insert(item, after: nil)
         queueNext()
+        addTimeObserver()
+        updateNowPlaying()
     }
 
     /// Queues the verse after the current one, if there is one.
@@ -143,23 +161,28 @@ final class ChapterPlayer {
     private func resume() {
         guard let player, currentItem != nil else { return }
         activateSession()
+        configureRemoteCommandsIfNeeded()
         player.defaultRate = speed          // play() starts at defaultRate (iOS 16 and later)
         player.play()
         setPlaying(true)
+        updateNowPlaying()
     }
 
     /// A verse ended. AVQueuePlayer has already moved on to the queued verse, if any.
     private func itemEnded(_ item: AVPlayerItem) {
         guard item === currentItem else { return }
+        stopObserving(item)                 // one observer per verse in the queue, not one per verse played (B17)
         guard let next = queuedItem else {
             reachedEnd()
             return
         }
         index += 1
         verseId = verseIds[index]
+        litWord = nil
         currentItem = next
         queuedItem = nil
         queueNext()
+        updateNowPlaying()
     }
 
     /// The chapter's last verse ended. AVQueuePlayer keeps its rate when the queue empties, so pause it
@@ -196,12 +219,18 @@ final class ChapterPlayer {
                 self.itemEnded(item)
             }
         }
-        itemObservers.append(observer)
+        itemObservers[ObjectIdentifier(item)] = observer
+    }
+
+    private func stopObserving(_ item: AVPlayerItem) {
+        if let observer = itemObservers.removeValue(forKey: ObjectIdentifier(item)) {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     private func clearItems() {
-        itemObservers.forEach(NotificationCenter.default.removeObserver)
-        itemObservers = []
+        itemObservers.values.forEach(NotificationCenter.default.removeObserver)
+        itemObservers = [:]
         currentItem = nil
         queuedItem = nil
     }
@@ -212,14 +241,42 @@ final class ChapterPlayer {
         UIApplication.shared.isIdleTimerDisabled = playing
     }
 
+    // MARK: - The word being recited (#688)
+
+    /// Ten times a second while loaded. It publishes only when the word changes.
+    private func addTimeObserver() {
+        guard let player, timeObserver == nil else { return }
+        timeObserver = player.addPeriodicTimeObserver(forInterval: CMTime(value: 1, timescale: 10), queue: .main) {
+            [weak self] time in
+            MainActor.assumeIsolated { self?.tick(time.seconds) }
+        }
+    }
+
+    private func removeTimeObserver() {
+        if let timeObserver { player?.removeTimeObserver(timeObserver) }
+        timeObserver = nil
+    }
+
+    private func tick(_ seconds: Double) {
+        // The clock belongs to our verse only (AmritBani sets-review finding 1).
+        guard let player, player.currentItem === currentItem, let verseId, seconds.isFinite else { return }
+        let word = timings[verseId].flatMap {
+            ReadingLogic.litWord(at: seconds, lineStarts: $0.lineStarts, words: $0.words)
+        }
+        if word != litWord { litWord = word }
+    }
+
     // MARK: - Audio session, calls and headphones (spec 5.7)
 
     private func activateSession() {
         try? AVAudioSession.sharedInstance().setActive(true)
+        ownsSession = true
     }
 
     /// Lets other apps' audio resume.
     private func deactivateSession() {
+        guard ownsSession else { return }
+        ownsSession = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
 
@@ -236,7 +293,10 @@ final class ChapterPlayer {
                 case .began:
                     // iOS has paused the player. Resume later only what was playing (AmritBani player-review 3).
                     self.wasPlayingBeforeInterruption = self.isPlaying
-                    if self.isPlaying { self.setPlaying(false) }
+                    if self.isPlaying {
+                        self.setPlaying(false)
+                        self.updateNowPlaying()
+                    }
                 case .ended:
                     if options.contains(.shouldResume) && self.wasPlayingBeforeInterruption { self.resume() }
                     self.wasPlayingBeforeInterruption = false
@@ -253,5 +313,80 @@ final class ChapterPlayer {
                 if reason == .oldDeviceUnavailable { self?.pause() }      // headphones out: stop, don't blare
             }
         })
+    }
+
+    // MARK: - Lock screen and Control Center (AmritBani spec 5)
+
+    private func configureRemoteCommandsIfNeeded() {
+        guard !remoteConfigured else { return }
+        remoteConfigured = true
+        let c = MPRemoteCommandCenter.shared()
+        c.playCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.resume() }
+            return .success
+        }
+        c.pauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.pause() }
+            return .success
+        }
+        c.togglePlayPauseCommand.addTarget { [weak self] _ in
+            Task { @MainActor in
+                guard let self else { return }
+                if self.isPlaying { self.pause() } else { self.resume() }
+            }
+            return .success
+        }
+        c.nextTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.stepFromRemote(by: 1) }
+            return .success
+        }
+        c.previousTrackCommand.addTarget { [weak self] _ in
+            Task { @MainActor in self?.stepFromRemote(by: -1) }
+            return .success
+        }
+    }
+
+    /// Next or previous verse from the lock screen, headphones or Control Center.
+    private func stepFromRemote(by step: Int) {
+        guard let chapter, verseId != nil else { return }
+        if step > 0 {
+            next(chapter: chapter, verseIds: verseIds, start: index)
+        } else {
+            previous(chapter: chapter, verseIds: verseIds, start: index)
+        }
+    }
+
+    /// The app icon on the lock screen.
+    private static let artwork: MPMediaItemArtwork? = UIImage(named: "NowPlayingArt").map { image in
+        MPMediaItemArtwork(boundsSize: image.size) { _ in image }
+    }
+
+    /// "Chapter 2, Verse 47", with the verse's length and place. Set on every change of verse, state or
+    /// speed, so the lock screen's clock stays right: iOS moves it by the rate, which is 0 while paused.
+    private func updateNowPlaying() {
+        let c = MPRemoteCommandCenter.shared()
+        guard let chapter, let verseId, let player else {
+            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+            c.nextTrackCommand.isEnabled = false
+            c.previousTrackCommand.isEnabled = false
+            return
+        }
+        let verse = verseId.split(separator: ".").last.map(String.init) ?? ""
+        var info: [String: Any] = [
+            MPMediaItemPropertyTitle: "Chapter \(chapter), Verse \(verse)",
+            MPMediaItemPropertyAlbumTitle: "Bhagavad Gita",
+            MPMediaItemPropertyArtist: "GitaVani",
+            MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(speed) : 0.0,
+            MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(speed),
+        ]
+        let elapsed = player.currentTime().seconds
+        if elapsed.isFinite { info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed }
+        if let duration = currentItem?.duration.seconds, duration.isFinite {
+            info[MPMediaItemPropertyPlaybackDuration] = duration
+        }
+        if let artwork = Self.artwork { info[MPMediaItemPropertyArtwork] = artwork }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+        c.nextTrackCommand.isEnabled = index + 1 < verseIds.count
+        c.previousTrackCommand.isEnabled = true
     }
 }

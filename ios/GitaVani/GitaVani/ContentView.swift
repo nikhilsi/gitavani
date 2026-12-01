@@ -37,6 +37,7 @@ struct ContentView: View {
                     ChapterDetailView(
                         chapterNumber: place.chapter,
                         initialVerse: place.verse,
+                        openVerse: place.openVerse,
                         dataService: dataService,
                         themeManager: themeManager,
                         settings: settings,

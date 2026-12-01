@@ -60,12 +60,6 @@ class AudioService: NSObject, AVAudioPlayerDelegate {
         }
     }
 
-    /// No background audio mode: iOS stops the sound when the app leaves the screen. A lesson handles this
-    /// itself (LessonModel.appLeftForeground).
-    func appWentToBackground() {
-        guard !lessonMode else { return }
-        pause()
-    }
 
     func play(verseId: String) {
         // If same verse is playing, pause it

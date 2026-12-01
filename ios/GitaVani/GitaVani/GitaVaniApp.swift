@@ -16,7 +16,6 @@ struct GitaVaniApp: App {
     @State private var audioService = AudioService()
     @State private var learnProgress = LearnProgress()
     @State private var chapterPlayer = ChapterPlayer()
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -29,14 +28,6 @@ struct GitaVaniApp: App {
                 learnProgress: learnProgress,
                 chapterPlayer: chapterPlayer
             )
-        }
-        .onChange(of: scenePhase) { _, phase in
-            // No background audio mode: iOS stops the sound when the app leaves the screen. Pause both
-            // players so their buttons never say Pause over silence (docs/reading-view-spec.md 5.7).
-            if phase == .background {
-                chapterPlayer.appWentToBackground()
-                audioService.appWentToBackground()
-            }
         }
     }
 }

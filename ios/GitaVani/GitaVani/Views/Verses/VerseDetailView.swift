@@ -287,14 +287,14 @@ struct VerseDetailView: View {
         .accessibilityValue(status == .learned ? "Learned" : status == .learning ? "Learning" : "New")
     }
 
+    /// The share card's translation: the same translator the verse screen starts on (breaker B11).
     private func currentTranslation(for verse: Verse) -> Translation? {
         let lang: Language = settings.defaultLanguage == "hindi" ? .hindi : .english
         let preferredAuthor = lang == .hindi ? settings.preferredHindiAuthor : settings.preferredEnglishAuthor
-        if !preferredAuthor.isEmpty,
-           let match = verse.translations.first(where: { $0.language == lang && $0.author == preferredAuthor }) {
-            return match
-        }
-        return verse.translations.first(where: { $0.language == lang })
+        let inLanguage = verse.translations.filter { $0.language == lang }
+        let author = ReadingLogic.verseScreenAuthor(available: inLanguage.map(\.author), language: lang.rawValue,
+                                                    preferred: preferredAuthor)
+        return inLanguage.first { $0.author == author } ?? inLanguage.first
     }
 
     private func buildShareText(verse: Verse, translation: Translation?) -> String {

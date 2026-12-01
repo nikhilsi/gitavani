@@ -125,7 +125,7 @@ final class ReadingLogicTests: XCTestCase {
             if Self.shown(v.id, "hindi")!.caption != .inHeader { hindi.append(v.id) }
         }
         XCTAssertEqual(english, ["BG1.47"])
-        XCTAssertEqual(hindi, ["BG12.3", "BG12.18"])
+        XCTAssertEqual(hindi, ["BG12.3", "BG12.18", "BG18.45"])
     }
 
     func testVerseScreenDefaults() {
@@ -164,7 +164,6 @@ final class ReadingLogicTests: XCTestCase {
             ("2.47 Thy right", 2, 4),
             ("।।2.47।। कर्म", 2, 4),
             ("You have a right", 2, 47),
-            ("Hindi Translation By Swami Ramsukhdas।।18.2।।", 18, 2),
         ]
         for (text, c, v) in keep {
             XCTAssertEqual(ReadingLogic.stripOwnNumber(text, chapter: c, verse: v), text, "\(c).\(v): \(text)")
@@ -195,6 +194,134 @@ final class ReadingLogicTests: XCTestCase {
     /// the glitch stays as the source has it.
     func testALoneDigitIsNotAGroup() {
         XCTAssertEqual(ReadingLogic.stripOwnNumber("11.27 1\tsee them all", chapter: 11, verse: 27), "1\tsee them all")
+    }
+
+    func testRamsukhdasBylineGoes() {
+        XCTAssertEqual(ReadingLogic.stripOwnNumber("Hindi Translation By Swami Ramsukhdas।।18.2।।श्रीभगवान्", chapter: 18, verse: 2),
+                       "श्रीभगवान्")
+    }
+
+    // MARK: - Unusable entries (breaker B8, B9)
+
+    func testPlaceholdersAreSkipped() {
+        for id in ["BG5.29", "BG10.30", "BG13.1"] {
+            let s = Self.shown(id, "english", preferred: "Dr. S. Sankaranarayan")!
+            XCTAssertNotEqual(s.author, "Dr. S. Sankaranarayan", id)
+            XCTAssertEqual(s.caption, .translator(s.author), id)
+            XCTAssertFalse(s.text.lowercased().contains("no such translation"), id)
+        }
+        XCTAssertNotEqual(Self.shown("BG13.1", "english", preferred: "Swami Adidevananda")!.author, "Swami Adidevananda")
+    }
+
+    func testTextNumberedForAnotherVerseIsSkipped() {
+        XCTAssertEqual(Self.shown("BG18.45", "english")!.author, ReadingLogic.defaultEnglish)
+        let hindi = Self.shown("BG18.45", "hindi")!
+        XCTAssertEqual(hindi.caption, .english(ReadingLogic.defaultEnglish))
+        let sivananda = Self.shown("BG18.45", "english", preferred: "Swami Sivananda")!
+        XCTAssertEqual(sivananda.author, ReadingLogic.defaultEnglish)
+        XCTAssertFalse(ReadingLogic.isUsable("5.10 He who does actions", chapter: 18, verse: 45))
+        XCTAssertTrue(ReadingLogic.isUsable("1.23. - 1.24. Sanjaya said", chapter: 1, verse: 24))
+        XCTAssertTrue(ReadingLogic.isUsable("।।1.4 -- 1.6।। यहाँ", chapter: 1, verse: 5))
+        XCTAssertFalse(ReadingLogic.isUsable("।।1.4 -- 1.6।। यहाँ", chapter: 1, verse: 7))
+        XCTAssertTrue(ReadingLogic.isUsable("You have a right", chapter: 2, verse: 47))
+    }
+
+    func testEveryShownTextBelongsToItsVerse() {
+        for v in Self.data.verses {
+            for lang in ["english", "hindi"] {
+                for preferred in ReadingLogic.translators(language: lang) {
+                    let s = ReadingLogic.shown(Self.entries(v), chapter: v.chapter, verse: v.verse, language: lang, preferred: preferred)!
+                    XCTAssertTrue(ReadingLogic.isUsable(s.text, chapter: v.chapter, verse: v.verse), "\(v.id) \(s.author)")
+                }
+            }
+        }
+    }
+
+    // MARK: - Word follow (#688)
+
+    struct Chant: Decodable {
+        struct Line: Decodable { let deva: String; let audio: [Double]? }
+        struct Verse: Decodable { let lines: [Line] }
+        let verses: [String: Verse]
+    }
+
+    struct WordTimes: Decodable { let verses: [String: [[Double]?]] }
+
+    static func repoFile(_ path: String) -> URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent(path)
+    }
+
+    static let chant: Chant = try! JSONDecoder().decode(Chant.self, from: try! Data(contentsOf: repoFile("data/chant_data.json")))
+    static let wordTimes: WordTimes = try! JSONDecoder().decode(
+        WordTimes.self, from: try! Data(contentsOf: repoFile("ios/GitaVani/GitaVani/Resources/word_times.json")))
+
+    struct Full: Decodable {
+        struct Verse: Decodable { let id: String; let slok: String; let transliteration: String }
+        let verses: [Verse]
+    }
+    static let full: [String: Full.Verse] = {
+        let d = try! JSONDecoder().decode(Full.self, from: try! Data(contentsOf: repoFile("ios/GitaVani/GitaVani/Resources/gita_data.json")))
+        return Dictionary(uniqueKeysWithValues: d.verses.map { ($0.id, $0) })
+    }()
+
+    /// Letters and vowel signs only, so a danda or quote stuck to a word doesn't count.
+    static func letters(_ s: String) -> String {
+        String(String.UnicodeScalarView(s.unicodeScalars.filter {
+            $0.properties.isAlphabetic || $0.properties.generalCategory == .nonspacingMark
+                || $0.properties.generalCategory == .spacingMark
+        }))
+    }
+
+    func testLitWord() {
+        let starts: [Double] = [0.2, 6.8]
+        let words: [[Double]?] = [[0.2, 2.8, 3.3, 4.6], nil]
+        XCTAssertNil(ReadingLogic.litWord(at: 0.1, lineStarts: starts, words: words))
+        XCTAssertEqual(ReadingLogic.litWord(at: 0.2, lineStarts: starts, words: words), .init(line: 0, word: 0))
+        XCTAssertEqual(ReadingLogic.litWord(at: 3.0, lineStarts: starts, words: words), .init(line: 0, word: 1))
+        XCTAssertEqual(ReadingLogic.litWord(at: 6.0, lineStarts: starts, words: words), .init(line: 0, word: 3))
+        XCTAssertNil(ReadingLogic.litWord(at: 7.0, lineStarts: starts, words: words))      // a line that lights whole
+    }
+
+    /// Every verse's word lines in the Sanskrit match chant_data.json's lines, so line numbers agree.
+    func testWordLinesMatchChantData() {
+        XCTAssertEqual(Self.wordTimes.verses.count, 701)
+        for (id, verse) in Self.chant.verses {
+            XCTAssertEqual(ReadingLogic.wordLineIndices(Self.full[id]!.slok).count, verse.lines.count, id)
+            XCTAssertEqual(Self.wordTimes.verses[id]?.count, verse.lines.count, id)
+        }
+    }
+
+    /// Every timed word can be lit in the Sanskrit; report how many can in the Roman letters.
+    func testEveryTimedWordLightsInTheSanskrit() {
+        var sanskrit = 0, roman = 0, total = 0
+        for (id, rows) in Self.wordTimes.verses {
+            let lines = Self.chant.verses[id]!.lines
+            for (l, row) in rows.enumerated() {
+                guard let row else { continue }
+                let count = lines[l].deva.split(separator: " ").count
+                XCTAssertEqual(row.count, count, "\(id) line \(l)")
+                XCTAssertEqual(row, row.sorted(), "\(id) line \(l) out of order")
+                for w in row.indices {
+                    total += 1
+                    let v = Self.full[id]!
+                    if let hit = ReadingLogic.litRange(in: v.slok, line: l, word: w, wordCount: count, lineCount: lines.count) {
+                        sanskrit += 1
+                        let display = v.slok.components(separatedBy: "\n")[hit.line]
+                        let shownWord = Self.letters(String(display[hit.range]))
+                        let timedWord = Self.letters(String(lines[l].deva.split(separator: " ")[w]))
+                        XCTAssertEqual(shownWord, timedWord, "\(id) line \(l) word \(w)")
+                    }
+                    if ReadingLogic.litRange(in: v.transliteration, line: l, word: w, wordCount: count, lineCount: lines.count) != nil {
+                        roman += 1
+                    }
+                }
+            }
+        }
+        print("lit words: Sanskrit \(sanskrit) of \(total), Roman \(roman) of \(total)")
+        XCTAssertGreaterThan(Double(sanskrit) / Double(total), 0.99)
     }
 
     // MARK: - Search
