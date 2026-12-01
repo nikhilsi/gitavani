@@ -68,6 +68,16 @@ struct ChapterListView: View {
         return snippet
     }
 
+    /// Back to the screen the reader was on (docs/reading-view-spec.md 6). The verse screen opens on top of
+    /// its chapter, so Back lands in the chapter at that verse.
+    private func continueReading() {
+        guard readingProgress.hasProgress else { return }
+        navigationPath.append(ChapterPlace(chapter: readingProgress.lastReadChapter, verse: readingProgress.lastReadVerse))
+        if readingProgress.screen == .verse, let verseId = resumeVerseId {
+            navigationPath.append(verseId)
+        }
+    }
+
     var body: some View {
         List {
             if isSearching {
@@ -154,11 +164,7 @@ struct ChapterListView: View {
                             verse: readingProgress.lastReadVerse,
                             chapterName: ch.meaning.oppositeLanguage(settings.defaultLanguage),
                             theme: theme,
-                            onTap: {
-                                if let verseId = resumeVerseId {
-                                    navigationPath.append(verseId)
-                                }
-                            }
+                            onTap: continueReading
                         )
                         .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                         .listRowBackground(Color.clear)
@@ -168,7 +174,7 @@ struct ChapterListView: View {
                 // Chapters
                 Section {
                     ForEach(dataService.chapters) { chapter in
-                        NavigationLink(value: chapter.chapterNumber) {
+                        NavigationLink(value: ChapterPlace(chapter: chapter.chapterNumber, verse: nil)) {
                             ChapterRowView(chapter: chapter, theme: theme, fontSize: settings.scaledFontSize, defaultLanguage: settings.defaultLanguage)
                         }
                         .listRowBackground(theme.backgroundColor)
@@ -190,6 +196,15 @@ struct ChapterListView: View {
         }
         .toolbarBackground(theme.backgroundColor, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
+        #if DEBUG
+        .task {
+            // Test aid: "-GVContinue" taps Continue Reading once the data is loaded.
+            if ProcessInfo.processInfo.arguments.contains("-GVContinue"), navigationPath.isEmpty {
+                try? await Task.sleep(for: .seconds(1))
+                continueReading()
+            }
+        }
+        #endif
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 NavigationLink(value: "help") {

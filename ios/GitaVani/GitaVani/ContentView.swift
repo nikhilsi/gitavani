@@ -32,13 +32,15 @@ struct ContentView: View {
                     readingProgress: readingProgress,
                     navigationPath: $navigationPath
                 )
-                .navigationDestination(for: Int.self) { chapterNumber in
+                .navigationDestination(for: ChapterPlace.self) { place in
                     ChapterDetailView(
-                        chapterNumber: chapterNumber,
+                        chapterNumber: place.chapter,
+                        initialVerse: place.verse,
                         dataService: dataService,
                         themeManager: themeManager,
                         settings: settings,
-                        readingProgress: readingProgress
+                        readingProgress: readingProgress,
+                        navigationPath: $navigationPath
                     )
                 }
                 .navigationDestination(for: String.self) { route in
@@ -106,10 +108,24 @@ struct ContentView: View {
         }
         #if DEBUG
         .onChange(of: dataService.isLoaded) { _, loaded in
-            // Screenshot aid for debug builds: launch with "-GVOpenVerse BG2.47" to open a verse.
+            // Screenshot aids for debug builds: "-GVOpenChapter 2" or "-GVOpenChapter 2.47" opens a chapter's
+            // reading view, at that verse. "-GVOpenVerse BG2.47" opens a verse (on top of the chapter, if both).
             let args = ProcessInfo.processInfo.arguments
+            if loaded, let i = args.firstIndex(of: "-GVOpenChapter"), i + 1 < args.count {
+                let parts = args[i + 1].split(separator: ".").compactMap { Int($0) }
+                if let chapter = parts.first {
+                    navigationPath.append(ChapterPlace(chapter: chapter, verse: parts.count > 1 ? parts[1] : nil))
+                }
+            }
             if loaded, let i = args.firstIndex(of: "-GVOpenVerse"), i + 1 < args.count {
                 navigationPath.append(args[i + 1])
+            }
+            // "-GVBackAfter 4": press Back once, that many seconds after launch.
+            if loaded, let i = args.firstIndex(of: "-GVBackAfter"), i + 1 < args.count, let seconds = Double(args[i + 1]) {
+                Task {
+                    try? await Task.sleep(for: .seconds(seconds))
+                    if !navigationPath.isEmpty { navigationPath.removeLast() }
+                }
             }
         }
         .overlay {

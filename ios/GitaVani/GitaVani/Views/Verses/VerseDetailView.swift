@@ -15,6 +15,7 @@ struct VerseDetailView: View {
     @State private var deviceCanLearn = false
     #if DEBUG
     @State private var debugLessonOpened = false
+    @State private var debugStepped = false
     #endif
 
     var theme: AppTheme { themeManager.currentTheme }
@@ -191,7 +192,7 @@ struct VerseDetailView: View {
                 )
                 .onChange(of: currentVerseId) { _, newId in
                     if let v = dataService.verse(id: newId) {
-                        readingProgress.update(chapter: v.chapter, verse: v.verse)
+                        readingProgress.update(chapter: v.chapter, verse: v.verse, screen: .verse)
                     }
                 }
             } else {
@@ -216,7 +217,7 @@ struct VerseDetailView: View {
                 currentVerseId = initialVerseId
             }
             if let v = verse {
-                readingProgress.update(chapter: v.chapter, verse: v.verse)
+                readingProgress.update(chapter: v.chapter, verse: v.verse, screen: .verse)
             }
         }
         .onDisappear {
@@ -227,6 +228,16 @@ struct VerseDetailView: View {
         .task {
             if #available(iOS 27.0, *) { deviceCanLearn = await ChantListener.deviceCanLearn() }
             #if DEBUG
+            // Test aid: "-GVNextVerses 3" moves on three verses, as three swipes would.
+            let args = ProcessInfo.processInfo.arguments
+            if let i = args.firstIndex(of: "-GVNextVerses"), i + 1 < args.count, let count = Int(args[i + 1]),
+               !debugStepped {
+                debugStepped = true
+                for _ in 0..<count {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    goToNext()
+                }
+            }
             // Screenshot aid: "-GVOpenVerse BG4.7 -GVOpenLesson" opens the lesson straight away.
             if deviceCanLearn, !debugLessonOpened, ProcessInfo.processInfo.arguments.contains("-GVOpenLesson") {
                 debugLessonOpened = true

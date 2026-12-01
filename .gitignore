@@ -30,4 +30,5 @@ android/GitaVani/keystore/
 # Learn dev tools
 scripts/chant_tools/.build/
 ios/ChantScorerTests/.build/
+ios/ReadingLogicTests/.build/
 ios/ChantScorerTests/.swiftpm/

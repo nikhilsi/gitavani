@@ -93,13 +93,13 @@ struct TranslationView: View {
         pickPreferredAuthor()
     }
 
+    /// The saved translator, else the default (Prabhupada, Tejomayananda), else the first alphabetically.
+    /// Before 1.2 an empty key took the first alphabetically, which in Hindi was Sri Shankaracharya's
+    /// commentary-length text (docs/reading-view-spec.md 4.2).
     private func pickPreferredAuthor() {
         let preferred = selectedLanguage == .hindi ? settings.preferredHindiAuthor : settings.preferredEnglishAuthor
-        if !preferred.isEmpty && availableAuthors.contains(preferred) {
-            selectedAuthor = preferred
-        } else {
-            selectedAuthor = availableAuthors.first ?? ""
-        }
+        selectedAuthor = ReadingLogic.verseScreenAuthor(available: availableAuthors, language: selectedLanguage.rawValue,
+                                                        preferred: preferred)
     }
 
     private func saveAuthorPreference() {
