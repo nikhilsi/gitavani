@@ -13,7 +13,7 @@ The reading view and listen along, for iOS (docs/reading-view-spec.md). A tester
 - Listen and read along (#669): Play at the bottom of a chapter plays its verses back to back. The verse being recited is highlighted with a bar in the margin, and the page follows it (Follow).
 - Speed from 0.25x to 2x with natural pitch, remembered (#512).
 - Background playback: the chapter keeps playing with the phone locked or another app in front, with play, pause, next and previous on the lock screen.
-- Word follow (#688): the word being recited lights up inside the highlighted verse. scripts/build_word_timings.py builds data/word_times.json from Apple's recognizer: 96.1% of lines have word times.
+- Word follow (#688): the word being recited lights up inside the highlighted verse. scripts/build_word_timings.py builds data/word_times.json from Apple's recognizer: 95.9% of lines of two or more words have word times.
 - Continue Reading returns to the screen the reader was on: the chapter at that verse, or the verse screen.
 - Help entries for both, and scripts/check_theme_contrast.py for the four themes.
 

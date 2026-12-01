@@ -20,7 +20,7 @@
 ### In Flight
 
 - iOS 1.2 (9): the reading view (#666), listen and read along with background playback (#669), word follow (#688). On Nikhil's iPhone since Dec 1; he checked playing on, the lock screen, word follow, calls and AirPods ("yes. works").
-- A second breaker pass on the background playback and word follow code (813f738, 4cc5fb8). Its findings go in docs/reviews/.
+- The second breaker pass is done (docs/reviews/reading-view-breaker-2.md). Its fixes are in 4f91f5b.
 
 ### Next
 

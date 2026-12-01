@@ -18,12 +18,12 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Continue Reading returns to the chapter or the verse screen, whichever the reader was on
 - [x] Listen and read along (#669): verses back to back, the verse highlighted, Follow, speed 0.25x to 2x (#512)
 - [x] Background playback with lock-screen controls
-- [x] Word follow (#688): word_times.json from Apple's recognizer, 96.1% of lines timed
+- [x] Word follow (#688): word_times.json from Apple's recognizer, 95.9% of lines of two or more words timed
 - [x] ReadingLogic tests (26, in ios/ReadingLogicTests) and scripts/check_theme_contrast.py
 - [x] Independent spec review (22 findings) and breaker pass (20 findings), all answered
 - [x] Help entries, em dashes gone from the app's text
 - [x] Nikhil's iPhone check (Dec 1): playing on, the lock screen, word follow, calls and AirPods
-- [ ] Second breaker pass on background playback and word follow
+- [x] Second breaker pass on background playback and word follow (14 findings, all answered)
 - [ ] TestFlight with a public link (Nikhil's go)
 - [ ] Android (idea #670)
 
