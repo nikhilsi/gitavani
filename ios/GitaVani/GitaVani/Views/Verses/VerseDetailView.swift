@@ -45,6 +45,7 @@ struct VerseDetailView: View {
         Group {
             if let verse {
                 VStack(spacing: 0) {
+                    ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 20) {
                             // Verse header
@@ -165,6 +166,15 @@ struct VerseDetailView: View {
                             .id("commentary-\(currentVerseId)")
                         }
                         .padding()
+                    }
+                    #if DEBUG
+                    .task {
+                        // Screenshot aid: "-GVScrollToCommentary" shows the commentary at the top.
+                        guard ProcessInfo.processInfo.arguments.contains("-GVScrollToCommentary") else { return }
+                        try? await Task.sleep(for: .milliseconds(800))
+                        proxy.scrollTo("commentary-\(currentVerseId)", anchor: .top)
+                    }
+                    #endif
                     }
 
                     Divider()

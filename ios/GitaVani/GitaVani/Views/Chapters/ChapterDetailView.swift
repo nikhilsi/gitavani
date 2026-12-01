@@ -356,6 +356,11 @@ struct ChapterDetailView: View {
         if let text = value("-GVSearch") {
             searchPresented = true
             searchText = text
+            // "-GVSearchHideKeyboard" puts the keyboard away once the results show, as the Search key would.
+            if args.contains("-GVSearchHideKeyboard") {
+                try? await Task.sleep(for: .seconds(1.5))
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            }
             // "-GVSearchCloseAfter 3" closes search that many seconds later, as Cancel would.
             if let seconds = value("-GVSearchCloseAfter").flatMap(Double.init) {
                 try? await Task.sleep(for: .seconds(seconds))

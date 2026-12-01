@@ -24,16 +24,17 @@ struct FavoritesView: View {
         }
     }
 
+    /// The reading view's translation for the verse (the chosen translator or the default, without the
+    /// verse's own number), cut to 120 characters. Before 1.2 it took the first translation in the data.
     private func translationSnippet(for verse: Verse) -> String {
-        let lang: Language = settings.defaultLanguage == "hindi" ? .hindi : .english
-        if let translation = verse.translations.first(where: { $0.language == lang }) {
-            let text = translation.text
-            if text.count > 120 {
-                return String(text.prefix(120)) + "..."
-            }
-            return text
+        let lang = ReadingLogic.normalized(settings.defaultLanguage)
+        let preferred = lang == "hindi" ? settings.preferredHindiAuthor : settings.preferredEnglishAuthor
+        let entries = verse.translations.map {
+            ReadingLogic.Entry(author: $0.author, language: $0.language.rawValue, text: $0.text)
         }
-        return ""
+        guard let text = ReadingLogic.shown(entries, chapter: verse.chapter, verse: verse.verse, language: lang,
+                                            preferred: preferred)?.text else { return "" }
+        return text.count > 120 ? String(text.prefix(120)) + "..." : text
     }
 
     var body: some View {
