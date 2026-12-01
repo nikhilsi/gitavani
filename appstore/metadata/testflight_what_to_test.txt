@@ -1,3 +1,10 @@
-New: Learn (needs iOS 27). Open Chapter 4, Verse 7 and tap Learn. Allow the microphone. Listen first. Then chant each line after the reciter and look at the marks and the tip. Then chant from memory. A clean take should mark the verse Learned. Try one take with a word left out. It should be caught.
+Thank you for testing GitaVani. Please read and listen the way you would every day. Tell us about anything that feels wrong.
 
-Also check Word by word below the Play and Save buttons.
+Things to try:
+- Open a chapter. Each verse shows the Sanskrit and its English. Tap the translator's name at the top to choose another.
+- Tap Play at the bottom. The verses play one after another. The word being recited is highlighted.
+- Lock your phone. It keeps playing.
+- Tap 1x to slow down or speed up.
+- Tap a verse for its word meanings and commentary.
+
+To send feedback, take a screenshot, tap the preview, then Share Beta Feedback. You can also write to thegitavani@gmail.com.

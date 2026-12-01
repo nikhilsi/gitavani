@@ -1,5 +1,9 @@
 GitaVani is an offline Bhagavad Gita reader. All 701 verses and their Sanskrit audio (MP3) are bundled in the app. The app itself makes no network calls and collects no data. No account is needed.
 
+New in 1.2:
+
+Each chapter opens as a reading view, with every verse and one translation. Play at the bottom recites the chapter and highlights the verse and word being recited. It keeps playing with the phone locked, so the app declares background audio. To try it: open Chapter 2, tap Play, then lock the phone.
+
 New in 1.1:
 
 Learn (iOS 27 and later) teaches a verse one line at a time. It plays the reciter's line. Then it listens while the user chants it back. It uses the microphone and Apple's on-device speech recognition (SpeechAnalyzer with SpeechTranscriber, Hindi). Audio is processed on the device and kept in memory only for "Hear my try". Nothing is saved or sent anywhere. The first lesson may ask iOS to download Apple's Hindi speech model.

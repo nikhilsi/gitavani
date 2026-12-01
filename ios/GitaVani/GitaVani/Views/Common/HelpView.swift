@@ -18,7 +18,7 @@ struct HelpView: View {
         HelpItem(
             icon: "play.circle",
             title: "Listen and Read Along",
-            description: "Tap Play at the bottom of a chapter to hear it from the verse named above Play. The page follows the verse being recited and highlights each word. Tap the speed to change it. Playback keeps going when you lock the phone and stops when you leave the chapter."
+            description: "Tap Play at the bottom of a chapter to hear it from the verse named in the player. The verse being recited is highlighted word by word. Follow keeps it on screen and the speed button sets the pace. Playback keeps going when you lock the phone and stops when you open a verse, search or leave the chapter."
         ),
         HelpItem(
             icon: "hand.draw.fill",
@@ -58,12 +58,12 @@ struct HelpView: View {
         HelpItem(
             icon: "heart.fill",
             title: "Favorites",
-            description: "Tap the heart icon on any verse to save it as a favorite. Access your saved verses from the heart icon in the toolbar. Sort by recent or chapter order."
+            description: "Tap the heart icon on the verse screen to save a verse as a favorite. Access your saved verses from the heart icon in the toolbar. Sort by recent or chapter order."
         ),
         HelpItem(
             icon: "square.and.arrow.up",
             title: "Share Verses",
-            description: "Tap the share icon on the verse screen to share a verse as a themed image card. The card includes the Sanskrit text, transliteration, and translation."
+            description: "Tap the share icon on the verse screen to share a verse as a themed image card. The card has the Sanskrit and the translation. It adds the Roman letters when they're on."
         ),
         HelpItem(
             icon: "paintpalette.fill",
