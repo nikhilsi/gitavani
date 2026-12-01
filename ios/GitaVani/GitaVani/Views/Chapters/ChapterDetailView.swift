@@ -181,8 +181,10 @@ struct ChapterDetailView: View {
                 chapterPlayer.unload()      // search stops playback (spec 4.5)
             } else {
                 debouncedSearchText = ""
-                // Return to the verse the reader was on (spec 4.5), once the header is back (breaker B3).
+                // Return to the verse the reader was on (spec 4.5), once the header is back (breaker B3). That
+                // verse is the place now, with screen "chapter" (breaker C8).
                 returnAfterSearch = topBeforeSearch ?? Self.headerId
+                savePlace(topBeforeSearch)
             }
         }
         .onChange(of: debouncedSearchText) { _, _ in
@@ -257,6 +259,15 @@ struct ChapterDetailView: View {
                     }
                 }
             }
+            return
+        }
+        // Back from a verse opened from search: the reader is still searching. The verse they opened is the
+        // place to return to when search closes, and nothing saves until then (breaker C8).
+        if searchPresented {
+            if openedVerseId != nil, readingProgress.lastReadChapter == chapterNumber {
+                topBeforeSearch = "BG\(chapterNumber).\(readingProgress.lastReadVerse)"
+            }
+            openedVerseId = nil
             return
         }
         // Back from the verse screen, Settings or Favorites: the reader is in this chapter again.

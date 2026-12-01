@@ -5,7 +5,7 @@ recording, so the reading view can light the word being recited inside the highl
 
 Writes data/word_times.json and its app copy (ios/GitaVani/GitaVani/Resources/word_times.json):
 
-    { "source": ..., "verses": { "BG2.47": [[0.22, 1.71, 2.05, 2.93], [6.78, 7.12, ...]], ... } }
+    { "source": ..., "verses": { "BG2.47": [[0.22, 2.82, 3.27, 4.62], [6.78, 8.34, 9.54, 11.16]], ... } }
 
 One list per verse line of chant_data.json (speaker lines included), holding the start of each of the
 line's words in seconds, or null when the line didn't get word times. A null line lights as a whole
@@ -21,10 +21,13 @@ MIT), fitted to GitaVani's data:
 - Each line's span comes from Learn's line timings (chant_data.json "audio"). The heard words whose
   middle falls inside the span, a quarter second either side, are aligned to the line's words. A word
   matches at GOOD_WORD or better.
-- A line gets word times only when at least half its words matched. Word 1 starts with the line. A
-  matched word starts where it was heard if that's after the word before it and before the line's end.
-  Two words matched to one heard word: the second is placed as unmatched. An unmatched word is placed
-  between its neighbors by its length in letters.
+- A line gets word times only when at least half its words matched. Word 1 starts where it was heard
+  when that's later than the line's start (Learn's spans sometimes start early: BG2.72, BG10.42), else
+  with the line. A matched word starts where it was heard if that's after the word before it and before
+  the line's end. Two words matched to one heard word: the second is placed as unmatched. An unmatched
+  word is placed between its neighbors by its length in letters.
+- One-word lines (speaker lines like "arjuna uvāca") get the line's start. They're counted apart, since
+  nothing about them was heard.
 
 Dev tools only (ffmpeg, Swift, macOS 26 or later). Nothing here ships but the JSON.
 
@@ -207,8 +210,9 @@ def line_words(deva):
     return deva.split()
 
 
-def word_starts(words, span, got):
-    """Start of each word in one line, or None when fewer than half its words were heard."""
+def word_starts(words, span, got, stats=None):
+    """Start of each word in one line, or None when fewer than half its words were heard. `stats`, when
+    given, gets "heard" and "placed": words placed where they were heard, and words in timed lines."""
     start, end = span
     keys = [chant.sound_key(chant.deva_to_iast(w)) for w in words]
     inside = [g for g in got if start - PAD <= (g[1] + g[2]) / 2 <= end + PAD]
@@ -224,13 +228,15 @@ def word_starts(words, span, got):
     if sum(h is not None for h in heard) * 2 < len(words):
         return None
     starts = [None] * len(words)
-    starts[0] = start
-    last = start                        # the latest start placed so far
+    starts[0] = heard[0] if heard[0] is not None and start < heard[0] < end - EPS else start
+    last = starts[0]                    # the latest start placed so far
+    placed_heard = 1 if heard[0] is not None else 0
     for k in range(1, len(words)):
         h = heard[k]
         if h is not None and last + EPS < h < end - EPS:
             starts[k] = h
             last = h
+            placed_heard += 1
     # Unmatched words: between their neighbors, by length in letters. The word before a gap and the
     # gap's words share the stretch up to the next known start (or the line's end).
     letters = [max(1, len(k)) for k in keys]
@@ -254,6 +260,9 @@ def word_starts(words, span, got):
     for a, b in zip(out, out[1:]):
         if not b > a:
             return None                 # rounding or a tight gap left two words at one time
+    if stats is not None:
+        stats["heard"] += placed_heard
+        stats["placed"] += len(words)
     return out
 
 
@@ -264,8 +273,8 @@ def build(check=False):
     vids = sorted(verses, key=lambda v: tuple(int(x) for x in v[2:].split(".")))
     transcripts = transcribe_all(vids)
     result = {}
-    lines_total = lines_timed = 0
-    words_total = words_heard = 0
+    lines_total = lines_timed = one_word = 0
+    stats = {"heard": 0, "placed": 0}
     for vid in vids:
         rows = []
         got = heard_words(transcripts.get(vid, ""))
@@ -275,15 +284,21 @@ def build(check=False):
             if not span or not words:
                 rows.append(None)
                 continue
+            if len(words) == 1:
+                one_word += 1
+                rows.append(word_starts(words, span, got))
+                continue
             lines_total += 1
-            starts = word_starts(words, span, got)
+            starts = word_starts(words, span, got, stats)
             rows.append(starts)
             if starts:
                 lines_timed += 1
-                words_total += len(words)
         result[vid] = rows
     share = lines_timed / max(1, lines_total)
-    print("lines with word times: %d of %d (%.1f%%)" % (lines_timed, lines_total, 100 * share))
+    print("lines of two or more words with word times: %d of %d (%.1f%%); one-word lines: %d"
+          % (lines_timed, lines_total, 100 * share, one_word))
+    print("words in those lines placed where they were heard: %d of %d (%.1f%%)"
+          % (stats["heard"], stats["placed"], 100 * stats["heard"] / max(1, stats["placed"])))
     by_chapter = {}
     for vid, rows in result.items():
         ch = int(vid[2:].split(".")[0])

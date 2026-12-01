@@ -276,13 +276,21 @@ final class ReadingLogicTests: XCTestCase {
     }
 
     func testLitWord() {
-        let starts: [Double] = [0.2, 6.8]
-        let words: [[Double]?] = [[0.2, 2.8, 3.3, 4.6], nil]
-        XCTAssertNil(ReadingLogic.litWord(at: 0.1, lineStarts: starts, words: words))
-        XCTAssertEqual(ReadingLogic.litWord(at: 0.2, lineStarts: starts, words: words), .init(line: 0, word: 0))
-        XCTAssertEqual(ReadingLogic.litWord(at: 3.0, lineStarts: starts, words: words), .init(line: 0, word: 1))
-        XCTAssertEqual(ReadingLogic.litWord(at: 6.0, lineStarts: starts, words: words), .init(line: 0, word: 3))
-        XCTAssertNil(ReadingLogic.litWord(at: 7.0, lineStarts: starts, words: words))      // a line that lights whole
+        let starts: [Double] = [0.2, 6.8, 14.0]
+        let ends: [Double] = [6.4, 13.6, 20.0]
+        let words: [[Double]?] = [[0.2, 2.8, 3.3, 4.6], nil, [15.0, 17.0]]
+        func lit(_ t: Double) -> ReadingLogic.WordPosition? {
+            ReadingLogic.litWord(at: t, lineStarts: starts, lineEnds: ends, words: words)
+        }
+        XCTAssertNil(lit(0.1))
+        XCTAssertEqual(lit(0.2), .init(line: 0, word: 0))
+        XCTAssertEqual(lit(3.0), .init(line: 0, word: 1))
+        XCTAssertEqual(lit(6.0), .init(line: 0, word: 3))
+        XCTAssertEqual(lit(6.5), .init(line: 0, word: 3))      // the pause after the line, within the grace
+        XCTAssertNil(lit(7.0))                                 // a line that lights whole
+        XCTAssertNil(lit(14.5))                                // the line has begun, its first word hasn't (C7)
+        XCTAssertEqual(lit(17.5), .init(line: 2, word: 1))
+        XCTAssertNil(lit(30.0))                                // the chapter's closing words after the last line (C6)
     }
 
     /// Every verse's word lines in the Sanskrit match chant_data.json's lines, so line numbers agree.
@@ -304,6 +312,10 @@ final class ReadingLogicTests: XCTestCase {
                 let count = lines[l].deva.split(separator: " ").count
                 XCTAssertEqual(row.count, count, "\(id) line \(l)")
                 XCTAssertEqual(row, row.sorted(), "\(id) line \(l) out of order")
+                if let span = lines[l].audio {
+                    XCTAssertGreaterThanOrEqual(row.first!, span[0], "\(id) line \(l) starts before its line")
+                    XCTAssertLessThanOrEqual(row.last!, span[1], "\(id) line \(l) ends after its line")
+                }
                 for w in row.indices {
                     total += 1
                     let v = Self.full[id]!

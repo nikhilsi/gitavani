@@ -16,6 +16,7 @@ struct GitaVaniApp: App {
     @State private var audioService = AudioService()
     @State private var learnProgress = LearnProgress()
     @State private var chapterPlayer = ChapterPlayer()
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
@@ -28,6 +29,11 @@ struct GitaVaniApp: App {
                 learnProgress: learnProgress,
                 chapterPlayer: chapterPlayer
             )
+        }
+        .onChange(of: scenePhase) { _, phase in
+            // The chapter keeps playing in the background (lock-screen controls). The verse screen's single
+            // verse doesn't (docs/reading-view-spec.md 5.7).
+            if phase == .background { audioService.appWentToBackground() }
         }
     }
 }

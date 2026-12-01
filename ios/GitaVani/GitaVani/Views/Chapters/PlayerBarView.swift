@@ -73,6 +73,7 @@ struct PlayerBarView: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()            // "0.25x" never wraps at the largest text sizes (breaker B13)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)   // nor runs into Previous (breaker C4)
                 .foregroundStyle(theme.highlightBarColor)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())

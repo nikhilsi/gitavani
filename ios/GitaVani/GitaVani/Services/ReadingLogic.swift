@@ -163,11 +163,17 @@ nonisolated enum ReadingLogic {
         let word: Int
     }
 
-    /// The word lit at `time` seconds into a verse's recording. `lineStarts` are the lines' starts (Learn's
-    /// line timings); `words` holds each line's word starts, or nil for a line that lights whole. Before
-    /// the first line, or inside a line without word times, nothing is lit.
-    static func litWord(at time: Double, lineStarts: [Double], words: [[Double]?]) -> WordPosition? {
+    /// How long a line's last word stays lit after the line's end, so the pause before the next line
+    /// doesn't flicker. Past it nothing is lit: the chapter's closing words after its last verse run 22 to
+    /// 39 seconds (breaker C6).
+    static let lineEndGrace = 0.75
+
+    /// The word lit at `time` seconds into a verse's recording. `lineStarts` and `lineEnds` are the lines'
+    /// spans (Learn's line timings); `words` holds each line's word starts, or nil for a line that lights
+    /// whole. Before a line's first word, after its end, or inside a line without word times, nothing is lit.
+    static func litWord(at time: Double, lineStarts: [Double], lineEnds: [Double], words: [[Double]?]) -> WordPosition? {
         guard let line = lineStarts.lastIndex(where: { $0 <= time }), words.indices.contains(line),
+              lineEnds.indices.contains(line), time <= lineEnds[line] + lineEndGrace,
               let starts = words[line], let word = starts.lastIndex(where: { $0 <= time }) else { return nil }
         return WordPosition(line: line, word: word)
     }

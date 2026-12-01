@@ -30,7 +30,7 @@ final class ChapterPlayer {
     }
 
     /// Each verse's line starts and word starts, set by the reading view for its chapter (#688).
-    @ObservationIgnored var timings: [String: (lineStarts: [Double], words: [[Double]?])] = [:]
+    @ObservationIgnored var timings: [String: (lineStarts: [Double], lineEnds: [Double], words: [[Double]?])] = [:]
 
     @ObservationIgnored private var verseIds: [String] = []
     @ObservationIgnored private var index = 0
@@ -45,6 +45,8 @@ final class ChapterPlayer {
     /// (breaker B15).
     @ObservationIgnored private var ownsSession = false
     @ObservationIgnored private var remoteConfigured = false
+    /// The current verse's length once its file is read, for the lock screen (breaker C3).
+    @ObservationIgnored private var currentDuration: Double?
 
     /// No audio work here (review S10): the player and its observers are made on first use.
     init() {
@@ -77,6 +79,7 @@ final class ChapterPlayer {
         player?.pause()
         setPlaying(false)
         deactivateSession()
+        updateNowPlaying()              // the lock screen's clock stops and its button turns to Play (breaker C2)
     }
 
     /// Next and Previous work before the first Play and while paused: they move the place and keep it
@@ -144,7 +147,19 @@ final class ChapterPlayer {
         player.insert(item, after: nil)
         queueNext()
         addTimeObserver()
+        loadDuration(of: item)
         updateNowPlaying()
+    }
+
+    /// Reads the verse's length, then tells the lock screen. A new item doesn't know it yet (breaker C3).
+    private func loadDuration(of item: AVPlayerItem) {
+        currentDuration = nil
+        Task { @MainActor [weak self, weak item] in
+            guard let item, let duration = try? await item.asset.load(.duration) else { return }
+            guard let self, item === self.currentItem, duration.seconds.isFinite else { return }
+            self.currentDuration = duration.seconds
+            self.updateNowPlaying()
+        }
     }
 
     /// Queues the verse after the current one, if there is one.
@@ -182,6 +197,7 @@ final class ChapterPlayer {
         currentItem = next
         queuedItem = nil
         queueNext()
+        loadDuration(of: next)
         updateNowPlaying()
     }
 
@@ -258,10 +274,12 @@ final class ChapterPlayer {
     }
 
     private func tick(_ seconds: Double) {
-        // The clock belongs to our verse only (AmritBani sets-review finding 1).
-        guard let player, player.currentItem === currentItem, let verseId, seconds.isFinite else { return }
+        // The clock belongs to our verse only (AmritBani sets-review finding 1). Nobody sees the word with
+        // the phone locked, so it isn't worked out then (breaker C12).
+        guard let player, player.currentItem === currentItem, let verseId, seconds.isFinite,
+              UIApplication.shared.applicationState != .background else { return }
         let word = timings[verseId].flatMap {
-            ReadingLogic.litWord(at: seconds, lineStarts: $0.lineStarts, words: $0.words)
+            ReadingLogic.litWord(at: seconds, lineStarts: $0.lineStarts, lineEnds: $0.lineEnds, words: $0.words)
         }
         if word != litWord { litWord = word }
     }
@@ -269,8 +287,14 @@ final class ChapterPlayer {
     // MARK: - Audio session, calls and headphones (spec 5.7)
 
     private func activateSession() {
-        try? AVAudioSession.sharedInstance().setActive(true)
-        ownsSession = true
+        do {
+            try AVAudioSession.sharedInstance().setActive(true)
+            ownsSession = true          // only once it worked (breaker C14)
+        } catch {
+            #if DEBUG
+            print("ChapterPlayer: session not activated: \(error)")
+            #endif
+        }
     }
 
     /// Lets other apps' audio resume.
@@ -305,6 +329,17 @@ final class ChapterPlayer {
                 }
             }
         })
+        // Media services reset (rare): every player object is dead. Start clean; the next Play builds anew.
+        sessionObservers.append(center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification,
+                                                   object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.unload()
+                self.removeTimeObserver()
+                self.player = nil
+                self.ownsSession = false
+            }
+        })
         sessionObservers.append(center.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil,
                                                    queue: .main) { [weak self] note in
             let reason = (note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt)
@@ -321,6 +356,8 @@ final class ChapterPlayer {
         guard !remoteConfigured else { return }
         remoteConfigured = true
         let c = MPRemoteCommandCenter.shared()
+        // Disabled whenever no chapter is loaded (updateNowPlaying), so they never claim success for doing
+        // nothing (breaker C5). The work hops to the main actor, as in AmritBani.
         c.playCommand.addTarget { [weak self] _ in
             Task { @MainActor in self?.resume() }
             return .success
@@ -365,12 +402,15 @@ final class ChapterPlayer {
     /// speed, so the lock screen's clock stays right: iOS moves it by the rate, which is 0 while paused.
     private func updateNowPlaying() {
         let c = MPRemoteCommandCenter.shared()
-        guard let chapter, let verseId, let player else {
+        guard let chapter, let verseId, player != nil, let currentItem else {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
-            c.nextTrackCommand.isEnabled = false
-            c.previousTrackCommand.isEnabled = false
+            for command in [c.playCommand, c.pauseCommand, c.togglePlayPauseCommand, c.nextTrackCommand,
+                            c.previousTrackCommand] {
+                command.isEnabled = false
+            }
             return
         }
+        for command in [c.playCommand, c.pauseCommand, c.togglePlayPauseCommand] { command.isEnabled = true }
         let verse = verseId.split(separator: ".").last.map(String.init) ?? ""
         var info: [String: Any] = [
             MPMediaItemPropertyTitle: "Chapter \(chapter), Verse \(verse)",
@@ -379,9 +419,10 @@ final class ChapterPlayer {
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? Double(speed) : 0.0,
             MPNowPlayingInfoPropertyDefaultPlaybackRate: Double(speed),
         ]
-        let elapsed = player.currentTime().seconds
-        if elapsed.isFinite { info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed }
-        if let duration = currentItem?.duration.seconds, duration.isFinite {
+        // The verse's own clock: right after a verse ends, the player's clock is still on the old one (C1).
+        let elapsed = currentItem.currentTime().seconds
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = elapsed.isFinite ? elapsed : 0
+        if let duration = currentDuration ?? Optional(currentItem.duration.seconds), duration.isFinite {
             info[MPMediaItemPropertyPlaybackDuration] = duration
         }
         if let artwork = Self.artwork { info[MPMediaItemPropertyArtwork] = artwork }

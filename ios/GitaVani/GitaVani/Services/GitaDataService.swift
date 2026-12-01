@@ -99,11 +99,12 @@ class GitaDataService {
 
     /// A verse's line starts (Learn's line timings) and each line's word starts, for lighting the word
     /// being recited (#688). Nil when either file lacks the verse.
-    func timing(forVerse verseId: String) -> (lineStarts: [Double], words: [[Double]?])? {
+    func timing(forVerse verseId: String) -> (lineStarts: [Double], lineEnds: [Double], words: [[Double]?])? {
         guard let lines = wordsByVerse[verseId]?.lines, let words = wordStartsByVerse[verseId],
               words.count == lines.count else { return nil }
         let starts = lines.map { $0.audio?.first ?? .infinity }
-        return (starts, words)
+        let ends = lines.map { $0.audio?.last ?? -.infinity }
+        return (starts, ends, words)
     }
 }
 

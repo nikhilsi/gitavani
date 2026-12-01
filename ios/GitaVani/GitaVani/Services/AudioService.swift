@@ -117,6 +117,14 @@ class AudioService: NSObject, AVAudioPlayerDelegate {
         if hadPlayer { deactivateSession() }
     }
 
+    /// The verse screen's single verse pauses when the app leaves the screen: the lock screen's controls
+    /// belong to the chapter player, so this audio couldn't be paused from there (breaker C5). A lesson
+    /// handles this itself (LessonModel.appLeftForeground).
+    func appWentToBackground() {
+        guard !lessonMode, isPlaying else { return }
+        pause()
+    }
+
     // MARK: - Learn
 
     private var lineWatch: Task<Void, Never>?
