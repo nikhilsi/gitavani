@@ -17,7 +17,7 @@ struct OnboardingView: View {
             icon: "book.fill",
             title: "Welcome to GitaVani",
             subtitle: "The Bhagavad Gita, beautifully presented",
-            description: "Read all 701 verses across 18 chapters — in Sanskrit, Hindi, and English. No ads, no clutter, just the sacred text."
+            description: "Read all 701 verses across 18 chapters in Sanskrit, Hindi, and English. No ads, no clutter, just the sacred text."
         ),
         OnboardingPage(
             icon: "text.book.closed.fill",

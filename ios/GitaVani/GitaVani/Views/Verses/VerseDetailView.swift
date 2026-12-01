@@ -298,13 +298,13 @@ struct VerseDetailView: View {
     }
 
     private func buildShareText(verse: Verse, translation: Translation?) -> String {
-        var text = "Bhagavad Gita — Chapter \(verse.chapter), Verse \(verse.verse)\n\n"
+        var text = "Bhagavad Gita, Chapter \(verse.chapter), Verse \(verse.verse)\n\n"
         text += verse.slok + "\n"
         if settings.showTransliteration {
             text += "\n" + verse.transliteration + "\n"
         }
         if let translation {
-            text += "\n\"\(translation.text)\"\n— \(translation.author)\n"
+            text += "\n\"\(translation.text)\"\n\(translation.author)\n"
         }
         text += "\nShared via GitaVani"
         return text

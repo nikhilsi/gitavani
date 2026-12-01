@@ -11,24 +11,34 @@ struct HelpView: View {
 
     private let items: [HelpItem] = [
         HelpItem(
+            icon: "book.pages",
+            title: "Read a Chapter",
+            description: "Open a chapter to read it top to bottom, each verse with one translation. Tap the translator's name at the top to choose another. Tap a verse for its word meanings, commentary and Learn (iOS 27)."
+        ),
+        HelpItem(
+            icon: "play.circle",
+            title: "Listen and Read Along",
+            description: "Tap Play at the bottom of a chapter to hear it from the verse named above Play. The page follows the verse being recited and highlights each word. Tap the speed to change it. Playback keeps going when you lock the phone and stops when you leave the chapter."
+        ),
+        HelpItem(
             icon: "hand.draw.fill",
             title: "Navigate Verses",
-            description: "Swipe left or right on the reading screen to move between verses. You can also use the Previous/Next buttons at the bottom."
+            description: "Swipe left or right on the verse screen to move between verses. You can also use the Previous/Next buttons at the bottom."
         ),
         HelpItem(
             icon: "globe",
             title: "Switch Language",
-            description: "On the reading screen, tap English or Hindi to switch the translation language. Tap an author's name to see their translation."
+            description: "On the verse screen, tap English or Hindi to switch the translation language. Tap an author's name to see their translation."
         ),
         HelpItem(
             icon: "character.book.closed.fill",
             title: "Transliteration",
-            description: "Tap the book icon on the reading screen to show Sanskrit verses in Roman script. You can also toggle this in Settings."
+            description: "Tap the book icon on the verse screen to show Sanskrit verses in Roman script. You can also toggle this in Settings."
         ),
         HelpItem(
             icon: "list.bullet.rectangle",
             title: "Word by Word",
-            description: "Tap Word by word on the reading screen to see each word of the verse in Devanagari and Roman letters, with its meaning. Meanings are from Swami Sivananda."
+            description: "Tap Word by word on the verse screen to see each word of the verse in Devanagari and Roman letters, with its meaning. Meanings are from Swami Sivananda."
         ),
         HelpItem(
             icon: "graduationcap",
@@ -43,7 +53,7 @@ struct HelpView: View {
         HelpItem(
             icon: "magnifyingglass",
             title: "Search Verses",
-            description: "Pull down on the home screen to search across all verses — Sanskrit, transliteration, and translations. You can also search within a specific chapter from its verse list."
+            description: "Search from the home screen to find any verse by its Sanskrit, Roman letters or translation. Search inside a chapter to look in that chapter only."
         ),
         HelpItem(
             icon: "heart.fill",
@@ -53,7 +63,7 @@ struct HelpView: View {
         HelpItem(
             icon: "square.and.arrow.up",
             title: "Share Verses",
-            description: "Tap the share icon on the reading screen to share a verse as a beautiful themed image card. The card includes the Sanskrit text, transliteration, and translation."
+            description: "Tap the share icon on the verse screen to share a verse as a themed image card. The card includes the Sanskrit text, transliteration, and translation."
         ),
         HelpItem(
             icon: "paintpalette.fill",
@@ -68,12 +78,12 @@ struct HelpView: View {
         HelpItem(
             icon: "bookmark.fill",
             title: "Resume Reading",
-            description: "The app remembers where you left off. When you return, tap the 'Continue Reading' banner on the home screen to pick up where you stopped."
+            description: "GitaVani remembers where you left off. Tap Continue Reading on the home screen to go back there. It opens the screen you were on: the chapter or the verse."
         ),
         HelpItem(
             icon: "text.alignleft",
             title: "Chapter Summary",
-            description: "On the chapter screen, tap 'Show Summary' to read a brief overview of the chapter before diving into individual verses."
+            description: "Tap Read more at the top of a chapter to see the whole summary. Tap Show less to fold it again."
         )
     ]
 

@@ -62,7 +62,7 @@ struct TranslationView: View {
                     .foregroundStyle(theme.primaryTextColor)
                     .lineSpacing(4)
 
-                Text("— \(translation.author)")
+                Text(translation.author)
                     .font(.caption)
                     .foregroundStyle(theme.secondaryTextColor)
             }

@@ -19,7 +19,7 @@ struct ResumeReadingBanner: View {
                         .font(.subheadline)
                         .fontWeight(.semibold)
                         .foregroundStyle(theme.primaryTextColor)
-                    Text("Chapter \(chapter): \(chapterName) — Verse \(verse)")
+                    Text("Chapter \(chapter): \(chapterName) · Verse \(verse)")
                         .font(.caption)
                         .foregroundStyle(theme.secondaryTextColor)
                 }

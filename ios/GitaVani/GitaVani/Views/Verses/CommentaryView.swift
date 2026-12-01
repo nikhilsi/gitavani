@@ -106,7 +106,7 @@ struct CommentaryView: View {
                         .buttonStyle(.plain)
                     }
 
-                    Text("— \(currentCommentary!.author)")
+                    Text(currentCommentary!.author)
                         .font(.caption)
                         .foregroundStyle(theme.secondaryTextColor)
                 } else {
