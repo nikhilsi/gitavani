@@ -1,10 +1,11 @@
 # Changelog
 
-## [1.2.0] - 2026-12-01 (iOS, in testing; Android later)
+## [1.2.0] - 2026-12-02 (iOS live; Android later)
 
 The reading view and listen along, for iOS (docs/reading-view-spec.md). A tester asked for AmritBani's basic design: each verse with its English, read top to bottom. Android follows later (idea #670).
 
 - iOS 1.2 (build 10) was submitted for App Review on Dec 1, 2026 at 12:34 PM PT, released automatically after approval. Build 9 went to the internal TestFlight group only. Build 10 adds the favorites fix so the store build matches the new screenshots.
+- Apple approved it on Dec 2. It went live on the App Store at 8:11 AM PT.
 - New App Store screenshots (10 per device, led by the reading view and listening), What's New, promotional text and description.
 
 ### Added

@@ -1,14 +1,13 @@
 # Now: Current Priorities
 
-**Last Updated**: December 1, 2026
+**Last Updated**: December 2, 2026
 
-## Phase: iOS 1.2 (the reading view and listen along) is in App Store review
+## Phase: iOS 1.2 (the reading view and listen along) is live on the App Store
 
 ### Decided
 
 - 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is idea #670.
-- 1.2 went straight to App Store review, released automatically after approval (Nikhil, Dec 1). No external TestFlight round. The public TestFlight link idea is set aside for now.
-- The chapter keeps playing with the phone locked, and the word being recited is highlighted, both in 1.2 (Nikhil, Dec 1).
+- The public TestFlight link idea is set aside for now. 1.2 went straight to App Store review with no external TestFlight round (Nikhil, Dec 1).
 - Nikhil is not testing Android himself (Nov 10). Android stands on the session's Pixel 8a checks.
 - Family Testers in both apps keep two old, never-accepted invites (Nikhil's kids). Leave them.
 - Android 1.1 (the v1.1.0 tag, GitHub Releases, F-Droid, Play) waits until ClearNews's Android work is done (Nov 10). ClearNews is paused until about Nov 12. Its first Android step is the move to Android 16. GitaVani makes the same move after it (Nov 11).
@@ -19,20 +18,18 @@
 
 ### In Flight
 
-- iOS 1.2 (10) submitted for App Review on Dec 1, 2026 at 12:34 PM PT, released automatically after approval: the reading view (#666), listen and read along with background playback (#669), word follow (#688). Nikhil checked it on his iPhone ("yes. works"). New screenshots (10 per device) and listing text went with it.
-- The second breaker pass is done (docs/reviews/reading-view-breaker-2.md). Its fixes are in 4f91f5b.
+- Nothing right now.
 
 ### Next
 
-1. When Apple approves 1.2: check it's live. #666, #669, #688 and #512 are closed (Nikhil, Dec 1). Anything Apple flags gets a new task.
-2. Labelled take set (#495, spec section 11): recordings from Nikhil (and Urmila if willing) to check the scoring thresholds.
-3. Android 1.1 release after ClearNews's Android work (#506, see Decided). First move GitaVani to Android 16: Google Play takes only updates that target it since Aug 31, 2026. Then tag v1.1.0 on Nikhil's go.
+1. Labeled take set (#495, spec section 11): recordings from Nikhil (and Urmila if willing) to check the scoring thresholds.
+2. Android 1.1 release after ClearNews's Android work (#506, see Decided). First move GitaVani to Android 16: Google Play takes only updates that target it since Aug 31, 2026. Then tag v1.1.0 on Nikhil's go.
 
 ### Where It Stands
 
 | Channel | Status | Notes |
 |---------|--------|-------|
-| iOS App Store | Live, 1.2 in review | v1.1.0, released Nov 11, 2026. v1.2 (build 10) submitted Dec 1, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
+| iOS App Store | Live | v1.2 (build 10), live Dec 2, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
 | F-Droid | Live | v1.0.0. [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. Picks up new `v*` tags on its own |
 | GitHub Releases | Live | v1.0.0 APK + AAB, built by GitHub Actions on tag push |
 | Google Play | Not public | Internal testing since Feb 19, 2026. Production needs identity verification and 12 closed-test testers. Play Console not rechecked since March |

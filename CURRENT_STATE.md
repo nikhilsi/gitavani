@@ -1,12 +1,10 @@
 # Current State
 
-**Last Updated**: December 1, 2026
+**Last Updated**: December 2, 2026
 
 ## Status: iOS Live on the App Store / Android Live on F-Droid and GitHub (Google Play not public yet)
 
-All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.1.0 (Word by word and Learn) has been live on the App Store since Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. Android 1.1.0 is built and waits for Nikhil's go.
-
-iOS 1.2 (build 10), the reading view and listen along, was submitted for App Review on Dec 1, 2026 at 12:34 PM PT.
+All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. Android 1.1.0 is built and waits for Nikhil's go.
 
 ### 1.2: The Reading View and Listen Along (iOS)
 
@@ -26,7 +24,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Second breaker pass on background playback and word follow (14 findings, all answered)
 - [x] New App Store screenshots and listing text
 - [x] Submitted for App Review, build 10 (Dec 1, 12:34 PM PT), released automatically after approval
-- [ ] Live on the App Store
+- [x] Live on the App Store (Dec 2, 8:11 AM PT)
 - [ ] Android (idea #670)
 
 ### What's Done

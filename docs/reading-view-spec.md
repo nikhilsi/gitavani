@@ -1,8 +1,8 @@
 # Reading View and Listen Along: Spec
 
-**Status:** Built and submitted for App Review as iOS 1.2 (10), Dec 1, 2026 at 12:34 PM PT. Reviewed before the build (docs/reviews/reading-view-spec-review.md) and attacked after it (docs/reviews/reading-view-breaker.md). Background playback (D12) and word follow (D13) were added on Nikhil's ask after the review.  
+**Status:** Live on the App Store as iOS 1.2 (10) since Dec 2, 2026. Submitted for App Review Dec 1 at 12:34 PM PT. Reviewed before the build (docs/reviews/reading-view-spec-review.md) and attacked after it (docs/reviews/reading-view-breaker.md). Background playback (D12) and word follow (D13) were added on Nikhil's ask after the review.  
 **Written:** December 1, 2026  
-**Release:** iOS 1.2 (build 9). Android later (idea #670).  
+**Release:** iOS 1.2 (build 10). Android later (idea #670).  
 **Tasks:** #666 (the reading view), #669 (listen and read along), #688 (word follow). Speed covers #512.
 
 ---
