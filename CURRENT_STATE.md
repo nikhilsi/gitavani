@@ -118,7 +118,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 **Website (gitavani.app):**
 - [x] Domain purchased (gitavani.app on GoDaddy)
-- [x] Static site hosted on GitHub Pages (nikhilsi/gitavani-site)
+- [x] Static site at gitavani.app, on Cloudflare since Dec 4, 2026 (files in nikhilsi/websites, folder gitavani; published by hand). Was GitHub Pages from omsparkllc/gitavani-site, now archived
 - [x] Landing page with app description and features
 - [x] Privacy policy page (gitavani.app/privacy)
 - [x] Support page with FAQ (gitavani.app/support)
