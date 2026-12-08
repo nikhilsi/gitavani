@@ -1,11 +1,12 @@
 # Now: Current Priorities
 
-**Last Updated**: December 2, 2026
+**Last Updated**: December 8, 2026
 
-## Phase: iOS 1.2 (the reading view and listen along) is live on the App Store
+## Phase: AmritBani's testing setup for GitaVani (#728), with iOS 1.2 live on the App Store
 
 ### Decided
 
+- The data script moved to the API's current routes (GitHub issue #1, Dec 8). The bundled verse data stays as it is. Four verses differ upstream (CHANGELOG, Unreleased), and two of them end in a broken character. A refresh is idea #734.
 - 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is idea #670.
 - The public TestFlight link idea is set aside for now. 1.2 went straight to App Store review with no external TestFlight round (Nikhil, Dec 1).
 - Nikhil is not testing Android himself (Nov 10). Android stands on the session's Pixel 8a checks.
@@ -18,7 +19,11 @@
 
 ### In Flight
 
-- Nothing right now.
+- **#728, AmritBani's testing setup and the fixes it found.** Method: the CenterEye card ios-testing.
+  - Done Dec 8: the UI test target and scheme, and the search bug (a search's keyboard came back on return; Home's search stayed open with its bar buttons hidden). Committed in 8e9b85f.
+  - Next: check the other nine fixes listed in #728 against GitaVani's code. Then the test plan, the accessibility audit, the sweeps, a device run and the promise check.
+  - Phone check, when the device run happens: in a chapter, open search and swipe back from the left edge. Home's search should be closed with no keyboard.
+- The fixes ship in the next iOS release. When that is, is Nikhil's call.
 
 ### Next
 
