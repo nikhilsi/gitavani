@@ -20,9 +20,8 @@
 ### In Flight
 
 - **#728, AmritBani's testing setup and the fixes it found.** Method: the CenterEye card ios-testing.
-  - Done Dec 8: the UI test target and scheme, and the search bug (a search's keyboard came back on return; Home's search stayed open with its bar buttons hidden). Committed in 8e9b85f.
-  - Next: check the other nine fixes listed in #728 against GitaVani's code. Then the test plan, the accessibility audit, the sweeps, a device run and the promise check.
-  - Phone check, when the device run happens: in a chapter, open search and swipe back from the left edge. Home's search should be closed with no keyboard.
+  - Done Dec 8: the UI test target, the search bug (8e9b85f), and all the readability fixes with sweeps on iPhone and iPad (beed097).
+  - Left, before the next iOS release: a run on Nikhil's iPhone (ask first), including the swipe back from a chapter with its search open and Learn's buttons; a promise check of the store text, Help and the privacy page against the build.
 - The fixes ship in the next iOS release. When that is, is Nikhil's call.
 
 ### Next
