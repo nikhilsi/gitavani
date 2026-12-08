@@ -46,8 +46,10 @@ struct TranslationView: View {
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 6)
                                     .background(selectedAuthor == author ? theme.accentColor : theme.cardBackgroundColor)
-                                    .foregroundStyle(selectedAuthor == author ? .white : theme.secondaryTextColor)
+                                    .foregroundStyle(selectedAuthor == author ? theme.textOnAccentColor : theme.secondaryTextColor)
                                     .cornerRadius(16)
+                                    .frame(minHeight: 44)            // a 44-point target; the chip itself looks the same (#728)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
                         }
@@ -80,10 +82,10 @@ struct TranslationView: View {
             Text(label)
                 .font(.subheadline)
                 .fontWeight(selectedLanguage == language ? .semibold : .regular)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)   // a 44-point target (#728)
+                .contentShape(Rectangle())
                 .background(selectedLanguage == language ? theme.accentColor : Color.clear)
-                .foregroundStyle(selectedLanguage == language ? .white : theme.secondaryTextColor)
+                .foregroundStyle(selectedLanguage == language ? theme.textOnAccentColor : theme.secondaryTextColor)
         }
         .buttonStyle(.plain)
     }

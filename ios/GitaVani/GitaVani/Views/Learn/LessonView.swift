@@ -94,6 +94,7 @@ struct LessonView: View {
                 .multilineTextAlignment(.center)
             Button(button, action: action)
                 .buttonStyle(.borderedProminent)
+                .foregroundStyle(theme.textOnAccentColor)     // white read 2.2:1 on Dusk's gold (#728)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 40)
@@ -305,12 +306,14 @@ struct LessonView: View {
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.bordered)
+            .foregroundStyle(theme.primaryTextColor)      // accent on its own light tint read about 4.1:1 (#728)
 
             Button { model.begin() } label: {
                 Text(model.calibrated ? "Start Learning" : "Getting ready…")
                     .frame(maxWidth: .infinity, minHeight: 44)
             }
             .buttonStyle(.borderedProminent)
+            .foregroundStyle(theme.textOnAccentColor)     // white read 2.2:1 on Dusk's gold (#728)
             .disabled(!model.calibrated)
 
             if let message = model.message {
@@ -372,6 +375,7 @@ struct LessonView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.bordered)
+        .foregroundStyle(theme.primaryTextColor)      // accent on its own light tint read about 4.1:1 (#728)
         .disabled(listening)
     }
 
@@ -389,6 +393,7 @@ struct LessonView: View {
                 onClose()
             }
             .buttonStyle(.borderedProminent)
+            .foregroundStyle(theme.textOnAccentColor)     // white read 2.2:1 on Dusk's gold (#728)
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 8)

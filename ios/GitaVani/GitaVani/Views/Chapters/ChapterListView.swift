@@ -82,7 +82,7 @@ struct ChapterListView: View {
                         VStack(spacing: 12) {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 36))
-                                .foregroundStyle(theme.secondaryTextColor.opacity(0.5))
+                                .foregroundStyle(theme.secondaryTextColor)
                             Text("No results for \"\(debouncedSearchText)\"")
                                 .font(.subheadline)
                                 .foregroundStyle(theme.secondaryTextColor)

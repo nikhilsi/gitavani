@@ -7,6 +7,10 @@ struct OnboardingPage {
     let description: String
 }
 
+/// Saffron for the welcome screens, which come before a theme is chosen. Darkened on Dec 8, 2026 (#728) from
+/// (1.0, 0.42, 0.0), where the button's white text read at 2.85:1. White on it reads at 4.8:1.
+private let onboardingSaffron = Color(red: 0.748, green: 0.314, blue: 0.0)
+
 struct OnboardingView: View {
     let onComplete: () -> Void
 
@@ -62,7 +66,7 @@ struct OnboardingView: View {
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding()
-                    .background(Color(red: 1.0, green: 0.42, blue: 0.0))
+                    .background(onboardingSaffron)
                     .foregroundStyle(.white)
                     .cornerRadius(14)
             }
@@ -70,15 +74,19 @@ struct OnboardingView: View {
             .padding(.bottom, 40)
 
             if currentPage < pages.count - 1 {
-                Button("Skip") {
+                Button {
                     onComplete()
+                } label: {
+                    Text("Skip")
+                        .font(.subheadline)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
                 .padding(.bottom, 20)
             } else {
                 Spacer()
-                    .frame(height: 40)
+                    .frame(height: 64)      // Skip's place: 44 points plus its 20 below, so the last page doesn't jump
             }
         }
         .background(Color(.systemBackground))
@@ -88,35 +96,50 @@ struct OnboardingView: View {
 struct OnboardingPageView: View {
     let page: OnboardingPage
 
+    /// The page scrolls when its words are taller than the screen, so nothing is cut short at large text sizes
+    /// ("Welcome to Git..." at AX-XL, #728). When they fit, it stays centered as before.
     var body: some View {
+        GeometryReader { geometry in
+            ScrollView {
+                content
+                    .frame(minHeight: geometry.size.height)
+            }
+        }
+    }
+
+    private var content: some View {
         VStack(spacing: 20) {
             Spacer()
 
             Image(systemName: page.icon)
                 .font(.system(size: 64))
-                .foregroundStyle(Color(red: 1.0, green: 0.42, blue: 0.0))
+                .foregroundStyle(onboardingSaffron)
                 .padding(.bottom, 8)
 
             Text(page.title)
                 .font(.title)
                 .fontWeight(.bold)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
 
             Text(page.subtitle)
                 .font(.title3)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
 
             Text(page.description)
                 .font(.body)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.primary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
                 .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
 
             Spacer()
             Spacer()
         }
         .padding()
+        .padding(.bottom, 40)       // the page dots sit over the bottom of the page
     }
 }

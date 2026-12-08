@@ -9,10 +9,16 @@ Reads ios/GitaVani/GitaVani/Theme/AppTheme.swift and prints, for each theme:
   - primary and secondary text on the highlight (the verse being recited, its Roman letters included),
   - the bar color on the background (verse labels, Read more, every player bar control),
   - the margin bar against the highlight (a non-text mark: WCAG asks 3:1).
-Exits 1 when any text pair falls below 4.5:1 or the margin bar below 3:1.
+  - the accent color, used for chapter numbers, verse labels and links, on the background, the card and
+    the highlight,
+  - Learn's slipped-word color on the background and the card.
+Exits 1 when a pair falls below its target.
 
-The accent on the background and on the card is printed for information only. Those pairs predate the
-reading view and are used across the app; Parchment and Lotus fall below 4.5:1 there.
+Targets (Dec 8, 2026, #728; Nikhil: "readability bugs me. and the use of light color fonts drive me nuts"):
+gray (secondary) text 7:1, the strict WCAG level, on every background it sits on. Every other text 4.5:1.
+The margin bar, a mark and not text, 3:1. The theme colors were changed that day to meet these with some
+margin (secondary 7.5:1, accent 5:1): darker in the light themes, a lighter gray in Dusk. In the light themes
+the bar uses the accent's shade.
 
 Usage:
     python3 scripts/check_theme_contrast.py
@@ -50,20 +56,21 @@ def main():
             r"(\w+): Color\(red: ([\d.]+), green: ([\d.]+), blue: ([\d.]+)\)", body)}
         checks = [
             ("primary on background", ratio(col["primaryTextColor"], col["backgroundColor"]), 4.5),
-            ("secondary on background", ratio(col["secondaryTextColor"], col["backgroundColor"]), 4.5),
+            ("secondary on background", ratio(col["secondaryTextColor"], col["backgroundColor"]), 7.0),
+            ("secondary on card", ratio(col["secondaryTextColor"], col["cardBackgroundColor"]), 7.0),
             ("primary on highlight", ratio(col["primaryTextColor"], col["highlightColor"]), 4.5),
-            ("secondary on highlight", ratio(col["secondaryTextColor"], col["highlightColor"]), 4.5),
+            ("secondary on highlight", ratio(col["secondaryTextColor"], col["highlightColor"]), 7.0),
+            ("accent on background", ratio(col["accentColor"], col["backgroundColor"]), 4.5),
+            ("accent on card", ratio(col["accentColor"], col["cardBackgroundColor"]), 4.5),
+            ("accent on highlight", ratio(col["accentColor"], col["highlightColor"]), 4.5),
+            ("slipped on background", ratio(col["slippedColor"], col["backgroundColor"]), 4.5),
+            ("slipped on card", ratio(col["slippedColor"], col["cardBackgroundColor"]), 4.5),
             ("bar on background", ratio(col["highlightBarColor"], col["backgroundColor"]), 4.5),
             ("bar on highlight", ratio(col["highlightBarColor"], col["highlightColor"]), 3.0),
-        ]
-        info = [
-            ("accent on background", ratio(col["accentColor"], col["backgroundColor"])),
-            ("accent on card", ratio(col["accentColor"], col["cardBackgroundColor"])),
         ]
         line = ", ".join("%s %.2f:1%s" % (label, r, "" if r >= need else " (BELOW %.1f)" % need)
                          for label, r, need in checks)
         print("%-9s %s" % (name, line))
-        print("%-9s info: %s" % ("", ", ".join("%s %.2f:1" % (label, r) for label, r in info)))
         failed |= any(r < need for _, r, need in checks)
     if failed:
         print("CONTRAST CHECK FAILED")

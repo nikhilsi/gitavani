@@ -54,10 +54,11 @@ struct CommentaryView: View {
 
                 // Language toggle
                 if availableLanguages.count > 1 {
-                    HStack(spacing: 0) {
-                        ForEach(availableLanguages, id: \.self) { lang in
-                            languageButton(lang, label: lang.displayName)
-                        }
+                    // Side by side when the names fit whole, else one per row: at large text sizes on an iPhone,
+                    // "Sanskrit" broke into "San-skrit" (#728).
+                    ViewThatFits(in: .horizontal) {
+                        EqualWidthRow { languageButtons }
+                        VStack(spacing: 0) { languageButtons }
                     }
                     .background(theme.cardBackgroundColor)
                     .cornerRadius(8)
@@ -77,8 +78,10 @@ struct CommentaryView: View {
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 6)
                                         .background(selectedAuthor == author ? theme.accentColor : theme.cardBackgroundColor)
-                                        .foregroundStyle(selectedAuthor == author ? .white : theme.secondaryTextColor)
+                                        .foregroundStyle(selectedAuthor == author ? theme.textOnAccentColor : theme.secondaryTextColor)
                                         .cornerRadius(16)
+                                        .frame(minHeight: 44)            // a 44-point target; the chip itself looks the same (#728)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -102,6 +105,8 @@ struct CommentaryView: View {
                             Text(isExpanded ? "Show less" : "Read more...")
                                 .font(.subheadline)
                                 .foregroundStyle(theme.accentColor)
+                                .frame(minHeight: 44)           // a 44-point target (#728)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }
@@ -128,6 +133,12 @@ struct CommentaryView: View {
         }
     }
 
+    private var languageButtons: some View {
+        ForEach(availableLanguages, id: \.self) { lang in
+            languageButton(lang, label: lang.displayName)
+        }
+    }
+
     private func languageButton(_ language: Language, label: String) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) {
@@ -137,10 +148,10 @@ struct CommentaryView: View {
             Text(label)
                 .font(.subheadline)
                 .fontWeight(selectedLanguage == language ? .semibold : .regular)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)   // a 44-point target (#728)
+                .contentShape(Rectangle())
                 .background(selectedLanguage == language ? theme.accentColor : Color.clear)
-                .foregroundStyle(selectedLanguage == language ? .white : theme.secondaryTextColor)
+                .foregroundStyle(selectedLanguage == language ? theme.textOnAccentColor : theme.secondaryTextColor)
         }
         .buttonStyle(.plain)
     }

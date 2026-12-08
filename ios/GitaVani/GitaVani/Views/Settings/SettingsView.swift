@@ -96,10 +96,10 @@ struct SettingsView: View {
             Text(label)
                 .font(.subheadline)
                 .fontWeight(settings.defaultLanguage == language ? .semibold : .regular)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44)   // a 44-point target (#728)
+                .contentShape(Rectangle())
                 .background(settings.defaultLanguage == language ? theme.accentColor : Color.clear)
-                .foregroundStyle(settings.defaultLanguage == language ? .white : theme.secondaryTextColor)
+                .foregroundStyle(settings.defaultLanguage == language ? theme.textOnAccentColor : theme.secondaryTextColor)
         }
         .buttonStyle(.plain)
     }

@@ -50,6 +50,8 @@ struct PlayerBarView: View {
             .padding(.bottom, 4)
         }
         .background(theme.backgroundColor.ignoresSafeArea(edges: .bottom))
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("player.bar")     // for the UI tests' audit rules
     }
 
     private var position: some View {

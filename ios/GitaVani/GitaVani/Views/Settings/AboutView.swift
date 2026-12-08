@@ -11,17 +11,21 @@ struct AboutView: View {
         Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "1"
     }
 
+    // The heading grows with the text size (#728). It was a fixed 24 points.
+    @ScaledMetric(relativeTo: .title) private var nameSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title) private var iconSize: CGFloat = 40
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 // App header
                 VStack(spacing: 8) {
                     Image(systemName: "book.fill")
-                        .font(.system(size: 40))
+                        .font(.system(size: iconSize))
                         .foregroundStyle(theme.accentColor)
 
                     Text("GitaVani")
-                        .font(.system(size: 24, weight: .bold, design: .serif))
+                        .font(.system(size: nameSize, weight: .bold, design: .serif))
                         .foregroundStyle(theme.primaryTextColor)
 
                     Text("Version \(appVersion) (\(buildNumber))")
@@ -112,6 +116,8 @@ struct AboutView: View {
                     .font(.caption)
                     .foregroundStyle(theme.accentColor)
             }
+            .frame(minHeight: 44)           // a 44-point target (#728)
+            .contentShape(Rectangle())
         }
         .accessibilityLabel(title)
     }

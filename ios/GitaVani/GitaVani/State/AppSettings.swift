@@ -82,11 +82,20 @@ class AppSettings {
         preferredHindiCommentaryAuthor = defaults.string(forKey: "preferredHindiCommentaryAuthor") ?? ""
         preferredEnglishCommentaryAuthor = defaults.string(forKey: "preferredEnglishCommentaryAuthor") ?? ""
         preferredSanskritCommentaryAuthor = defaults.string(forKey: "preferredSanskritCommentaryAuthor") ?? ""
+        var ids: [String] = []
         if let data = defaults.data(forKey: "favoriteVerseIds"),
-           let ids = try? JSONDecoder().decode([String].self, from: data) {
-            favoriteVerseIds = ids
-        } else {
-            favoriteVerseIds = []
+           let saved = try? JSONDecoder().decode([String].self, from: data) {
+            ids = saved
         }
+        #if DEBUG
+        // Test aid for the sweeps (#728): "-GVFavorites BG2.47,BG4.7" sets the favorites for this launch only.
+        // It changes the local list before the one assignment below: a second assignment to the property would
+        // go through its didSet and save over the device's own favorites.
+        if let i = ProcessInfo.processInfo.arguments.firstIndex(of: "-GVFavorites"),
+           i + 1 < ProcessInfo.processInfo.arguments.count {
+            ids = ProcessInfo.processInfo.arguments[i + 1].split(separator: ",").map(String.init)
+        }
+        #endif
+        favoriteVerseIds = ids
     }
 }

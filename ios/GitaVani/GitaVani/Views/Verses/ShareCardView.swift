@@ -60,7 +60,7 @@ struct ShareCardView: View {
                 Text("GitaVani")
                     .font(.system(size: 11, weight: .medium, design: .serif))
             }
-            .foregroundStyle(theme.accentColor.opacity(0.6))
+            .foregroundStyle(theme.accentColor)
             .padding(.top, 8)
         }
         .padding(32)

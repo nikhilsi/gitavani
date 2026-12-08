@@ -400,6 +400,7 @@ struct ChapterDetailView: View {
                     .font(.system(size: settings.scaledFontSize))
                     .foregroundStyle(theme.primaryTextColor)
                     .lineLimit(showSummary ? nil : 3)
+                    .accessibilityIdentifier("chapter.summary")     // cut short on purpose, with Read more (UI tests)
                     .padding(.top, 4)
 
                 Button {
@@ -505,7 +506,7 @@ struct ChapterDetailView: View {
         VStack(spacing: 12) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 36))
-                .foregroundStyle(theme.secondaryTextColor.opacity(0.5))
+                .foregroundStyle(theme.secondaryTextColor)
             Text("No results in this chapter")
                 .font(.subheadline)
                 .foregroundStyle(theme.secondaryTextColor)

@@ -207,6 +207,8 @@ The testing setup from AmritBani, method in the CenterEye card ios-testing. Star
 - **Target:** `ios/GitaVani/GitaVaniUITests` (XCUITest), run by the shared GitaVani scheme. Tests use the Debug build's launch arguments.
 - **Run:** `xcodebuild test -project ios/GitaVani/GitaVani.xcodeproj -scheme GitaVani -destination 'platform=iOS Simulator,name=<a Simulator>' -only-testing:GitaVaniUITests`. Results: `xcrun xcresulttool get test-results summary --path <bundle>`.
 - **Test names:** Home's chapter rows are `chapter.row.N`.
+- **SweepTests:** `testSweep` opens every main screen at three text sizes and runs Apple's audit for cut-off text, labels and tap areas, keeping a screenshot of each. `testThemes` runs the contrast audit in all four themes; the screenshot's pixels overrule the audit on see-through glass (`AuditRules.swift`, from AmritBani). Flags a person has looked at and found whole go in `SweepReviewed.swift`. Run them on an iPhone and an iPad.
+- **Contrast targets:** `scripts/check_theme_contrast.py` checks each theme's color pairs it lists: gray text at least 7:1 and the other theme text colors at least 4.5:1 on the backgrounds they sit on (Dec 8, 2026). Colors outside `AppTheme`, such as onboarding's saffron, are checked by `SweepTests.testThemes` on screen. Text on an accent-filled control uses the theme's background color (`AppTheme.textOnAccentColor`). Run the script before each build.
 - **WalkThroughTests:** leaving Home's search and a chapter's search, then coming back. No keyboard on return, Home's search closed unless the reader typed a search.
 - **Keyboard on screen changes:** `ContentView` gives the NavigationStack a path binding that puts the keyboard away before every push and pop. Without it, iOS brought a search's keyboard back on return.
 
@@ -552,10 +554,12 @@ Using `@State`:
 
 | Theme | Background | Primary Text | Secondary Text | Accent | Vibe |
 |-------|-----------|-------------|---------------|--------|------|
-| **Sattva** | White (#FFFFFF) | Dark Gray (#1A1A1A) | Gray (#666666) | Teal (#008080) | Clean, modern |
-| **Parchment** | Cream (#F5F0E8) | Dark Brown (#3E2C1C) | Brown (#7A6552) | Burnt Orange (#C17817) | Classic book |
-| **Dusk** | Dark (#1C1C2E) | Light (#E8E4DC) | Muted Gold (#A89880) | Gold (#D4A843) | Night reading |
-| **Lotus** | Soft Saffron (#FFF5E6) | Deep Red-Brown (#4A1C1C) | Warm Gray (#8B7355) | Saffron (#FF6B00) | Devotional |
+| **Sattva** | White (#FFFFFF) | Dark Gray (#1A1A1A) | Gray (#494949) | Teal (#006F6F) | Clean, modern |
+| **Parchment** | Cream (#F5F0E8) | Dark Brown (#3E2C1C) | Brown (#534538) | Amber (#895510) | Classic book |
+| **Dusk** | Dark (#1C1C2E) | Light (#E8E4DC) | Light Warm Gray (#CDC4B6) | Gold (#D4A843) | Night reading |
+| **Lotus** | Soft Saffron (#FFF5E6) | Deep Red-Brown (#4A1C1C) | Warm Brown (#52402F) | Deep Saffron (#A13E00) | Devotional |
+
+Secondary text and the accent were set on Dec 8, 2026 (#728) for readability: secondary at least 7:1 and the accent at least 4.5:1 on the background, the card and the highlight. In the light themes the highlight bar uses the accent's shade. `AppTheme.swift` and `scripts/check_theme_contrast.py` are the source of truth.
 
 ### 7.2 Theme Structure
 

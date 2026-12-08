@@ -150,6 +150,8 @@ New theme colors in `AppTheme`: `highlightColor` and `highlightBarColor`. The ba
 
 The margin bar against the highlight is 4.01, 4.25, 5.88 and 4.00, above the 3:1 for marks. `scripts/check_theme_contrast.py` comes over from AmritBani with these pairs, so later theme changes get checked.
 
+Dec 8, 2026 (#728): the bar and the secondary text were changed after 1.2 for readability. The bar now uses the accent's shade in the light themes, at least 5:1 on the background, and secondary text is at least 7:1. The table above shows the 1.2 values. Current ones are in `AppTheme.swift` and `scripts/check_theme_contrast.py`.
+
 ### 5.4 Follow
 
 - Stored in `@AppStorage("followAlong")`, default on, as in AmritBani.

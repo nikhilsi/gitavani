@@ -4,11 +4,21 @@
 
 ### Added
 - UI tests for iOS (#728): a GitaVaniUITests target and a shared GitaVani scheme, so `xcodebuild test -scheme GitaVani` drives the app on a Simulator or a paired iPhone. The setup matches AmritBani's. Home's chapter rows carry test names (chapter.row.N), which change nothing people see.
+- SweepTests: every main screen at three text sizes (default, XXXL, AX-XL) on iPhone and iPad with Apple's accessibility audit for cut-off text, labels and tap areas, and in all four themes for contrast. The audit rules came from AmritBani. A debug-only `-GVFavorites` fills Favorites for a launch.
 - WalkThroughTests: Home's search left by Continue Reading, chapter rows and (on iPad) the bar's buttons, and by a result; a chapter's search left by a verse. Then back each time. Both pass on an iPhone 17 and an iPad Pro 11 Simulator (iOS 27.2). A swipe back from a chapter with its search open couldn't be automated and goes in a phone check.
 
 ### Fixed
 - iOS: coming back to a screen whose search had the keyboard up could bring the keyboard back. On iPhone, Home's search reopened empty with the keyboard up after a chapter, every time (iOS 26.3 and 27.2). A chapter's search brought the keyboard back over its results after a verse in one run of two. AmritBani and ShirdiVani found it on Dec 5 in the Home they took from GitaVani. Moving between screens now goes through one path that puts the keyboard away first.
 - iOS: leaving Home with its search open and fewer than two letters typed now closes the search. On iPhone, iOS hides Help, Favorites and Settings while searching, so they stayed hidden on return. A search the reader typed stays, with its results, for coming back from a verse.
+- iOS readability (#728; Nikhil: "readability bugs me. and the use of light color fonts drive me nuts"):
+  - Stronger text in every theme: darker in the three light themes, lighter gray in Dusk. Gray text now reads at least 7:1 against what it sits on (it was 4.5 to 6). The color used for chapter numbers, verse labels, links and the player reads at least 4.5:1. In Parchment it was 2.9 to 3.1, in Lotus 3.4 to 3.7. Each theme keeps its hue, and the light themes use one shade for links and the player. scripts/check_theme_contrast.py now holds every theme to these levels.
+  - Dusk: the selected language, translator and sort labels, and Learn's filled buttons, were white on gold, about 2.2:1. They now use the theme's background color. Learn's outlined buttons use the main text color instead of the accent on its own light tint (about 4.1:1).
+  - Onboarding: the Next and Get Started button's white text on bright orange read at 2.85:1. The saffron is deeper now (4.8:1). The subtitles and descriptions were light system gray and are now full color. The pages scroll at large text sizes instead of cutting words ("Welcome to Git...").
+  - No see-through text: the faint icons on empty screens and the app name on the share image are solid. Switched-off buttons stay dimmed on purpose. The loading text and the Favorites list's heart use theme colors, not the system's light gray and red.
+  - Tap areas of at least 44 points: Previous and Next, the language switches, the translator and commentator names, Favorites' sort switch and its hearts, commentary's Read more, About's links and onboarding's Skip.
+  - The verse screen's action buttons grow with the text size, with their words one size larger. When the five words don't fit at full size, the bar shows icons only ("Romanize" was cut to "Roma..."). Saved uses the theme's red, not the light system red.
+  - The commentary's Hindi, English and Sanskrit switch stacks one per row when the names don't fit side by side. Side by side at large sizes, "Sanskrit" broke into "San-skrit".
+  - About's heading grows with the text size.
 
 ### Changed
 - The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API. Their bundled data is unchanged.

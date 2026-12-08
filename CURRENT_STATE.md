@@ -30,8 +30,9 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 ### Testing setup from AmritBani (#728, in progress)
 - [x] UI test target and shared scheme (Dec 8)
 - [x] Search bug from AmritBani and ShirdiVani: confirmed and fixed (Dec 8). Coming back to a screen no longer brings a search's keyboard back. Home's search closes when left with nothing typed.
-- [ ] The other shared-code fixes listed in #728
-- [ ] Test plan, accessibility audit, sweeps, device run, promise check
+- [x] The other shared-code fixes listed in #728: darker text in every theme, 44-point tap areas, onboarding, the verse screen's buttons at large text sizes (Dec 8)
+- [x] Accessibility audit and sweeps on iPhone and iPad Simulators (Dec 8)
+- [ ] Test plan, device run, promise check
 - [ ] Phone check: swipe back from a chapter with its search open
 
 ### What's Done

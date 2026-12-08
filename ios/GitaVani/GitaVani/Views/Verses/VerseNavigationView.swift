@@ -16,6 +16,8 @@ struct VerseNavigationView: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(hasPrevious ? theme.accentColor : theme.secondaryTextColor.opacity(0.4))
+                .frame(minWidth: 44, minHeight: 44)     // a 44-point target (#728)
+                .contentShape(Rectangle())
             }
             .disabled(!hasPrevious)
             .accessibilityLabel("Previous verse")
@@ -29,10 +31,14 @@ struct VerseNavigationView: View {
                 }
                 .font(.subheadline)
                 .foregroundStyle(hasNext ? theme.accentColor : theme.secondaryTextColor.opacity(0.4))
+                .frame(minWidth: 44, minHeight: 44)     // a 44-point target (#728)
+                .contentShape(Rectangle())
             }
             .disabled(!hasNext)
             .accessibilityLabel("Next verse")
         }
-        .padding()
+        // The buttons are 44 points tall themselves now (#728), so the bar keeps its old height with less padding.
+        .padding(.horizontal)
+        .padding(.vertical, 4)
     }
 }

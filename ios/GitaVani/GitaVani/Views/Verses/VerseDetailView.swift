@@ -62,75 +62,10 @@ struct VerseDetailView: View {
                                 fontSize: settings.scaledFontSize
                             )
 
-                            // Action bar
-                            HStack(spacing: 0) {
-                                Button {
-                                    audioService.play(verseId: currentVerseId)
-                                } label: {
-                                    VStack(spacing: 4) {
-                                        Image(systemName: audioService.currentVerseId == currentVerseId && audioService.isPlaying ? "speaker.wave.2.fill" : "speaker.wave.2")
-                                            .font(.system(size: 20))
-                                        Text(audioService.currentVerseId == currentVerseId && audioService.isPlaying ? "Pause" : "Play")
-                                            .font(.caption2)
-                                    }
-                                    .foregroundStyle(theme.accentColor)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 52)
-                                    .contentShape(Rectangle())
-                                }
-                                .accessibilityLabel(audioService.currentVerseId == currentVerseId && audioService.isPlaying ? "Pause audio" : "Play audio")
-
-                                Button {
-                                    settings.showTransliteration.toggle()
-                                } label: {
-                                    VStack(spacing: 4) {
-                                        Image(systemName: settings.showTransliteration ? "character.book.closed.fill" : "character.book.closed")
-                                            .font(.system(size: 20))
-                                        Text("Romanize")
-                                            .font(.caption2)
-                                    }
-                                    .foregroundStyle(theme.accentColor)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 52)
-                                    .contentShape(Rectangle())
-                                }
-                                .accessibilityLabel(settings.showTransliteration ? "Hide transliteration" : "Show transliteration")
-
-                                Button {
-                                    settings.toggleFavorite(currentVerseId)
-                                } label: {
-                                    VStack(spacing: 4) {
-                                        Image(systemName: settings.isFavorite(currentVerseId) ? "heart.fill" : "heart")
-                                            .font(.system(size: 20))
-                                        Text(settings.isFavorite(currentVerseId) ? "Saved" : "Save")
-                                            .font(.caption2)
-                                    }
-                                    .foregroundStyle(settings.isFavorite(currentVerseId) ? .red : theme.accentColor)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 52)
-                                    .contentShape(Rectangle())
-                                }
-                                .accessibilityLabel(settings.isFavorite(currentVerseId) ? "Remove from favorites" : "Add to favorites")
-
-                                Button {
-                                    showShareSheet = true
-                                } label: {
-                                    VStack(spacing: 4) {
-                                        Image(systemName: "square.and.arrow.up")
-                                            .font(.system(size: 20))
-                                        Text("Share")
-                                            .font(.caption2)
-                                    }
-                                    .foregroundStyle(theme.accentColor)
-                                    .frame(maxWidth: .infinity)
-                                    .frame(height: 52)
-                                    .contentShape(Rectangle())
-                                }
-                                .accessibilityLabel("Share verse")
-
-                                if deviceCanLearn, dataService.words(forVerse: currentVerseId)?.learn == true {
-                                    learnButton
-                                }
+                            // Action bar: with words when all of them fit at full size, else icons only (#728).
+                            ViewThatFits(in: .horizontal) {
+                                actionBar(showWords: true)
+                                actionBar(showWords: false)
                             }
 
                             // Word by word meanings
@@ -275,23 +210,72 @@ struct VerseDetailView: View {
         }
     }
 
+    /// The buttons under the verse: Play, Romanize, Save, Share and Learn, in equal widths.
+    private func actionBar(showWords: Bool) -> some View {
+        EqualWidthRow {
+            Button {
+                audioService.play(verseId: currentVerseId)
+            } label: {
+                actionLabel(icon: audioService.currentVerseId == currentVerseId && audioService.isPlaying ? "speaker.wave.2.fill" : "speaker.wave.2", text: audioService.currentVerseId == currentVerseId && audioService.isPlaying ? "Pause" : "Play", color: theme.accentColor, showWords: showWords)
+            }
+            .accessibilityLabel(audioService.currentVerseId == currentVerseId && audioService.isPlaying ? "Pause audio" : "Play audio")
+
+            Button {
+                settings.showTransliteration.toggle()
+            } label: {
+                actionLabel(icon: settings.showTransliteration ? "character.book.closed.fill" : "character.book.closed", text: "Romanize", color: theme.accentColor, showWords: showWords)
+            }
+            .accessibilityLabel(settings.showTransliteration ? "Hide transliteration" : "Show transliteration")
+
+            Button {
+                settings.toggleFavorite(currentVerseId)
+            } label: {
+                actionLabel(icon: settings.isFavorite(currentVerseId) ? "heart.fill" : "heart", text: settings.isFavorite(currentVerseId) ? "Saved" : "Save", color: settings.isFavorite(currentVerseId) ? theme.slippedColor : theme.accentColor, showWords: showWords)
+            }
+            .accessibilityLabel(settings.isFavorite(currentVerseId) ? "Remove from favorites" : "Add to favorites")
+
+            Button {
+                showShareSheet = true
+            } label: {
+                actionLabel(icon: "square.and.arrow.up", text: "Share", color: theme.accentColor, showWords: showWords)
+            }
+            .accessibilityLabel("Share verse")
+
+            if deviceCanLearn, dataService.words(forVerse: currentVerseId)?.learn == true {
+                learnButton(showWords: showWords)
+            }
+        }
+    }
+
+    /// One button's look in the action bar under the verse. The icon and the word grow with the text size, and
+    /// the box grows with them. The word is one size up from the smallest text style it used before. Without its
+    /// word, a button keeps its spoken label ("Romanize" was cut to "Roma..." at large sizes, #728).
+    private func actionLabel(icon: String, text: String, color: Color, showWords: Bool) -> some View {
+        VStack(spacing: 4) {
+            Image(systemName: icon)
+                .font(.title3)
+            if showWords {
+                Text(text)
+                    .font(.caption)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.9)        // a hair of give, so rounding never cuts the last letter
+                    .padding(.horizontal, 4)        // room so a word never fills its button edge to edge
+            }
+        }
+        .foregroundStyle(color)
+        .frame(maxWidth: .infinity)
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+    }
+
     /// Learn (spec 6.1, 6.6): the label shows the verse's progress.
-    private var learnButton: some View {
+    private func learnButton(showWords: Bool) -> some View {
         let status = learnProgress.status(currentVerseId)
         return Button {
             audioService.stop()
             showLesson = true
         } label: {
-            VStack(spacing: 4) {
-                Image(systemName: status == .learned ? "graduationcap.fill" : "graduationcap")
-                    .font(.system(size: 20))
-                Text(status == .learned ? "Learned" : status == .learning ? "Learning" : "Learn")
-                    .font(.caption2)
-            }
-            .foregroundStyle(theme.accentColor)
-            .frame(maxWidth: .infinity)
-            .frame(height: 52)
-            .contentShape(Rectangle())
+            actionLabel(icon: status == .learned ? "graduationcap.fill" : "graduationcap", text: status == .learned ? "Learned" : status == .learning ? "Learning" : "Learn", color: theme.accentColor, showWords: showWords)
         }
         .accessibilityLabel("Learn to chant this verse")
         .accessibilityValue(status == .learned ? "Learned" : status == .learning ? "Learning" : "New")

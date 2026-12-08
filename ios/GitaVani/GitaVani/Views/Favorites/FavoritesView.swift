@@ -43,7 +43,7 @@ struct FavoritesView: View {
                 VStack(spacing: 16) {
                     Image(systemName: "heart")
                         .font(.system(size: 48))
-                        .foregroundStyle(theme.secondaryTextColor.opacity(0.5))
+                        .foregroundStyle(theme.secondaryTextColor)
 
                     Text("No Favorites Yet")
                         .font(.headline)
@@ -70,10 +70,10 @@ struct FavoritesView: View {
                                     Text(order.rawValue)
                                         .font(.subheadline)
                                         .fontWeight(sortOrder == order ? .semibold : .regular)
-                                        .frame(maxWidth: .infinity)
-                                        .padding(.vertical, 8)
+                                        .frame(maxWidth: .infinity, minHeight: 44)   // a 44-point target (#728)
+                                        .contentShape(Rectangle())
                                         .background(sortOrder == order ? theme.accentColor : Color.clear)
-                                        .foregroundStyle(sortOrder == order ? .white : theme.secondaryTextColor)
+                                        .foregroundStyle(sortOrder == order ? theme.textOnAccentColor : theme.secondaryTextColor)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -99,22 +99,29 @@ struct FavoritesView: View {
                                         Button {
                                             settings.toggleFavorite(verse.id)
                                         } label: {
+                                            // The theme's red, which the contrast check covers (the system red read
+                                            // 3.0:1 on Parchment), on a 44-point target with a spoken label (#728).
                                             Image(systemName: "heart.fill")
-                                                .foregroundStyle(.red)
-                                                .font(.caption)
+                                                .foregroundStyle(theme.slippedColor)
+                                                .font(.body)
+                                                .frame(minWidth: 44, minHeight: 44)
+                                                .contentShape(Rectangle())
                                         }
                                         .buttonStyle(.plain)
+                                        .accessibilityLabel("Remove from favorites")
                                     }
 
                                     Text(verse.slok.components(separatedBy: "\n").first ?? "")
                                         .font(.system(size: settings.scaledFontSize - 2))
                                         .foregroundStyle(theme.primaryTextColor)
                                         .lineLimit(1)
+                                        .accessibilityIdentifier("favorite.preview")     // a preview, cut short on purpose (UI tests)
 
                                     Text(translationSnippet(for: verse))
                                         .font(.system(size: settings.scaledFontSize - 4))
                                         .foregroundStyle(theme.secondaryTextColor)
                                         .lineLimit(2)
+                                        .accessibilityIdentifier("favorite.preview")     // a preview, cut short on purpose (UI tests)
                                         .lineSpacing(2)
                                 }
                                 .padding(.vertical, 4)

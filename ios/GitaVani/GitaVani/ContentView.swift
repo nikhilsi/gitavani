@@ -92,18 +92,21 @@ struct ContentView: View {
                 VStack(spacing: 16) {
                     Image(systemName: "exclamationmark.triangle")
                         .font(.system(size: 48))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.secondaryTextColor)
                     Text("Unable to Load")
                         .font(.title2)
                         .fontWeight(.semibold)
                     Text(error)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(theme.secondaryTextColor)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 32)
                 }
             } else {
-                ProgressView("Loading...")
+                ProgressView {
+                    Text("Loading...")
+                        .foregroundStyle(theme.secondaryTextColor)     // not the system's light gray (#728)
+                }
             }
         }
         .tint(theme.accentColor)
