@@ -251,5 +251,5 @@ cd android/GitaVani && ./gradlew bundleRelease
 ### Android Distribution
 - **GitHub Releases**: Automated via `.github/workflows/release.yml` — push a `v*` tag to build + publish
 - **F-Droid**: Live since Apr 27, 2026 (MR #34390 merged). New version tags are picked up automatically
-- **Play Store**: Internal testing live. Needs 12 testers for closed testing before production
+- **Play Store**: closed testing on Nikhil's personal account. GitaVani moves to the OmSpark LLC organization account by app transfer, then the personal account closes (decided Dec 8, 2026). Accounts and steps: the CenterEye card app-store-accounts
 - **Releasing updates**: Bump versionCode/versionName in `build.gradle.kts`, tag, push

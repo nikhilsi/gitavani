@@ -152,7 +152,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 ## Android App
 
-**Status**: Live on GitHub Releases and F-Droid (since Apr 27, 2026). Google Play not public (closed testing not started as of March 2026)
+**Status**: Live on GitHub Releases and F-Droid (since Apr 27, 2026). Google Play not public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026)
 
 ### What's Done (Android)
 - [x] Project setup — Kotlin + Jetpack Compose, min API 26, Gradle 8.11.1
@@ -185,9 +185,11 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Play Console device + phone verification — done
 - [x] Play Store listing (description, screenshots, graphics) — done
 - [x] Internal testing release — v1.0.0 published Feb 19
-- [ ] Identity verification — pending
-- [ ] Closed testing (12 opted-in testers required for production)
-- [ ] Production release
+- [x] Identity verification: no longer pending (checked Dec 8, 2026)
+- [x] Trader status: non-trader on the personal account (Dec 8, 2026)
+- [x] OmSpark LLC organization account created and verified (Dec 8, 2026, ID 5724558444795565032)
+- [ ] Transfer GitaVani to the OmSpark account, then close the personal account (decided Dec 8, 2026). No 12 testers needed after the move
+- [ ] Production release from the OmSpark account
 
 ### Android Feature Status
 

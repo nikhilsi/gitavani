@@ -36,7 +36,7 @@
 | iOS App Store | Live | v1.2 (build 10), live Dec 2, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
 | F-Droid | Live | v1.0.0. [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. Picks up new `v*` tags on its own |
 | GitHub Releases | Live | v1.0.0 APK + AAB, built by GitHub Actions on tag push |
-| Google Play | Not public | Internal testing since Feb 19, 2026. Production needs identity verification and 12 closed-test testers. Play Console not rechecked since March |
+| Google Play | Not public | Closed testing on Nikhil's personal account since Feb 2026. Moving to the OmSpark LLC organization account, which has no 12 testers rule (Dec 8, 2026; see Before the Next Release) |
 
 ### Active
 
@@ -53,4 +53,4 @@
   - Any new screenshots must finish processing before submitting. The web page can keep showing them as processing after Apple has finished (Nov 10: six looked stuck while Apple's records said done). Try "Add for Review" again before uploading anything twice.
   - Store text to paste is in `appstore/metadata/`.
 - **F-Droid:** Learn uses Android's on-device speech recognizer. On most phones that's Google's Android System Intelligence. It isn't free software. Decided Nov 10: no anti-feature note. On phones without an on-device recognizer, the Learn button doesn't show.
-- **Google Play:** check identity verification in Play Console. Then recruit 12 testers for the closed test (the README has the callout).
+- **Google Play:** GitaVani moves by app transfer to the OmSpark LLC organization account (created and verified Dec 8, 2026). Then Nikhil's personal Play account closes (Nikhil, Dec 8). No 12 testers needed there. The README's call for testers goes once the move is done. A plan for all the apps on Google Play comes first; this move is one step of it. Accounts and steps: the CenterEye card app-store-accounts.

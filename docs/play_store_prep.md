@@ -6,10 +6,11 @@
 
 ---
 
-## 0. State on December 8, 2026 (checked in Play Console, nothing changed)
+## 0. State on December 8, 2026 (checked in Play Console)
 
+- **Decided (Nikhil, Dec 8, 2026): GitaVani moves to the OmSpark LLC organization account, then this personal account closes.** The OmSpark account (ID 5724558444795565032) was created and fully verified on Dec 8. The move is a Google app transfer, which keeps the package name, users and ratings. Test groups don't move. The 12 testers rule below doesn't apply to an organization account. Steps, Google's rules and both accounts' details: the CenterEye card app-store-accounts.
 - **Account:** personal (not an organization), ID 7407386146617056591. No pending identity verification warning; the March "pending" has cleared. Contact email and phone verified.
-- **Trader status: not declared.** Play Console: "Declare your trader status by February, 2027." Without it, the developer profile and its apps are removed from Google Play globally. This is Nikhil's call (a free app with no money involved usually declares non-trader; the iOS listing is non-trader since Nov 6, 2026).
+- **Trader status: non-trader** (Account details, Dec 8, 2026). An earlier read the same day showed the "declare by February 2027" prompt on the home page. The later read of Account details shows non-trader.
 - **Policy issue on GitaVani:** "App must target Android 16 (API level 36) or higher", enforced Aug 30, 2026. Google rejects any update until the app targets API 36 (NOW.md, #506).
 - **Production:** inactive. A closed testing release is published, with 0 testers opted in. Production needs 12 testers opted in for 14 days in a row, per app, on this personal account.
 - **Android developer verification:** com.nikhilsi.gitavani is registered (Mar 5, 2026) with one key, SHA-256 D0:1F:2C:D3:...:2E:FE:FD. That is Google Play's signing key. Not registered yet:
@@ -161,10 +162,11 @@ Tablet screenshots (same sequence, 4 screens):
 | GitHub Actions CI/CD | Done |
 | GitHub Releases (APK download) | Done |
 | F-Droid submission (MR #34390) | Live (merged Apr 27, 2026) |
-| Closed testing (12 testers) | Not started |
+| Closed testing (12 testers) | Not needed: GitaVani moves to the OmSpark organization account (Dec 8, 2026) |
 | Target API 36 (policy issue since Aug 30, 2026) | Not started (#506) |
-| Trader status declaration (by Feb 2027) | Not started (Nikhil's call) |
-| Production release | Blocked on the closed test (12 testers, 14 days) |
+| Trader status declaration (by Feb 2027) | Done: non-trader on the personal account. The OmSpark account is a trader |
+| App transfer to the OmSpark account | Not started (decided Dec 8, 2026) |
+| Production release | After the transfer, from the OmSpark account |
 
 ---
 
