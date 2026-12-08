@@ -25,7 +25,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] New App Store screenshots and listing text
 - [x] Submitted for App Review, build 10 (Dec 1, 12:34 PM PT), released automatically after approval
 - [x] Live on the App Store (Dec 2, 8:11 AM PT)
-- [ ] Android (idea #670)
+- [ ] Android (#739)
 
 ### Testing setup from AmritBani (#728, in progress)
 - [x] UI test target and shared scheme (Dec 8)

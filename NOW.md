@@ -8,11 +8,11 @@
 
 - Learn's take set and its scorer tasks (#495, #496) are closed for now (Nikhil, Dec 8). Learn stays on its starting cutoff (0.6). The Nov 9 trial had real slips at 0.64 and 0.65, so some slips may be marked Right until a take set tunes it.
 - The data script moved to the API's current routes (GitHub issue #1, Dec 8). The bundled verse data stays as it is. Four verses differ upstream (CHANGELOG, Unreleased), and two of them end in a broken character. No refresh is planned.
-- 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is idea #670.
+- 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is now part of #739 (Dec 8).
 - The public TestFlight link idea is set aside for now. 1.2 went straight to App Store review with no external TestFlight round (Nikhil, Dec 1).
 - Nikhil is not testing Android himself (Nov 10). Android stands on the session's Pixel 8a checks.
 - Family Testers in both apps keep two old, never-accepted invites (Nikhil's kids). Leave them.
-- Android 1.1 (the v1.1.0 tag, GitHub Releases, F-Droid, Play) waits until ClearNews's Android work is done (Nov 10). ClearNews is paused until about Nov 12. Its first Android step is the move to Android 16. GitaVani makes the same move after it (Nov 11).
+- GitaVani goes onto Google Play first, ahead of ClearNews (Nikhil, Dec 8). This replaces the Nov 10 and 11 order, where GitaVani waited for ClearNews's Android work. No rush: do it properly and decide along the way. The work is #739.
 - The Android store text in `playstore/metadata` and `fastlane/metadata` is approved (Nikhil, Nov 11).
 - F-Droid: no anti-feature note for Learn (Nov 10).
 - The 13 verses without Learn stay without it (Nikhil, Nov 11). Their line timings won't be fixed by hand: 1.20, 1.21, 1.47, 2.1, 2.63, 2.72, 8.16, 10.42, 11.1, 11.55, 13.1, 16.1, 18.78.
@@ -27,7 +27,7 @@
 
 ### Next
 
-1. Android 1.1 release after ClearNews's Android work (#506, see Decided). First move GitaVani to Android 16: Google Play takes only updates that target it since Aug 31, 2026. Then tag v1.1.0 on Nikhil's go.
+1. #739: Android catches up with iOS 1.2 and goes live on Google Play from the OmSpark account. That covers the app transfer, the small bug fixes, darker text, the reading view and listen along, and Android 16. The first step is asking Google for the transfer.
 
 ### Where It Stands
 

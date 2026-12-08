@@ -2,7 +2,7 @@
 
 **Status:** Live on the App Store as iOS 1.2 (10) since Dec 2, 2026. Submitted for App Review Dec 1 at 12:34 PM PT. Reviewed before the build (docs/reviews/reading-view-spec-review.md) and attacked after it (docs/reviews/reading-view-breaker.md). Background playback (D12) and word follow (D13) were added on Nikhil's ask after the review.  
 **Written:** December 1, 2026  
-**Release:** iOS 1.2 (build 10). Android later (idea #670).  
+**Release:** iOS 1.2 (build 10). Android later (#739).  
 **Tasks:** #666 (the reading view), #669 (listen and read along), #688 (word follow). Speed covers #512.
 
 ---
@@ -336,4 +336,4 @@ The 1.2 "What to Test" and App Store "What's New" are drafted in chat for Nikhil
 - A setting to turn word follow off (D13).
 - Speed on the verse screen's Play button and in Learn.
 - Showing a grouped translation once instead of under each verse it covers (review S19).
-- Android (idea #670).
+- Android (#739).
