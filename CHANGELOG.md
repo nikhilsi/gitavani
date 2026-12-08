@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- UI tests for iOS (#728): a GitaVaniUITests target and a shared GitaVani scheme, so `xcodebuild test -scheme GitaVani` drives the app on a Simulator or a paired iPhone. The setup matches AmritBani's. Home's chapter rows carry test names (chapter.row.N), which change nothing people see.
+- WalkThroughTests: Home's search left by Continue Reading, chapter rows and (on iPad) the bar's buttons, and by a result; a chapter's search left by a verse. Then back each time. Both pass on an iPhone 17 and an iPad Pro 11 Simulator (iOS 27.2). A swipe back from a chapter with its search open couldn't be automated and goes in a phone check.
+
+### Fixed
+- iOS: coming back to a screen whose search had the keyboard up could bring the keyboard back. On iPhone, Home's search reopened empty with the keyboard up after a chapter, every time (iOS 26.3 and 27.2). A chapter's search brought the keyboard back over its results after a verse in one run of two. AmritBani and ShirdiVani found it on Dec 5 in the Home they took from GitaVani. Moving between screens now goes through one path that puts the keyboard away first.
+- iOS: leaving Home with its search open and fewer than two letters typed now closes the search. On iPhone, iOS hides Help, Favorites and Settings while searching, so they stayed hidden on return. A search the reader typed stays, with its results, for coming back from a verse.
+
 ### Changed
 - The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API. Their bundled data is unchanged.
 - That run found four verses that differ from the bundled file (made Feb 11, 2026):

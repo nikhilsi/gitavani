@@ -9,6 +9,7 @@ struct ChapterListView: View {
 
     @State private var searchText = ""
     @State private var debouncedSearchText = ""
+    @State private var searchPresented = false
 
     var theme: AppTheme { themeManager.currentTheme }
 
@@ -171,6 +172,7 @@ struct ChapterListView: View {
                         NavigationLink(value: ChapterPlace(chapter: chapter.chapterNumber, verse: nil)) {
                             ChapterRowView(chapter: chapter, theme: theme, fontSize: settings.scaledFontSize, defaultLanguage: settings.defaultLanguage)
                         }
+                        .accessibilityIdentifier("chapter.row.\(chapter.chapterNumber)")     // for the UI tests
                         .listRowBackground(theme.backgroundColor)
                     }
                 }
@@ -179,7 +181,18 @@ struct ChapterListView: View {
         .listStyle(.plain)
         .background(theme.backgroundColor)
         .scrollContentBackground(.hidden)
-        .searchable(text: $searchText, prompt: "Search verses...")
+        .searchable(text: $searchText, isPresented: $searchPresented, prompt: "Search verses...")
+        // Leaving Home with search open and fewer than two letters typed (a row, or a bar button on iPad) closes
+        // it, so Home comes back as it was, with its bar buttons. On an iPhone, iOS hides them while searching.
+        // A search the reader typed stays, with its results, for coming back from a verse (#728). This looks at
+        // the typed text, not the delayed copy, so a quick tap within the 300 ms delay is judged the same way.
+        .onDisappear {
+            if searchText.trimmingCharacters(in: .whitespaces).count < 2 {
+                searchPresented = false
+                searchText = ""
+                debouncedSearchText = ""
+            }
+        }
         .task(id: searchText) {
             do {
                 try await Task.sleep(for: .milliseconds(300))

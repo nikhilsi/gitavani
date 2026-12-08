@@ -23,15 +23,29 @@ struct ContentView: View {
 
     var theme: AppTheme { themeManager.currentTheme }
 
+    /// Every screen opens and closes through this path, so the keyboard goes away first, in one place. With a
+    /// search's keyboard still up as its screen went away, iOS brought the keyboard back on return: Home's
+    /// search reopened empty, and a chapter's covered its results. AmritBani and ShirdiVani, whose Home came
+    /// from GitaVani's, found it on Dec 5 (#728). Putting it away after the screen changed was too late there.
+    private var path: Binding<NavigationPath> {
+        Binding(
+            get: { navigationPath },
+            set: { newPath in
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                navigationPath = newPath
+            }
+        )
+    }
+
     var body: some View {
-        NavigationStack(path: $navigationPath) {
+        NavigationStack(path: path) {
             if dataService.isLoaded {
                 ChapterListView(
                     dataService: dataService,
                     themeManager: themeManager,
                     settings: settings,
                     readingProgress: readingProgress,
-                    navigationPath: $navigationPath
+                    navigationPath: path
                 )
                 .navigationDestination(for: ChapterPlace.self) { place in
                     ChapterDetailView(
@@ -43,7 +57,7 @@ struct ContentView: View {
                         settings: settings,
                         readingProgress: readingProgress,
                         chapterPlayer: chapterPlayer,
-                        navigationPath: $navigationPath
+                        navigationPath: path
                     )
                 }
                 .navigationDestination(for: String.self) { route in

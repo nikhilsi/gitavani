@@ -200,6 +200,16 @@ Full design: `docs/reading-view-spec.md`. Reviews: `docs/reviews/reading-view-sp
 - **Debug aids:** `-GVOpenChapter 2.47`, `-GVTapVerse`, `-GVScrollTo`, `-GVSearch` with `-GVSearchCloseAfter`, `-GVPlay`, `-GVPlayerNext`, `-GVNextVerses`, `-GVBackAfter`, `-GVContinue`. The simulator can't be tapped from a script; these act out the gestures.
 - **Debug aids:** launch with `-GVOpenVerse BG4.7 -GVOpenLesson` to open a lesson. `-GVListenerSelfTest` runs `Services/ListenerSelfTest.swift` on a phone. Debug builds install as "GitaVani (test)" (`com.nikhilsi.GitaVani.debug`).
 
+### 2.13 UI Tests (#728)
+
+The testing setup from AmritBani, method in the CenterEye card ios-testing. Started Dec 8, 2026.
+
+- **Target:** `ios/GitaVani/GitaVaniUITests` (XCUITest), run by the shared GitaVani scheme. Tests use the Debug build's launch arguments.
+- **Run:** `xcodebuild test -project ios/GitaVani/GitaVani.xcodeproj -scheme GitaVani -destination 'platform=iOS Simulator,name=<a Simulator>' -only-testing:GitaVaniUITests`. Results: `xcrun xcresulttool get test-results summary --path <bundle>`.
+- **Test names:** Home's chapter rows are `chapter.row.N`.
+- **WalkThroughTests:** leaving Home's search and a chapter's search, then coming back. No keyboard on return, Home's search closed unless the reader typed a search.
+- **Keyboard on screen changes:** `ContentView` gives the NavigationStack a path binding that puts the keyboard away before every push and pop. Without it, iOS brought a search's keyboard back on return.
+
 ## 3. Data Model (Swift)
 
 ### 3.1 Chapter
