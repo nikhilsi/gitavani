@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API, and their bundled data is unchanged.
+- That run found four verses that differ from the bundled file (made Feb 11, 2026):
+  - BG3.1 and BG3.2: small upstream fixes to Swami Ramsukhdas's Hindi translation.
+  - BG8.1 (Sri Vallabhacharya, Sanskrit) and BG12.18 (Swami Ramsukhdas, Hindi): the API's copy now ends in a broken character (U+FFFD). Both texts were already cut off at that point. The Feb 11 parse of the upstream repo had the same character. A data refresh should strip it or keep the bundled text.
+
 ## [1.2.0] - 2026-12-02 (iOS live; Android later)
 
 The reading view and listen along, for iOS (docs/reading-view-spec.md). A tester asked for AmritBani's basic design: each verse with its English, read top to bottom. Android follows later (idea #670).

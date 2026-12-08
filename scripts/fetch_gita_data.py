@@ -4,7 +4,8 @@ GitaVani Data Pipeline
 Fetches all Bhagavad Gita data from the Vedic Scriptures API
 and normalizes it into a clean JSON file for bundling with the iOS app.
 
-Source API: https://vedicscriptures.github.io
+Source API: https://vedicscriptures.github.io/bhagavad-gita/
+Docs: https://vedicscriptures.github.io/docs/bhagavad-gita/
 License: GPL-3.0
 
 Usage:
@@ -21,7 +22,7 @@ import time
 import urllib.request
 import urllib.error
 
-BASE_URL = "https://vedicscriptures.github.io"
+BASE_URL = "https://vedicscriptures.github.io/bhagavad-gita"
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
 OUTPUT_FILE = os.path.join(OUTPUT_DIR, "gita_data.json")
 
@@ -166,7 +167,7 @@ def extract_commentaries(verse_data: dict) -> list[dict]:
 def fetch_chapters() -> list[dict]:
     """Fetch and return all chapter metadata."""
     print("Fetching chapters...")
-    raw_chapters = fetch_json(f"{BASE_URL}/chapters")
+    raw_chapters = fetch_json(f"{BASE_URL}/")
     print(f"  Found {len(raw_chapters)} chapters")
 
     chapters = []
@@ -196,7 +197,7 @@ def fetch_all_verses(chapters: list[dict]) -> list[dict]:
         print(f"\nChapter {ch_num} ({chapter.get('translation', '')}) — {num_verses} verses")
 
         for verse_num in range(1, num_verses + 1):
-            url = f"{BASE_URL}/slok/{ch_num}/{verse_num}"
+            url = f"{BASE_URL}/{ch_num}/{verse_num}/"
             try:
                 raw = fetch_json(url)
             except Exception as e:
@@ -317,7 +318,7 @@ def main():
     output = {
         "metadata": {
             "source": "Vedic Scriptures Bhagavad Gita API",
-            "source_url": BASE_URL,
+            "source_url": f"{BASE_URL}/",
             "license": "GPL-3.0",
             "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
             "total_chapters": len(chapters),

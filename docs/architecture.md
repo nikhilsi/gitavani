@@ -35,6 +35,7 @@ GitaVani is a clean, ad-free iOS app for reading and studying the Bhagavad Gita.
 
 ### 2.1 API: Vedic Scriptures Bhagavad Gita API
 - **Base URL:** `https://vedicscriptures.github.io`
+- **Docs:** https://vedicscriptures.github.io/docs/bhagavad-gita/
 - **License:** GPL-3.0
 - **Type:** Static REST API hosted on GitHub Pages (free, no API key, no rate limits)
 
@@ -42,9 +43,11 @@ GitaVani is a clean, ad-free iOS app for reading and studying the Bhagavad Gita.
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /chapters` | All 18 chapters with metadata |
-| `GET /chapter/:ch` | Single chapter info |
-| `GET /slok/:ch/:sl` | Specific verse with all translations and commentaries |
+| `GET /bhagavad-gita/` | All 18 chapters with metadata |
+| `GET /bhagavad-gita/:ch/` | Single chapter info |
+| `GET /bhagavad-gita/:ch/:sl/` | Specific verse with all translations and commentaries |
+
+GitaVani's data script switched to these routes on Dec 8, 2026. The API's maintainer asked for it in GitHub issue #1 on nikhilsi/gitavani. They replace `/chapters`, `/chapter/:ch` and `/slok/:ch/:sl`. The old routes still answered that day with the same data.
 
 ### 2.3 Data Strategy: Bundled Local JSON
 
