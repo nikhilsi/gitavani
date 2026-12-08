@@ -2,18 +2,28 @@
 
 > Android app submission checklist and configuration reference
 > Created: February 19, 2026
-> Updated: March 7, 2026
+> Updated: December 8, 2026 (Play Console checked read-only in Nikhil's Chrome; section 0)
 
 ---
 
-## 1. Play Store Console Setup
+## 0. State on December 8, 2026 (checked in Play Console, nothing changed)
+
+- **Account:** personal (not an organization), ID 7407386146617056591. No pending identity verification warning; the March "pending" has cleared. Contact email and phone verified.
+- **Trader status: not declared.** Play Console: "Declare your trader status by February, 2027." Without it, the developer profile and its apps are removed from Google Play globally. This is Nikhil's call (a free app with no money involved usually declares non-trader; the iOS listing is non-trader since Nov 6, 2026).
+- **Policy issue on GitaVani:** "App must target Android 16 (API level 36) or higher", enforced Aug 30, 2026. Google rejects any update until the app targets API 36 (NOW.md, #506).
+- **Production:** inactive. A closed testing release is published, with 0 testers opted in. Production needs 12 testers opted in for 14 days in a row, per app, on this personal account.
+- **Android developer verification:** com.nikhilsi.gitavani is registered (Mar 5, 2026) with one key, SHA-256 D0:1F:2C:D3:...:2E:FE:FD. That is Google Play's signing key. Not registered yet:
+  - Nikhil's own key, which signs the GitHub Releases APK: SHA-256 BF:AF:58:05:...:16:36:09:BF (CN=Nikhil Singhal, O=GitaVani).
+  - F-Droid's key: F-Droid builds GitaVani from source and signs it itself (its recipe has no developer signature).
+  - Google's timeline: Sept 30, 2026 in Brazil, Indonesia, Singapore and Thailand for participating stores; worldwide in 2027. Unregistered APKs then install only through the "advanced flow" (developer mode, a one-day wait) or ADB. Registering a key is "Add key" on this package's page. For F-Droid's key, Google's open-source guide says to download the store-signed APK and register its fingerprint.
+
 
 ### Developer Account
 - Google Play Developer account: $25 one-time fee
 - Account ID: 7407386146617056591
 - Device verification: Pixel 8a
 - Phone verification: Completed
-- Identity verification: Pending (1-7 days)
+- Identity verification: no longer pending (checked Dec 8, 2026)
 
 ### App Creation
 - App name: GitaVani - Bhagavad Gita
@@ -133,7 +143,7 @@ Tablet screenshots (same sequence, 4 screens):
 | Google Play Developer account ($25) | Done |
 | Device verification (Pixel 8a) | Done |
 | Phone verification | Done |
-| Identity verification | Pending |
+| Identity verification | Done (no pending warning, Dec 8, 2026) |
 | App icon 512x512 | Done |
 | Feature graphic 1024x500 | Done |
 | Phone screenshots (6) | Done |
@@ -152,7 +162,9 @@ Tablet screenshots (same sequence, 4 screens):
 | GitHub Releases (APK download) | Done |
 | F-Droid submission (MR #34390) | Live (merged Apr 27, 2026) |
 | Closed testing (12 testers) | Not started |
-| Production release | Blocked on identity verification + closed test |
+| Target API 36 (policy issue since Aug 30, 2026) | Not started (#506) |
+| Trader status declaration (by Feb 2027) | Not started (Nikhil's call) |
+| Production release | Blocked on the closed test (12 testers, 14 days) |
 
 ---
 
