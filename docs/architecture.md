@@ -62,13 +62,10 @@ Rationale:
 
 ### 2.4 Data Pipeline
 
-Two Python scripts in `scripts/`:
+The verse data comes from two scripts in `scripts/`:
 
-1. **`fetch_gita_data.py`** — Fetches from API, normalizes, outputs `data/gita_data.json`
-2. **`parse_gita_data.py`** — Reads from local repo clone (`vedicscriptures.github.io`), same normalization, outputs `data/gita_data_parsed.json`
-3. **`validate_gita_data.py`** — 8-section validation: structure, chapters, verse continuity, content quality, author coverage, commentary quality, Swift compatibility, data size
-
-Both fetch and parse scripts produce byte-identical output. Validated against local repo clone for data integrity.
+1. **`fetch_gita_data.py`**: Fetches from API, normalizes, outputs `data/gita_data.json`
+2. **`validate_gita_data.py`**: 8-section validation: structure, chapters, verse continuity, content quality, author coverage, commentary quality, Swift compatibility, data size
 
 ### 2.5 Raw API Structure (per verse)
 
@@ -598,11 +595,9 @@ GitaVani/
 │   └── architecture.md          (This file)
 ├── scripts/
 │   ├── fetch_gita_data.py       (API-based data pipeline)
-│   ├── parse_gita_data.py       (Local repo-based pipeline)
 │   └── validate_gita_data.py    (Data validation)
 ├── data/
-│   ├── gita_data.json           (Generated — 35.6 MB)
-│   └── gita_data_parsed.json    (From local repo — identical)
+│   └── gita_data.json           (Generated, 35.6 MB)
 └── ios/
     └── GitaVani/
         ├── GitaVani.xcodeproj
@@ -632,13 +627,10 @@ GitaVani/
 ### 9.1 fetch_gita_data.py
 Fetches from API with 0.3s delay between calls, normalizes author-keyed format into clean arrays, filters "did not comment" placeholders. Uses `AUTHOR_MAP` with 22 author keys.
 
-### 9.2 parse_gita_data.py
-Same normalization logic but reads from local clone of `vedicscriptures.github.io` repo. Accepts optional path argument. Produces byte-identical output to fetch script.
-
-### 9.3 validate_gita_data.py
+### 9.2 validate_gita_data.py
 8-section validation: structure/schema, chapter metadata, verse continuity, content quality, author coverage, commentary quality, Swift compatibility, data size.
 
-### 9.4 Author Key Mapping
+### 9.3 Author Key Mapping
 
 | API Key | Author Name | Available Fields |
 |---------|-------------|-----------------|

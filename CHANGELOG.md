@@ -3,10 +3,13 @@
 ## Unreleased
 
 ### Changed
-- The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API, and their bundled data is unchanged.
+- The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API. Their bundled data is unchanged.
 - That run found four verses that differ from the bundled file (made Feb 11, 2026):
   - BG3.1 and BG3.2: small upstream fixes to Swami Ramsukhdas's Hindi translation.
-  - BG8.1 (Sri Vallabhacharya, Sanskrit) and BG12.18 (Swami Ramsukhdas, Hindi): the API's copy now ends in a broken character (U+FFFD). Both texts were already cut off at that point. The Feb 11 parse of the upstream repo had the same character. A data refresh should strip it or keep the bundled text.
+  - BG8.1 (Sri Vallabhacharya, Sanskrit) and BG12.18 (Swami Ramsukhdas, Hindi): the API's copy now ends in a broken character (U+FFFD). Both texts were already cut off at that point. The Feb 11 parse of the upstream repo had the same character (in data/gita_data_parsed.json, removed below and kept in git history). A data refresh should strip it or keep the bundled text.
+
+### Removed
+- scripts/parse_gita_data.py and its output, data/gita_data_parsed.json. It read a local copy of the API site's repo. That repo no longer keeps the chapters/ and slok/ files. The site builds them when it publishes. The data itself now lives in vedicscriptures/bhagavad-gita with different file names. The script couldn't run anymore. scripts/fetch_gita_data.py does the same job.
 
 ## [1.2.0] - 2026-12-02 (iOS live; Android later)
 

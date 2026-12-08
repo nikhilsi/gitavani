@@ -93,7 +93,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
 - **API**: Vedic Scriptures Bhagavad Gita API (`https://vedicscriptures.github.io/bhagavad-gita/`)
 - **Data License**: LGPL-3.0 (via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database))
 - **App License**: MIT
-- **Data pipeline**: `scripts/fetch_gita_data.py` (API) and `scripts/parse_gita_data.py` (local repo)
+- **Data pipeline**: `scripts/fetch_gita_data.py` (API)
 - **Validation**: `scripts/validate_gita_data.py` — 8-section data validation
 - **Re-run pipeline** if you need to add/remove translators or the API updates
 
@@ -144,7 +144,6 @@ GitaVani/
 │   └── android-playbook.md
 ├── scripts/
 │   ├── fetch_gita_data.py
-│   ├── parse_gita_data.py
 │   └── validate_gita_data.py
 ├── data/
 │   └── gita_data.json

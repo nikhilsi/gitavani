@@ -44,7 +44,7 @@ Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, an
 | Android | Kotlin / Jetpack Compose (min API 26, Android 8.0+) |
 | Data | Bundled JSON — no backend, no API calls |
 | Data Source | [Vedic Scriptures Bhagavad Gita](https://github.com/vedicscriptures/bhagavad-gita) (LGPL-3.0 via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database)) |
-| Data Pipeline | Python scripts to fetch, parse, and validate data |
+| Data Pipeline | Python scripts to fetch and validate data |
 
 ## Project Structure
 
@@ -54,7 +54,6 @@ GitaVani/
 ├── docs/                # Architecture documentation
 ├── scripts/             # Data pipeline (Python)
 │   ├── fetch_gita_data.py      # Fetch from API
-│   ├── parse_gita_data.py      # Parse from local repo clone
 │   └── validate_gita_data.py   # 8-section data validation
 ├── data/                # Generated JSON data (35.6 MB)
 ├── ios/GitaVani/        # Xcode project (SwiftUI)
@@ -71,9 +70,6 @@ GitaVani/
 ```bash
 # Fetch from API (takes ~4 min with rate limiting)
 python3 scripts/fetch_gita_data.py
-
-# Or parse from local repo clone (instant)
-python3 scripts/parse_gita_data.py
 
 # Build word-by-word data (writes data/chant_data.json and copies it into both apps)
 python3 scripts/build_chant_data.py
