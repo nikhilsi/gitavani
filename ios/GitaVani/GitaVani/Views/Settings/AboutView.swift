@@ -55,13 +55,15 @@ struct AboutView: View {
 
                 linkRow(title: "Vedic Scriptures Project", url: "https://github.com/vedicscriptures/bhagavad-gita")
 
+                linkRow(title: "Kaggle listing", url: "https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database")
+
                 Divider()
                     .background(theme.secondaryTextColor.opacity(0.3))
 
                 // License
                 aboutSection(
                     title: "License",
-                    text: "Verse data is used under the LGPL-3.0 license. The original Sanskrit shlokas of the Bhagavad Gita are ancient public domain text."
+                    text: "Verse data is used under the LGPL-3.0 license. Its author Pt. Prashant Tripathi publishes it under that license on Kaggle. The original Sanskrit shlokas of the Bhagavad Gita are ancient public domain text."
                 )
 
                 Divider()
