@@ -71,7 +71,7 @@ GitaVani/
 # Fetch from API (takes ~4 min with rate limiting)
 python3 scripts/fetch_gita_data.py
 
-# Build word-by-word data (writes data/chant_data.json and copies it into both apps)
+# Build word-by-word data (writes data/chant_data.json and copies it into the iOS app; Android's build reads data/ itself)
 python3 scripts/build_chant_data.py
 
 # Validate the output

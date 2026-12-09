@@ -28,15 +28,15 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle (with its cache)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Unit tests and lint
         working-directory: android/GitaVani
         run: ./gradlew testDebugUnitTest lintDebug
 
-      - name: Release build without a keystore, as F-Droid builds it
-        working-directory: android/GitaVani
+      - name: Release build without a keystore, from the folder F-Droid builds in
+        working-directory: android/GitaVani/app
         run: |
-          test ! -f keystore.properties
-          ./gradlew :app:assembleRelease
-          ls -la app/build/outputs/apk/release/
+          test ! -f ../keystore.properties
+          ../gradlew assembleRelease
+          ls -la build/outputs/apk/release/

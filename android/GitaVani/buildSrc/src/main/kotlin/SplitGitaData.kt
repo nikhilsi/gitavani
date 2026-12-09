@@ -61,11 +61,14 @@ abstract class SplitGitaData : DefaultTask() {
         )
         File(out, "gita_core.json").writeText(writer.toJson(core), Charsets.UTF_8)
 
+        // Count what is written, not what came in, so a lost or doubled verse fails the build.
         var commentariesOut = 0
+        var versesOut = 0
         verses.groupBy { (it["chapter"] as Number).toInt() }.forEach { (chapter, chapterVerses) ->
             val byVerse = LinkedHashMap<String, Any?>()
             chapterVerses.forEach { byVerse[it["id"] as String] = it["commentaries"] }
-            commentariesOut += chapterVerses.sumOf { (it["commentaries"] as List<*>).size }
+            versesOut += byVerse.size
+            commentariesOut += byVerse.values.sumOf { (it as List<*>).size }
             File(out, "commentary/$chapter.json").writeText(writer.toJson(byVerse), Charsets.UTF_8)
         }
 
@@ -74,6 +77,9 @@ abstract class SplitGitaData : DefaultTask() {
 
         check(chapters.size == 18, "expected 18 chapters, found ${chapters.size}")
         check(verses.size == 701, "expected 701 verses, found ${verses.size}")
+        val ids = verses.map { it["id"] as String }
+        check(ids.toSet().size == ids.size, "verse ids repeat: ${ids.groupBy { it }.filter { it.value.size > 1 }.keys}")
+        check(versesOut == verses.size, "verses in ${verses.size}, written to the commentary files $versesOut")
         check(commentariesOut == commentariesIn, "commentaries in $commentariesIn, out $commentariesOut")
         val written = listOf(File(out, "gita_core.json")) + File(out, "commentary").listFiles().orEmpty().sorted()
         check(written.size == 19, "expected a core file and 18 commentary files, found ${written.size}")

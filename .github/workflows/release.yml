@@ -31,7 +31,7 @@ jobs:
           distribution: 'temurin'
 
       - name: Set up Gradle (with its cache)
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Decode keystore
         run: |
@@ -46,6 +46,10 @@ jobs:
           keyAlias=${{ secrets.KEY_ALIAS }}
           storeFile=../keystore/gitavani-release.jks
           EOF
+
+      - name: Unit tests and lint, before anything is published
+        working-directory: android/GitaVani
+        run: ./gradlew testDebugUnitTest lintDebug
 
       - name: Build release APK
         working-directory: android/GitaVani

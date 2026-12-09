@@ -1,5 +1,7 @@
 # GitaVani Android — Architecture
 
+(Toolchain and data facts updated Dec 8, 2026 for Android 1.2, #739. The full rewrite of this doc is step 12 of docs/android-1.2-spec.md.)
+
 **Last Updated**: March 7, 2026
 
 ## Overview
@@ -10,15 +12,15 @@ Native Android version of GitaVani using Kotlin + Jetpack Compose. Full feature 
 
 | Layer | Technology |
 |-------|-----------|
-| Language | Kotlin 2.1 |
+| Language | Kotlin 2.5.0 |
 | UI | Jetpack Compose (Material 3) |
 | Min SDK | API 26 (Android 8.0) |
-| Target SDK | 35 |
+| Target SDK | 37 (compiled against 37.2) |
 | JSON | kotlinx.serialization |
 | Navigation | Navigation Compose |
 | State | StateFlow + SharedPreferences |
 | Audio | Android MediaPlayer |
-| Build | Gradle 8.11.1 + AGP 8.9.1 |
+| Build | Gradle 9.9.3 + AGP 9.5.3 (built-in Kotlin) |
 
 **Zero third-party dependencies** — same philosophy as iOS.
 
@@ -71,9 +73,8 @@ android/GitaVani/
 │   │   │       └── ResumeReadingBanner.kt   # Continue reading card
 │   │   └── viewmodel/
 │   │       └── GitaViewModel.kt         # AndroidViewModel: data, settings, audio
-│   ├── assets/
-│   │   ├── gita_data.json               # 35.6 MB bundled JSON
-│   │   ├── chant_data.json              # Word by word meanings (~1 MB, built by scripts/build_chant_data.py)
+│   ├── assets/                          # audio/ in git; the build adds gita_core.json, commentary/1-18.json,
+│   │   │                                # chant_data.json and word_times.json from the repo's data/ (buildSrc/SplitGitaData.kt)
 │   │   └── audio/                       # 701 MP3 files (126 MB)
 │   └── res/
 │       ├── values/strings.xml, themes.xml
@@ -103,8 +104,8 @@ android/GitaVani/
 ## Data Flow
 
 ```
-assets/gita_data.json (35.6 MB)
-    │  loaded on Dispatchers.IO
+data/gita_data.json, split at build time into gita_core.json (5 MB) + commentary/<chapter>.json
+    │  gita_core.json read as a stream on Dispatchers.IO; commentaries per chapter, on demand
     ▼
 GitaDataService
     │  chapters, verses, verseById, versesByChapter
@@ -179,12 +180,12 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | Component | Size |
 |-----------|------|
 | Code + resources | ~6 MB |
-| gita_data.json | 35.6 MB |
-| chant_data.json | ~1 MB |
+| gita_core.json + 18 commentary files | 36 MB |
+| chant_data.json + word_times.json | ~1.2 MB |
 | Audio (701 MP3s) | 126 MB |
-| **Release AAB** | **134 MB** (under 150 MB Play Store limit) |
+| **Release APK** | **about 141 MB** (Play's base limit is 500 MB) |
 
-R8 minification (isMinifyEnabled + isShrinkResources) keeps the AAB under 150 MB. No Play Asset Delivery needed.
+No Play Asset Delivery needed.
 
 ## Signing
 
@@ -196,13 +197,13 @@ R8 minification (isMinifyEnabled + isShrinkResources) keeps the AAB under 150 MB
 
 | Channel | How | Auto-update |
 |---------|-----|-------------|
-| GitHub Releases | Push `v*` tag → GitHub Actions builds APK + AAB | Yes (on tag) |
+| GitHub Releases | Push a `vX.Y.Z` tag matching versionName; GitHub Actions tests, then builds the APK and AAB | Yes (on tag) |
 | F-Droid | Live since Apr 27, 2026 (MR #34390 merged) | Yes (detects new tags) |
 | Google Play | Upload AAB manually in Play Console | Manual |
 
 ### Release Process
 1. Bump `versionCode` (integer) and `versionName` in `app/build.gradle.kts`
-2. Commit and tag: `git tag v1.1.0 && git push origin main --tags`
+2. Commit and tag with the exact versionName: `git tag v1.2.0 && git push origin v1.2.0`. The release workflow runs only on `vX.Y.Z` tags and stops if the tag doesn't match versionName
 3. GitHub Actions auto-builds and publishes to GitHub Releases
 4. F-Droid auto-detects the new tag (1-2 week build cycle)
 5. Play Store: manually upload new AAB in Play Console

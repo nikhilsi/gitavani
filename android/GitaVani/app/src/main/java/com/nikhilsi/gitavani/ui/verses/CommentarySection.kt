@@ -41,6 +41,25 @@ private val Language.displayName: String
         Language.SANSKRIT -> "Sanskrit"
     }
 
+/** Shown when a chapter's commentary file can't be loaded: the section's heading and its no-commentary line. */
+@Composable
+fun CommentaryUnavailable(theme: AppTheme, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(
+            text = "Commentary",
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            color = theme.primaryTextColor
+        )
+        Text(
+            text = "No commentary available for this language.",
+            fontSize = 14.sp,
+            fontStyle = FontStyle.Italic,
+            color = theme.secondaryTextColor
+        )
+    }
+}
+
 @Composable
 fun CommentarySection(
     commentaries: List<Commentary>,

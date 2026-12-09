@@ -158,8 +158,8 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 **1.2 in progress (#739, docs/android-1.2-spec.md):** step 1 (toolchain: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, target Android 17, CI check) step 2 (the verse data split at build time; fixes a launch crash on low-memory phones) and step 3 (the reading rules ported from iOS, with iOS's tests) done Dec 8, 2026.
 
 ### What's Done (Android)
-- [x] Project setup — Kotlin + Jetpack Compose, min API 26, Gradle 8.11.1
-- [x] Data loading — 35.6 MB JSON parsed on Dispatchers.IO with loading spinner
+- [x] Project setup — Kotlin + Jetpack Compose, min API 26 (Gradle 9.9.3, AGP 9.5.3, target 37 since Dec 8, 2026)
+- [x] Data loading — since Dec 8, 2026 a 5 MB core file read as a stream at launch; commentaries load per chapter (the build splits data/gita_data.json)
 - [x] Models — all 6 model classes ported with kotlinx.serialization
 - [x] Theme system — 4 themes with exact iOS color values, MaterialTheme wrapper
 - [x] Navigation — Navigation Compose with 7 routes

@@ -38,8 +38,10 @@ class GitaViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Gives the cached commentaries back when the system runs short of memory (spec 5.5). */
     private val memoryCallbacks = object : ComponentCallbacks2 {
+        // From RUNNING_LOW up: Android 8 to 13 send RUNNING_LOW and RUNNING_CRITICAL to an app on screen.
+        @Suppress("DEPRECATION")
         override fun onTrimMemory(level: Int) {
-            if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) dataService.releaseCommentaries()
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) dataService.releaseCommentaries()
         }
         override fun onConfigurationChanged(newConfig: Configuration) {}
         @Deprecated("Deprecated in Java")
@@ -60,7 +62,6 @@ class GitaViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
-        super.onCleared()
         getApplication<Application>().unregisterComponentCallbacks(memoryCallbacks)
         audioService.stop()
     }

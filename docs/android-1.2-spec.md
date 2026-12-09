@@ -73,7 +73,7 @@ The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table do
 ### 4.2 Build changes
 
 1. AGP 9 has Kotlin built in. Drop the `org.jetbrains.kotlin.android` plugin. Keep the Compose and serialization plugins at 2.5.0, which aligns the built-in Kotlin to 2.5.0 (RS 2).
-2. **Java (SR 15).** Bytecode target 17: `compileOptions` source and target 17 and Kotlin `compilerOptions.jvmTarget = JVM_17`. No toolchain block and no committed daemon-JVM criteria file. Gradle runs on Android Studio's bundled JDK locally, which is JDK 25 since Rabbit 3, and on JDK 17 in CI. Step 1 confirms AGP 9.4.1, Kotlin 2.5.0 and Gradle 9.8.1 run on both.
+2. **Java (SR 15).** Bytecode target 17: `compileOptions` source and target 17 and Kotlin `compilerOptions.jvmTarget = JVM_17`. No toolchain block and no committed daemon-JVM criteria file. Gradle runs on Android Studio's bundled JDK locally, which is JDK 25 since Rabbit 3, and on JDK 17 in CI. Step 1 confirmed AGP 9.5.3, Kotlin 2.5.0 and Gradle 9.9.3 build, test and lint on both (Dec 8).
 3. Remove unused dependencies: `datastore-preferences`, `ui-tooling-preview` and the debug `ui-tooling` (CR 4.1). Delete the unreferenced `res/drawable/ic_launcher_*.xml` and the dead code CR 4.1 lists.
 4. **Test-only AndroidX libraries (SR 32):** `compose-ui-test-junit4` (with `ui-test-manifest` in debug), `ui-test-junit4-accessibility`, `androidx.test:runner`, `androidx.test.ext:junit`, `androidx.test.uiautomator`, `espresso-intents`. None ships in the app.
 5. **Media3's futures (SR 30).** `MediaController.Builder.buildAsync()` returns a Guava future. Await it with `addListener` on the main executor. No new library. Guava comes in with Media3 (Apache-2.0); CLAUDE.md and the Android docs say so.
@@ -83,9 +83,9 @@ The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table do
 
 ### 4.3 CI
 
-`.github/workflows/release.yml`:
-1. **On every push to `main`:** unit tests and lint, then `assembleRelease` from a clean checkout with no `keystore.properties`, run from the same subfolder F-Droid uses (SR 40). That is F-Droid's unsigned build.
-2. **On a release tag:** the signed APK and AAB, as today. The trigger narrows from `v*` to `v[0-9]+.[0-9]+.[0-9]+`. The job fails if the tag doesn't match `versionName` (SR 41).
+Two workflows (step 1):
+1. **`android-check.yml`, on every push to `main` that touches android/ or data/:** unit tests and lint, then `assembleRelease` from a clean checkout with no `keystore.properties`, run from android/GitaVani/app, the subfolder F-Droid uses (SR 40). That is F-Droid's unsigned build. The configuration cache is on for every build (`gradle.properties`).
+2. **`release.yml`, on a release tag:** unit tests and lint first, then the signed APK and AAB, as today. The trigger narrows from `v*` to `v[0-9]+.[0-9]+.[0-9]+`. The job fails if the tag doesn't match `versionName` (SR 41).
 3. A Gradle cache.
 
 ### 4.4 Store rules this brings
@@ -120,7 +120,7 @@ The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table do
    - `chant_data.json` and `word_times.json`, copied unchanged. Android gets word timings for the first time.
 4. **Its own checks**, which fail the build: 18 chapters, 701 verses, the same number of commentaries out as in, and no `\u09` escapes in the output. It prints the output sizes.
 5. **Loading (SR 14).**
-   - At startup, off the main thread: `gita_core.json`, then `chant_data.json` and `word_times.json`, each optional, as on iOS (PT 0).
+   - At startup, off the main thread: `gita_core.json`, then `chant_data.json`, optional, as on iOS (PT 0). `word_times.json` is in the assets from step 2 and loads in step 8, when word follow uses it.
    - The core model's `Verse` drops `commentaries`. A separate commentary model reads the chapter files.
    - A chapter's commentaries load on `Dispatchers.IO` the first time a verse in that chapter shows. Meanwhile the commentary section keeps a fixed-height placeholder. If the file fails, it shows PT 1.4's "No commentary available for this language."
    - At most three chapters stay cached (`LruCache`), cleared in `onTrimMemory`.
@@ -132,7 +132,7 @@ The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table do
    - pass mark: the new build loads and opens chapter 18's commentary on the small emulator without running out of memory.
    Record the numbers in this doc.
 
-   **Results (Dec 8, 2026, debug builds; the medians of the clean runs):**
+   **Results (Dec 8, 2026, debug builds; the medians of the clean runs).** Two different timings, not to be compared with each other: "process start to data loaded" comes from logcat timestamps (the same method for both builds); "data ready" is the app's own log line, timing the load itself. First-frame times (`am start -W`) were about 590 ms on the Pixel with both builds and 135 to 175 ms on the Android 8 emulator: the first frame is the loading screen, which the split doesn't change.
 
    | | Before the split | After |
    |---|---|---|

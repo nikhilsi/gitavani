@@ -2,6 +2,7 @@ package com.nikhilsi.gitavani.model
 
 import kotlinx.serialization.Serializable
 
+/** One verse. Its commentaries load one chapter at a time, apart from the verses (GitaDataService.commentaries). */
 @Serializable
 data class Verse(
     val id: String,
@@ -11,5 +12,4 @@ data class Verse(
     val transliteration: String,
     val translations: List<Translation>
 )
-// Commentaries load one chapter at a time, apart from the verses (GitaDataService.commentaries).
 

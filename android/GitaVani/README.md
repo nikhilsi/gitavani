@@ -1,5 +1,7 @@
 # GitaVani Android
 
+(Toolchain and data facts updated Dec 8, 2026 for Android 1.2, #739. The full rewrite of this doc is step 12 of docs/android-1.2-spec.md.)
+
 Native Android version of GitaVani — a clean, ad-free Bhagavad Gita reader built with Kotlin and Jetpack Compose.
 
 ## Requirements
@@ -21,7 +23,7 @@ Native Android version of GitaVani — a clean, ad-free Bhagavad Gita reader bui
 
 1. Select a device from the device dropdown (e.g. "Medium Phone API 36.1")
 2. Click the green **Run** button (or `Ctrl+R`)
-3. Wait ~60 seconds for the 35.6 MB JSON data to load on the emulator (much faster on real devices)
+3. The verse data loads in about a second (the build splits it from the repo's data/ folder; see Architecture)
 
 ### 3. Build from Terminal
 
@@ -43,16 +45,16 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 
 | Component | Technology |
 |-----------|-----------|
-| Language | Kotlin 2.1.10 |
+| Language | Kotlin 2.5.0 |
 | UI Framework | Jetpack Compose (Material 3) |
 | Min SDK | API 26 (Android 8.0, covers 95%+ devices) |
-| Target SDK | 35 |
-| JSON Parsing | kotlinx.serialization 1.7.3 |
-| Navigation | Navigation Compose 2.8.5 |
+| Target SDK | 37 (compiled against 37.2) |
+| JSON Parsing | kotlinx.serialization 1.13.0 |
+| Navigation | Navigation Compose 2.10.2 |
 | State Management | StateFlow + SharedPreferences |
 | Audio | Android MediaPlayer |
-| Build System | Gradle 8.11.1 + AGP 8.9.1 |
-| Compose BOM | 2024.12.01 |
+| Build System | Gradle 9.9.3 + AGP 9.5.3 (built-in Kotlin) |
+| Compose BOM | 2026.12.00 |
 
 **Zero third-party dependencies.** Everything is first-party Jetpack / kotlinx.
 
@@ -123,8 +125,7 @@ app/src/main/
 │           ├── HelpScreen.kt           # 10-item feature guide with Material icons
 │           └── ResumeReadingBanner.kt   # "Continue Reading" card on home screen
 │
-├── assets/
-│   ├── gita_data.json                   # 35.6 MB — 18 chapters, 701 verses, all translations/commentaries
+├── assets/                              # audio/ only in git; the build adds the verse data (below)
 │   └── audio/                           # 701 MP3 files (126 MB total, 96kbps each)
 │       ├── BG1.1.mp3
 │       ├── BG1.2.mp3
@@ -166,8 +167,10 @@ All features match the iOS version:
 ## Architecture
 
 ```
-assets/gita_data.json (35.6 MB)
-    │  parsed on Dispatchers.IO via kotlinx.serialization
+data/gita_data.json (repo root, 36 MB)
+    │  split at build time by buildSrc/SplitGitaData.kt into assets:
+    │  gita_core.json (5 MB, no commentaries) + commentary/1.json to 18.json
+    │  gita_core.json read as a stream on Dispatchers.IO; a chapter's commentaries load when one of its verses opens
     ▼
 GitaDataService (chapters, verses, O(1) lookups)
     │
@@ -218,7 +221,7 @@ This app is a direct port from the iOS version with these mappings:
 | Component | Size |
 |-----------|------|
 | Code + resources | ~6 MB |
-| gita_data.json | 35.6 MB |
+| Verse data (gita_core.json 5 MB, commentaries 31 MB, chant and word timings 1.2 MB) | 37 MB |
 | Audio (701 MP3s) | 126 MB |
 | **Total debug APK** | **~153 MB** |
 

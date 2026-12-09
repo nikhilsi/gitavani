@@ -116,7 +116,6 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
 
-
     // Local JVM tests only (app/src/test); never packaged into the app.
     testImplementation(libs.junit)
 }

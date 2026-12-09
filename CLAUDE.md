@@ -179,7 +179,8 @@ GitaVani/
 │       ├── app/src/main/assets/ # audio/ only. The verse data is split from data/ at build time (buildSrc/SplitGitaData.kt)
 │       └── gradle/             # Build config
 ├── .github/workflows/   # CI/CD
-│   └── release.yml      # Android release on v* tag push
+│   ├── android-check.yml # Android tests, lint and an unsigned release build on pushes to main
+│   └── release.yml      # Android release on a vX.Y.Z tag matching versionName
 ├── fastlane/            # F-Droid metadata (auto-picked up)
 │   └── metadata/android/en-US/  # Title, descriptions, screenshots, icon
 ├── appstore/            # iOS App Store assets
@@ -252,7 +253,7 @@ cd android/GitaVani && ./gradlew bundleRelease
 - Backup the keystore password in a password manager
 
 ### Android Distribution
-- **GitHub Releases**: Automated via `.github/workflows/release.yml` — push a `v*` tag to build + publish
+- **GitHub Releases**: Automated via `.github/workflows/release.yml` — push a `vX.Y.Z` tag matching versionName (for example `v1.2.0`) to test, build and publish; other tags don't release
 - **F-Droid**: Live since Apr 27, 2026 (MR #34390 merged). New version tags are picked up automatically
 - **Play Store**: closed testing on Nikhil's personal account. GitaVani moves to the OmSpark LLC organization account by app transfer, then the personal account closes (decided Dec 8, 2026). Accounts and steps: the CenterEye card app-store-accounts
-- **Releasing updates**: Bump versionCode/versionName in `build.gradle.kts`, tag, push
+- **Releasing updates**: Bump versionCode/versionName in `build.gradle.kts`, tag `vX.Y.Z` with the same versionName, push the tag

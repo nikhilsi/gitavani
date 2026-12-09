@@ -11,6 +11,8 @@ import com.nikhilsi.gitavani.model.GitaData
 import com.nikhilsi.gitavani.model.Verse
 import com.nikhilsi.gitavani.model.VerseWords
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -44,8 +46,19 @@ class GitaDataService {
 
     private lateinit var appContext: Context
 
-    /** At most three chapters' commentaries stay in memory; the rest load again when needed. */
-    private val commentaryCache = LruCache<Int, Map<String, List<Commentary>>>(3)
+    /**
+     * Cached chapters, sized in bytes against the app's own heap limit: a sixth of it, at most 16 MB. On a phone
+     * that gives apps 48 MB that holds about one chapter; on a Pixel, several.
+     */
+    private val commentaryCache = object : LruCache<Int, Map<String, List<Commentary>>>(
+        (Runtime.getRuntime().maxMemory() / 6).coerceAtMost(16L * 1024 * 1024).toInt()
+    ) {
+        override fun sizeOf(key: Int, value: Map<String, List<Commentary>>): Int =
+            value.values.sumOf { list -> list.sumOf { 2 * (it.text.length + it.author.length) + 64 } }
+    }
+
+    /** One chapter file parses at a time; a page that asks while it loads waits, then reads the cache. */
+    private val commentaryLoad = Mutex()
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -57,22 +70,15 @@ class GitaDataService {
             try {
                 // Read as a stream: one 36 MB string ran a 48 MB heap out of memory.
                 val data = context.assets.open("gita_core.json").use { json.decodeFromStream<GitaData>(it) }
+                val words = loadWords(context)
 
+                // Set everything only once it has all loaded, so a failure leaves nothing half done.
                 chapters = data.chapters
                 verses = data.verses
-
-                verseById = verses.associateBy { it.id }
-                versesByChapter = verses.groupBy { it.chapter }
-                chapterByNumber = chapters.associateBy { it.chapterNumber }
-
-                // Word by word meanings are optional: the reader works without them.
-                wordsByVerse = try {
-                    context.assets.open("chant_data.json").use { json.decodeFromStream<ChantData>(it).verses }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Word by word data not loaded: ${e.message}")
-                    emptyMap()
-                }
-
+                verseById = data.verses.associateBy { it.id }
+                versesByChapter = data.verses.groupBy { it.chapter }
+                chapterByNumber = data.chapters.associateBy { it.chapterNumber }
+                wordsByVerse = words
                 isLoaded = true
                 Log.i(TAG, "Data ready in ${SystemClock.elapsedRealtime() - started} ms: ${chapters.size} chapters, ${verses.size} verses")
             } catch (e: Exception) {
@@ -86,6 +92,18 @@ class GitaDataService {
         }
     }
 
+    /** Word by word meanings are optional: the reader works without them, even if they run out of memory. */
+    @OptIn(ExperimentalSerializationApi::class)
+    private fun loadWords(context: Context): Map<String, VerseWords> = try {
+        context.assets.open("chant_data.json").use { json.decodeFromStream<ChantData>(it).verses }
+    } catch (e: Exception) {
+        Log.w(TAG, "Word by word data not loaded: ${e.message}")
+        emptyMap()
+    } catch (e: OutOfMemoryError) {
+        Log.w(TAG, "Word by word data not loaded: out of memory")
+        emptyMap()
+    }
+
     fun versesForChapter(chapterNumber: Int): List<Verse> =
         versesByChapter[chapterNumber] ?: emptyList()
 
@@ -95,24 +113,30 @@ class GitaDataService {
 
     fun words(verseId: String): VerseWords? = wordsByVerse[verseId]
 
+    /** The verse's commentaries if its chapter is already in memory, so the page can show them at once. */
+    fun cachedCommentaries(verse: Verse): CommentaryState? =
+        commentaryCache.get(verse.chapter)?.let { CommentaryState.Ready(it[verse.id].orEmpty()) }
+
     /** The verse's commentaries, loading its chapter's file off the main thread the first time. */
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun commentaries(verse: Verse): CommentaryState {
-        commentaryCache.get(verse.chapter)?.let { return CommentaryState.Ready(it[verse.id].orEmpty()) }
-        return withContext(Dispatchers.IO) {
-            try {
-                val chapter: Map<String, List<Commentary>> = appContext.assets
-                    .open("commentary/${verse.chapter}.json")
-                    .use { json.decodeFromStream(it) }
-                commentaryCache.put(verse.chapter, chapter)
-                CommentaryState.Ready(chapter[verse.id].orEmpty())
-            } catch (e: Exception) {
-                Log.e(TAG, "Commentary for chapter ${verse.chapter} not loaded", e)
-                CommentaryState.Failed
-            } catch (e: OutOfMemoryError) {
-                Log.e(TAG, "Commentary for chapter ${verse.chapter} ran out of memory", e)
-                commentaryCache.evictAll()
-                CommentaryState.Failed
+        cachedCommentaries(verse)?.let { return it }
+        return commentaryLoad.withLock {
+            cachedCommentaries(verse) ?: withContext(Dispatchers.IO) {
+                try {
+                    val chapter: Map<String, List<Commentary>> = appContext.assets
+                        .open("commentary/${verse.chapter}.json")
+                        .use { json.decodeFromStream(it) }
+                    commentaryCache.put(verse.chapter, chapter)
+                    CommentaryState.Ready(chapter[verse.id].orEmpty())
+                } catch (e: Exception) {
+                    Log.e(TAG, "Commentary for chapter ${verse.chapter} not loaded", e)
+                    CommentaryState.Failed
+                } catch (e: OutOfMemoryError) {
+                    Log.e(TAG, "Commentary for chapter ${verse.chapter} ran out of memory", e)
+                    commentaryCache.evictAll()
+                    CommentaryState.Failed
+                }
             }
         }
     }

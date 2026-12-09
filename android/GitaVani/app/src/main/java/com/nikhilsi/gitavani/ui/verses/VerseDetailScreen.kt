@@ -167,7 +167,10 @@ fun VerseDetailScreen(
         ) { page ->
             val verse = allVerses[page]
             // The chapter's commentaries load off the main thread the first time one of its verses shows.
-            val commentaryState by produceState<CommentaryState>(CommentaryState.Loading, verse.id) {
+            // A cached chapter shows at once; otherwise the placeholder holds the space until it loads.
+            val commentaryState by produceState(
+                dataService.cachedCommentaries(verse) ?: CommentaryState.Loading, verse.id
+            ) {
                 value = dataService.commentaries(verse)
             }
             VerseContent(
@@ -315,11 +318,7 @@ private fun VerseContent(
         when (commentaryState) {
             // A fixed height while loading, so the page doesn't jump when it arrives.
             CommentaryState.Loading -> Box(Modifier.fillMaxWidth().height(160.dp))
-            CommentaryState.Failed -> Text(
-                "No commentary available for this language.",
-                color = theme.secondaryTextColor,
-                fontSize = fontSize.sp
-            )
+            CommentaryState.Failed -> CommentaryUnavailable(theme)
             is CommentaryState.Ready -> CommentarySection(
                 commentaries = commentaryState.commentaries,
                 theme = theme,
