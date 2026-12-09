@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12 and later draw a splash screen from these before any app code runs. MainActivity tells the system
+     which one to use next time whenever the reader changes theme (setSplashScreenTheme). -->
+<resources>
+    <style name="Theme.GitaVani" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFFFFFF</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFFFF</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="Theme.GitaVani.Sattva" parent="Theme.GitaVani">
+        <item name="android:windowBackground">#FFFFFFFF</item>
+        <item name="android:windowSplashScreenBackground">#FFFFFFFF</item>
+    </style>
+
+    <style name="Theme.GitaVani.Parchment" parent="Theme.GitaVani">
+        <item name="android:windowBackground">#FFF5F0E8</item>
+        <item name="android:windowSplashScreenBackground">#FFF5F0E8</item>
+    </style>
+
+    <style name="Theme.GitaVani.Lotus" parent="Theme.GitaVani">
+        <item name="android:windowBackground">#FFFFF5E6</item>
+        <item name="android:windowSplashScreenBackground">#FFFFF5E6</item>
+    </style>
+
+    <style name="Theme.GitaVani.Dusk" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#FF1C1C2E</item>
+        <item name="android:windowSplashScreenBackground">#FF1C1C2E</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

@@ -1,6 +1,8 @@
 package com.nikhilsi.gitavani.ui.verses
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
@@ -337,7 +339,8 @@ private fun VerseNavigationBar(
     onPrevious: () -> Unit,
     onNext: () -> Unit
 ) {
-    Column {
+    // Clears the system navigation bar: with 3-button navigation the buttons sat behind it (spec 7.5.1).
+    Column(Modifier.background(theme.backgroundColor).navigationBarsPadding()) {
         HorizontalDivider(color = theme.secondaryTextColor.copy(alpha = 0.3f))
         Row(
             modifier = Modifier
