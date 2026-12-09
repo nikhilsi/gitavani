@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [1.2.1] iOS and [1.2.0] Android - 2026-12-09
+
+iOS 1.2.1 is the readability release: the iOS entries below. Android 1.2.0 brings Android to parity with iOS 1.2 (#739): the Android entries below. Android 1.1 was never released, so Android 1.2.0 also carries 1.1's Learn and Word by word.
+
 ### Added
 - UI tests for iOS (#728): a GitaVaniUITests target and a shared GitaVani scheme, so `xcodebuild test -scheme GitaVani` drives the app on a Simulator or a paired iPhone. The setup matches AmritBani's. Home's chapter rows carry test names (chapter.row.N), which change nothing people see.
 - SweepTests: every main screen at three text sizes (default, XXXL, AX-XL) on iPhone and iPad with Apple's accessibility audit for cut-off text, labels and tap areas, and in all four themes for contrast. The audit rules came from AmritBani. A debug-only `-GVFavorites` fills Favorites for a launch.
@@ -97,7 +101,7 @@
 ### Removed
 - scripts/parse_gita_data.py and its output, data/gita_data_parsed.json. It read a local copy of the API site's repo. That repo no longer keeps the chapters/ and slok/ files. The site builds them when it publishes. The data itself now lives in vedicscriptures/bhagavad-gita with different file names. The script couldn't run anymore. scripts/fetch_gita_data.py does the same job.
 
-## [1.2.0] - 2026-12-02 (iOS live; Android later)
+## [1.2.0] - 2026-12-02 (iOS; Android shipped it in the 2026-12-09 release above)
 
 The reading view and listen along, for iOS (docs/reading-view-spec.md). A tester asked for AmritBani's basic design: each verse with its English, read top to bottom. Android follows later (idea #670).
 
@@ -128,7 +132,7 @@ The reading view and listen along, for iOS (docs/reading-view-spec.md). A tester
 - 19 findings in the first pass (docs/reviews/reading-view-breaker.md), among them: Continue Reading to a verse losing the place, the page jumping after a text size change, and closing search not returning to the verse.
 - Placeholder entries and BG18.45's copy of 5.10's text no longer show in the reading view.
 
-## [1.1.0] - 2026-11-11 (iOS live; Android not released yet)
+## [1.1.0] - 2026-11-11 (iOS; Android shipped it in 1.2.0, 2026-12-09)
 
 Word by word and Learn, on iOS and Android ([docs/chant-coach-spec.md](docs/chant-coach-spec.md)).
 
