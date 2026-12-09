@@ -42,6 +42,11 @@ import androidx.compose.ui.unit.sp
 import com.nikhilsi.gitavani.data.GitaDataService
 import com.nikhilsi.gitavani.model.Language
 import com.nikhilsi.gitavani.model.Verse
+import com.nikhilsi.gitavani.logic.ReadingLogic
+import com.nikhilsi.gitavani.ui.verses.LanguageSwitch
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.Box
 import com.nikhilsi.gitavani.state.AppSettings
 import com.nikhilsi.gitavani.theme.AppTheme
 
@@ -58,8 +63,13 @@ fun FavoritesScreen(
 ) {
     val favoriteIds by settings.favoriteVerseIds.collectAsState()
     val defaultLanguage by settings.defaultLanguage.collectAsState()
+    val prefEnglish by settings.preferredEnglishAuthor.collectAsState()
+    val prefHindi by settings.preferredHindiAuthor.collectAsState()
     val fontSize by settings.fontSize.collectAsState()
+    // Not saved: every visit starts on Recent, as on iOS (PT 1.6).
     var sortOrder by remember { mutableStateOf(SortOrder.RECENT) }
+    val language = ReadingLogic.normalized(defaultLanguage)
+    val preferred = if (language == "hindi") prefHindi else prefEnglish
 
     val favoriteVerses = remember(favoriteIds, sortOrder) {
         val verses = favoriteIds.mapNotNull { dataService.verse(it) }
@@ -104,14 +114,15 @@ fun FavoritesScreen(
                 )
                 Text(
                     "No Favorites Yet",
-                    fontSize = 18.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = theme.primaryTextColor,
                     modifier = Modifier.padding(top = 16.dp)
                 )
                 Text(
                     "Tap the heart icon on any verse to save it here.",
-                    fontSize = 14.sp,
+                    fontSize = 15.sp,
+                    textAlign = TextAlign.Center,
                     color = theme.secondaryTextColor,
                     modifier = Modifier.padding(top = 8.dp, start = 40.dp, end = 40.dp)
                 )
@@ -122,19 +133,11 @@ fun FavoritesScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
-                // Sort toggle
+                // The sort switch: 48 dp, and TalkBack hears which is selected.
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp)
-                            .background(theme.cardBackgroundColor, RoundedCornerShape(8.dp))
-                    ) {
-                        SortToggleButton("Recent", sortOrder == SortOrder.RECENT, theme) {
-                            sortOrder = SortOrder.RECENT
-                        }
-                        SortToggleButton("Chapter Order", sortOrder == SortOrder.CHAPTER, theme) {
-                            sortOrder = SortOrder.CHAPTER
+                    Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                        LanguageSwitch(listOf("Recent", "Chapter Order"), sortOrder.ordinal, theme) {
+                            sortOrder = SortOrder.entries[it]
                         }
                     }
                 }
@@ -144,7 +147,7 @@ fun FavoritesScreen(
                         verse = verse,
                         theme = theme,
                         fontSize = fontSize,
-                        defaultLanguage = defaultLanguage,
+                        snippet = snippet(verse, language, preferred),
                         onClick = { onVerseClick(verse.id) },
                         onRemove = { settings.toggleFavorite(verse.id) }
                     )
@@ -163,17 +166,10 @@ private fun FavoriteVerseRow(
     verse: Verse,
     theme: AppTheme,
     fontSize: Float,
-    defaultLanguage: String,
+    snippet: String,
     onClick: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val lang = if (defaultLanguage == "hindi") Language.HINDI else Language.ENGLISH
-    val snippet = verse.translations
-        .firstOrNull { it.language == lang }?.text
-        ?.take(120)
-        ?.let { if (it.length >= 120) "$it..." else it }
-        ?: ""
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -191,13 +187,9 @@ private fun FavoriteVerseRow(
                 color = theme.accentColor
             )
             Spacer(Modifier.weight(1f))
-            IconButton(onClick = onRemove, modifier = Modifier.size(24.dp)) {
-                Icon(
-                    Icons.Default.Favorite,
-                    contentDescription = "Remove from favorites",
-                    tint = theme.slippedColor,
-                    modifier = Modifier.size(16.dp)
-                )
+            // A 48 dp target; it removes at once, as on iOS.
+            IconButton(onClick = onRemove) {
+                Icon(Icons.Default.Favorite, contentDescription = "Remove from favorites", tint = theme.slippedColor)
             }
         }
         Text(
@@ -205,34 +197,23 @@ private fun FavoriteVerseRow(
             fontSize = (fontSize - 2).sp,
             color = theme.primaryTextColor,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("favorite.preview")
         )
         Text(
             snippet,
             fontSize = (fontSize - 4).sp,
             color = theme.secondaryTextColor,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.testTag("favorite.preview")
         )
     }
 }
 
-@Composable
-private fun SortToggleButton(
-    label: String,
-    isSelected: Boolean,
-    theme: AppTheme,
-    onClick: () -> Unit
-) {
-    Text(
-        text = label,
-        fontSize = 14.sp,
-        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-        color = if (isSelected) theme.textOnAccentColor else theme.secondaryTextColor,
-        modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) theme.accentColor else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 16.dp)
-    )
+/** The reading view's translation, without the verse's own number, cut at 120 characters (PT 1.6, 2.12). */
+private fun snippet(verse: Verse, language: String, preferred: String): String {
+    val entries = verse.translations.map { ReadingLogic.Entry(it.author, it.language.name.lowercase(), it.text) }
+    val text = ReadingLogic.shown(entries, verse.chapter, verse.verse, language, preferred)?.text ?: return ""
+    return ReadingLogic.cut(text, 120) ?: text
 }

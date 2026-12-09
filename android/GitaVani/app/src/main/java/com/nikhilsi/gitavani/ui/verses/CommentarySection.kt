@@ -99,7 +99,7 @@ fun CommentarySection(
     // A new language or author starts collapsed.
     var isExpanded by remember(selectedLanguage, selectedAuthor) { mutableStateOf(false) }
     val current = inLanguage.firstOrNull { it.author == selectedAuthor } ?: inLanguage.firstOrNull()
-    val cut = remember(current?.text) { current?.text?.let { ReadingLogic.commentaryCut(it) } }
+    val cut = remember(current?.text) { current?.text?.let { ReadingLogic.cut(it) } }
 
     Column(
         modifier = modifier.fillMaxWidth(),

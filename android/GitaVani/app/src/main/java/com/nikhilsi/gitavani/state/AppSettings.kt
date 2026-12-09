@@ -16,8 +16,14 @@ class AppSettings(context: Context) {
     // Detect tablet: smallest screen width >= 600dp
     private val isTablet = context.resources.configuration.smallestScreenWidthDp >= 600
 
+    /**
+     * 22 when the smallest screen width is 600 dp or more at first launch, else 18. Saved at first launch, so folding
+     * or rotating never changes it (spec 7.1.8).
+     */
     private val _fontSize = MutableStateFlow(
-        prefs.getFloat("fontSize", if (isTablet) 22f else 18f)
+        prefs.getFloat("fontSize", 0f).takeIf { it > 0f } ?: (if (isTablet) 22f else 18f).also {
+            prefs.edit().putFloat("fontSize", it).apply()
+        }
     )
     val fontSize: StateFlow<Float> = _fontSize.asStateFlow()
 

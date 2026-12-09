@@ -35,6 +35,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.nikhilsi.gitavani.ui.verses.LanguageSwitch
+import com.nikhilsi.gitavani.logic.ReadingLogic
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -104,35 +115,35 @@ fun SettingsScreen(
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(
                     "Default Language",
-                    fontSize = 18.sp,
+                    fontSize = 17.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = theme.primaryTextColor
                 )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(theme.cardBackgroundColor, RoundedCornerShape(8.dp))
-                ) {
-                    ToggleButton("English", defaultLanguage == "english", theme, Modifier.weight(1f)) {
-                        settings.setDefaultLanguage("english")
-                    }
-                    ToggleButton("Hindi", defaultLanguage == "hindi", theme, Modifier.weight(1f)) {
-                        settings.setDefaultLanguage("hindi")
-                    }
+                // 48 dp, with the selected one reported to TalkBack.
+                val languages = listOf("english", "hindi")
+                LanguageSwitch(listOf("English", "Hindi"), languages.indexOf(ReadingLogic.normalized(defaultLanguage)), theme) {
+                    settings.setDefaultLanguage(languages[it])
                 }
             }
 
             HorizontalDivider(color = theme.secondaryTextColor.copy(alpha = 0.3f))
 
-            // Transliteration toggle
+            // Transliteration: the whole row is the switch, so TalkBack reads its title and description with its state.
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .toggleable(
+                        value = showTransliteration,
+                        role = Role.Switch,
+                        onValueChange = { settings.setShowTransliteration(it) },
+                    ),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "Transliteration",
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = theme.primaryTextColor
                     )
@@ -144,9 +155,9 @@ fun SettingsScreen(
                 }
                 Switch(
                     checked = showTransliteration,
-                    onCheckedChange = { settings.setShowTransliteration(it) },
+                    onCheckedChange = null,
                     colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
+                        checkedThumbColor = theme.textOnAccentColor,
                         checkedTrackColor = theme.accentColor
                     )
                 )
@@ -158,13 +169,14 @@ fun SettingsScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable(onClick = onAboutClick),
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClick = onAboutClick),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         "About GitaVani",
-                        fontSize = 18.sp,
+                        fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = theme.primaryTextColor
                     )
@@ -193,7 +205,7 @@ private fun ThemePickerSection(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             "Theme",
-            fontSize = 18.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
             color = displayTheme.primaryTextColor
         )
@@ -234,8 +246,14 @@ private fun ThemePreviewCard(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
+    // TalkBack: "<Name> theme", and whether it's selected (PT 1.7).
     Column(
-        modifier = modifier.clickable(onClick = onClick),
+        modifier = modifier
+            .selectable(selected = isSelected, role = Role.RadioButton, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = "${themeOption.displayName} theme"
+                selected = isSelected
+            },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -279,7 +297,7 @@ private fun FontSizeSection(
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             "Font Size",
-            fontSize = 18.sp,
+            fontSize = 17.sp,
             fontWeight = FontWeight.SemiBold,
             color = theme.primaryTextColor
         )
@@ -288,49 +306,28 @@ private fun FontSizeSection(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text("A", fontSize = 14.sp, color = theme.secondaryTextColor)
+            // The two "A" marks are decoration; the slider has a name and reads its size, as iOS now does.
+            Text("A", fontSize = 14.sp, color = theme.secondaryTextColor, modifier = Modifier.clearAndSetSemantics {})
             Slider(
                 value = fontSize,
                 onValueChange = onFontSizeChange,
                 valueRange = 14f..28f,
                 steps = 13,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).semantics {
+                    contentDescription = "Font size"
+                    stateDescription = "${fontSize.toInt()} points"
+                },
                 colors = SliderDefaults.colors(
                     thumbColor = theme.accentColor,
                     activeTrackColor = theme.accentColor
                 )
             )
-            Text("A", fontSize = 28.sp, color = theme.secondaryTextColor)
+            Text("A", fontSize = 28.sp, color = theme.secondaryTextColor, modifier = Modifier.clearAndSetSemantics {})
         }
         Text(
             "Preview text at ${fontSize.toInt()}pt",
             fontSize = fontSize.sp,
             color = theme.primaryTextColor
-        )
-    }
-}
-
-@Composable
-private fun ToggleButton(
-    label: String,
-    isSelected: Boolean,
-    theme: AppTheme,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(if (isSelected) theme.accentColor else Color.Transparent)
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 16.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = label,
-            fontSize = 14.sp,
-            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isSelected) theme.textOnAccentColor else theme.secondaryTextColor
         )
     }
 }

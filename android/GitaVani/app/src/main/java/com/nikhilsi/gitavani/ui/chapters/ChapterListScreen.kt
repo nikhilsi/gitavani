@@ -39,6 +39,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontFamily
@@ -225,7 +227,7 @@ fun ChapterListScreen(
                                 )
                                 Text(
                                     "No results for \"${debouncedText.trim()}\"",
-                                    fontSize = 14.sp,
+                                    fontSize = 15.sp,
                                     color = theme.secondaryTextColor
                                 )
                             }
@@ -264,6 +266,7 @@ fun ChapterListScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            Icon(Icons.AutoMirrored.Filled.MenuBook, contentDescription = null, tint = theme.accentColor, modifier = Modifier.size(36.dp))
                             Text(
                                 text = "GitaVani",
                                 fontSize = (fontSize + 10).sp,
@@ -313,6 +316,7 @@ fun ChapterListScreen(
                             fontSize = fontSize,
                             defaultLanguage = defaultLanguage,
                             modifier = Modifier
+                                .testTag("chapter.row.${chapter.chapterNumber}")      // iOS's identifier (spec 10.8)
                                 .clickable { leaving { onChapterClick(chapter.chapterNumber) } }
                                 .padding(horizontal = 16.dp)
                         )

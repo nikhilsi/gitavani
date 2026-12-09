@@ -83,7 +83,7 @@ fun AboutScreen(
                     color = theme.primaryTextColor
                 )
                 Text(
-                    "Version ${BuildConfig.VERSION_NAME}",
+                    "Version ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                     fontSize = 12.sp,
                     color = theme.secondaryTextColor
                 )

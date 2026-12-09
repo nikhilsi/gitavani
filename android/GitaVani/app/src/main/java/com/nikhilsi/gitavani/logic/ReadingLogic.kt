@@ -272,16 +272,16 @@ object ReadingLogic {
     /** Next, or null on the last verse. */
     fun nextIndex(current: Int, count: Int): Int? = if (current + 1 < count) current + 1 else null
 
-    /** The verse screen's commentary cut (PT 1.4). */
+    /** The verse screen's commentary cut (PT 1.4). Favorites cut their snippet at 120 the same way (PT 1.6). */
     const val COMMENTARY_LIMIT = 1500
 
     /**
-     * A commentary longer than [limit] characters, cut at [limit] with "...", or null when it isn't longer. Characters
+     * Text longer than [limit] characters, cut at [limit] with "...", or null when it isn't longer. Characters
      * are counted as a reader sees them (grapheme clusters), as Swift's String.count does: "é" written as e plus an
      * accent is one. On Android this follows the system's ICU, which can split some Devanagari conjuncts differently
      * from iOS, so the cut can land a few letters apart on Hindi and Sanskrit text.
      */
-    fun commentaryCut(text: String, limit: Int = COMMENTARY_LIMIT): String? {
+    fun cut(text: String, limit: Int = COMMENTARY_LIMIT): String? {
         val boundaries = BreakIterator.getCharacterInstance().apply { setText(text) }
         var end = boundaries.first()
         repeat(limit) {
