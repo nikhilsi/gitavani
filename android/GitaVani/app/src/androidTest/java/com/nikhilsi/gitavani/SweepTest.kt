@@ -55,7 +55,7 @@ class SweepTest {
                     TestApp.launch("theme" to theme, *screen.extras).use {
                         screen.ready(this)
                         compose.waitForIdle()
-                        Thread.sleep(400)          // let fades and the lit word settle
+                        Thread.sleep(1_000)        // let the launch animation, fades and the lit word settle
                         val shot: Bitmap = automation.takeScreenshot()
                         FileOutputStream(File(out, "$scale-$theme-${screen.name}.png")).use { shot.compress(Bitmap.CompressFormat.PNG, 100, it) }
                     }
