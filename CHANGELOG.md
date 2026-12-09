@@ -19,6 +19,13 @@
   - The verse screen's action buttons grow with the text size, with their words one size larger. When the five words don't fit at full size, the bar shows icons only ("Romanize" was cut to "Roma..."). Saved uses the theme's red, not the light system red.
   - The commentary's Hindi, English and Sanskrit switch stacks one per row when the names don't fit side by side. Side by side at large sizes, "Sanskrit" broke into "San-skrit".
   - About's heading grows with the text size.
+- From the Dec 8 inventory for the Android spec (docs/android-1.2-spec.md 14):
+  - iOS Learn: when a lesson said "Learn isn't available on this device.", Try Again showed a spinner that never ended. It now checks the device again and shows the result.
+  - iOS Settings: VoiceOver had no name for the Transliteration switch or the Font Size slider. Both are named now, and the slider reads its size in points.
+  - iOS and Android: onboarding and About said translations come from 12 scholars. The data has 11 translators (12 translator and language pairs). They say 11 now, like the store text and README.
+  - iOS Home search matched the text with its spaces, so a trailing space ("dharma ") found fewer verses. It now ignores spaces at either end.
+  - Docs: the Learn spec's states, buttons, tips and data shape, and the architecture doc's status, screen diagrams and iPad font default, now match the code.
+- WalkThroughTests: a trailing space doesn't change Home's results; Settings' switch and slider have names.
 
 ### Changed
 - The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API. Their bundled data is unchanged.

@@ -41,7 +41,7 @@ struct AboutView: View {
                 // About
                 aboutSection(
                     title: "About",
-                    text: "GitaVani is a clean, ad-free reader for the Bhagavad Gita. All 701 verses across 18 chapters, with Sanskrit text, transliteration, and translations from 12 scholars in Hindi and English."
+                    text: "GitaVani is a clean, ad-free reader for the Bhagavad Gita. All 701 verses across 18 chapters, with Sanskrit text, transliteration, and translations from 11 scholars in Hindi and English."
                 )
 
                 Divider()

@@ -99,7 +99,7 @@ iOS 17 and later, Android 8 and later. No permission prompts, nothing new to dow
    - The learner taps the mic and chants. Recording stops on a second tap, 1.5 s after the last expected word is heard, or after 4 s of silence.
    - Each part in the row gets a mark: Right, Slipped or Not checked. The verse line itself stays unmarked (review R11).
    - One tip shows.
-   - Buttons: Hear reciter, Hear my try, Try again, Next line. Next line is always available.
+   - Buttons: Hear reciter; Hear my try (after a take); Try again (after a result); Next line, which becomes Next after the last line and is hidden on the final step. The Listen step has its own two: Hear the verse and Start learning.
 3. **Join.** Both lines together, same marks.
 4. **From memory**, in two takes. First only the first letter of each word shows, then nothing. The word parts show only after a take. Shown earlier, they would give the verse away. Recording never stops on silence here, only on a tap or after the last expected word. If every checkable part is Right in the take with nothing shown, the verse is marked Learned.
 
@@ -119,7 +119,9 @@ One tip per try, in this order:
 1. **Skipped part:** "You skipped adharmasya."
 2. **Slipped part:** "Listen again to sṛjāmyaham." Tapping it replays the reciter's line.
 3. **Take ended early:** "That take didn't finish. Try the whole line." Never reported as skipped words.
-4. **All right:** "All words right. Next line when you're ready."
+4. **All right:** "All words right. Next line when you're ready." (a line with more after it), "All words right. Next, without the letters." (from memory with first letters), or "All words right. Next step when you're ready." (otherwise).
+
+Two more: "Nothing was heard. Tap the mic and chant." when the take heard nothing, and "None of these words can be checked on this device yet." when every part was Not checked. The take-ended tip reads "Try the whole verse." outside the line steps. (Checked against the iOS code, Dec 8, 2026.)
 
 ### 6.6 Progress
 
@@ -131,12 +133,12 @@ One tip per try, in this order:
 | Situation | Behavior |
 |-----------|----------|
 | Phone call, Siri or alarm during a take | Stop and discard the take. |
-| Headphones or AirPods connect or disconnect | Pause the step. Continue on the new route. |
-| App goes to the background | Stop and discard the take. GitaVani has no background audio mode. |
-| VoiceOver speaking while recording | Recording starts after VoiceOver finishes its announcement. Recommend headphones in Help. |
+| Headphones or AirPods connect or disconnect | Discard the take in progress. The reciter keeps playing on the new route. |
+| App goes to the background | Stop and discard the take. On iOS this also happens when the app goes inactive (Control Center, Notification Center). Chapter playback has run in the background since 1.2; the lesson's audio doesn't. |
+| VoiceOver speaking while recording | With VoiceOver on, recording starts 1 s after the tap, so the announcement isn't recorded. Help recommends headphones. |
 | iPad | The parts row wraps. Same flow. |
 | Device or OS can't do it | No Learn button. Nothing else changes. |
-| The phone's recognizer stops answering | The take ends, keeping what was heard. If nothing was heard, a calm message asks to try again. A language check that doesn't answer in 10 s says so. (Seen on the Pixel 8a, Nov 9: once the recognizer never reported the end of a session, then stopped answering until Android System Intelligence restarted.) |
+| The phone's recognizer stops answering | The take ends, keeping what was heard. If nothing was heard, a calm message asks to try again. On iOS the recognizer gets 10 s to finish; on Android a watchdog ends a session with no signs of life after 5 s (7.2). The language and model checks have no timeout. (Seen on the Pixel 8a, Nov 9: once the recognizer never reported the end of a session, then stopped answering until Android System Intelligence restarted.) |
 
 ---
 
@@ -178,7 +180,7 @@ Starting rules. All thresholds get tuned on the labelled take set (section 11) b
 
 1. **Expected text** is built from the verse's Devanagari with the converter. Vowels swallowed at an avagraha (ऽ) are dropped, so the expected text matches the chant (review R7).
 2. **Sound key.** Expected and heard text go through the same folding: diacritics removed; bh, dh, th, kh, gh, jh and ph fold to their plain letters; ch to c; sh, ś and ṣ to s; f to p; w to v; ri and ru to r; ee to i; oo to u; doubled letters collapse.
-3. **Alignment.** Weighted edit distance. A vowel swapped for a vowel costs 0.5. Dropping or adding "a" or "h" costs 0.3. A transposition-aware cost gets tried for slips like "smarajyaham" (review R4).
+3. **Alignment.** Weighted edit distance. A vowel swapped for a vowel costs 0.5. Dropping or adding "a" or "h" costs 0.3. A transposition-aware cost for slips like "smarajyaham" (review R4) was considered; the scorer doesn't have one.
 4. **Score per part.** Each part from the word list scores 1 minus its cost divided by its length. The starting threshold is 0.6. The trial shows real slips at 0.64 and 0.65, so expect it to move up.
 5. **Extra speech** before or after the line costs nothing.
 6. **Not checked** parts never count against the learner (D9).
@@ -195,27 +197,39 @@ Known limits in version 1:
 
 ### 8.1 Shape
 
+As built (checked against data/chant_data.json, Dec 8, 2026):
+
 ```json
 {
-  "BG2.47": {
-    "lines": [
-      {
-        "deva": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन",
-        "roman": "karmaṇyevādhikāraste mā phaleṣu kadācana",
-        "audio": [0.00, 6.40],
-        "parts": [
-          { "deva": "कर्मणि", "roman": "karmaṇi", "meaning": "in work", "span": [0, 7] },
-          { "deva": "एव", "roman": "eva", "meaning": "only", "span": [7, 10] }
-        ]
-      }
-    ],
-    "skip_audio": []
+  "source": "Word lists from Swami Sivananda's English commentary in gita_data.json",
+  "verses": {
+    "BG2.47": {
+      "available": true,
+      "learn": true,
+      "skip": [],
+      "lines": [
+        {
+          "deva": "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन",
+          "roman": "karmaṇyevādhikāraste mā phaleṣu kadācana",
+          "speaker": false,
+          "key": "karmanyevadikarastemapalesukadacana",
+          "audio": [0.22, 6.44],
+          "parts": [
+            { "deva": "कर्मणि", "roman": "karmaṇi", "meaning": "in work", "k": [0, 7] },
+            { "deva": "एव", "roman": "eva", "meaning": "only", "k": [7, 9] }
+          ]
+        }
+      ]
+    }
   }
 }
 ```
 
-- `span` is the character range of the part inside `roman`.
-- `skip_audio` lists stretches that aren't practiced: speaker lines and chapter-closing lines.
+- `available`: word meanings exist for the verse (693 of 701). `learn`: the verse can be practiced (680).
+- `speaker`: a speaker line such as "श्रीभगवानुवाच". Shown, not practiced; its `parts` is empty.
+- `key`: the line's sound key (7.3). `k`: each part's stretch [start, end) inside `key`.
+- `audio`: the line's start and end in seconds in the verse recording, or null.
+- `skip`: stretches that aren't practiced. Written by the script; the iOS app doesn't read it.
 
 ### 8.2 Word Parts and Meanings (Phase 1)
 

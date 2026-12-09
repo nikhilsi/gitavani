@@ -63,14 +63,20 @@ final class LessonModel {
 
     func open() async {
         audio.setLessonMode(true)
+        guard await makeListener() else { return }
+        await continueSetup()
+    }
+
+    /// Finds the recognizer's locale and makes the listener. Shows "isn't available" when the device can't.
+    private func makeListener() async -> Bool {
         let locale = await ChantListener.supportedLocale()
-        guard !closed else { return }
+        guard !closed else { return false }
         guard let locale else {
             setup = .failed("Learn isn't available on this device.")
-            return
+            return false
         }
         listener = ChantListener(locale: locale)
-        await continueSetup()
+        return true
     }
 
     func close() {
@@ -116,6 +122,10 @@ final class LessonModel {
 
     func retrySetup() async {
         setup = .checking
+        // After "isn't available" there is no listener yet: look for the locale again, or the spinner never ends.
+        if listener == nil {
+            guard await makeListener() else { return }
+        }
         await continueSetup()
     }
 

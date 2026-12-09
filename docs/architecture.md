@@ -1,9 +1,9 @@
-# GitaVani — Architecture Document
+# GitaVani: Architecture Document
 
-> **Voice of the Gita** — A personal Bhagavad Gita reader app for iOS
+> **Voice of the Gita**: a Bhagavad Gita reader for iOS and Android
 > Created: February 2026
 > Author: Nikhil
-> Status: V2 Complete — v1.0.0 on TestFlight
+> Status (Dec 8, 2026): iOS 1.2 on the App Store; Android 1.0.0 on F-Droid and GitHub; Android 1.2 in progress (docs/android-1.2-spec.md)
 
 ---
 
@@ -322,15 +322,15 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 │   │    The Bhagavad Gita                     │   │
 │   │    18 chapters · 701 verses              │   │
 │   ├──────────────────────────────────────────┤   │
-│   │ 🔍 Search verses... (pull down)          │   │
+│   │ 🔍 Search verses...                      │   │
 │   ├──────────────────────────────────────────┤   │
 │   │ ▸ Continue Reading: Ch 2, Verse 14       │   │
 │   ├──────────────────────────────────────────┤   │
-│   │ Ch 1 · अर्जुनविषादयोग                     │   │
-│   │        Arjuna's Dilemma · 47 verses      │   │
+│   │ 1  Arjun Viṣhād Yog                 [47] │   │
+│   │    अर्जुन विषाद योग                         │   │
 │   ├──────────────────────────────────────────┤   │
-│   │ Ch 2 · सांख्ययोग                           │   │
-│   │        Transcendental Knowledge · 72 v.  │   │
+│   │ 2  Sānkhya Yog                      [72] │   │
+│   │    गीता का सार                              │   │
 │   ├──────────────────────────────────────────┤   │
 │   │ ...                                      │   │
 │   └──────────────────────────────────────────┘   │
@@ -359,7 +359,7 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 │                                                  │
 │   Verse Detail (Main Reading Screen)             │
 │   ┌──────────────────────────────────────────┐   │
-│   │ Chapter 1, Verse 1    [♥] [📖] [↗ share] │   │
+│   │ Chapter 1, Verse 1          (bar: [⚙])   │   │
 │   │                                          │   │
 │   │ धृतराष्ट्र उवाच |                          │   │
 │   │ धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः |    │   │
@@ -367,16 +367,18 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 │   │                                          │   │
 │   │ dhṛtarāṣṭra uvāca ...  (transliteration)│   │
 │   │                                          │   │
+│   │ [Play] [Romanize] [Save] [Share] [Learn] │   │
+│   │ Word by word ⌄                           │   │
 │   │ [English] [Hindi]                        │   │
 │   │ [Author 1] [Author 2] [Author 3]        │   │
 │   │                                          │   │
 │   │ "Dhritarashtra said: O Sanjaya, what     │   │
 │   │  did my sons and the sons of Pandu do    │   │
 │   │  when they assembled..."                 │   │
-│   │                          — Swami Sivananda│   │
+│   │ Swami Sivananda                          │   │
 │   │                                          │   │
 │   │ ─────────── Commentary ─────────────     │   │
-│   │ [English] [Hindi] [Sanskrit]             │   │
+│   │ [Hindi] [English] [Sanskrit]             │   │
 │   │ [Author 1] [Author 2] ...               │   │
 │   │ Commentary text... Read more...          │   │
 │   │                                          │   │
@@ -400,18 +402,14 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 │   │ Font Size: [A ─────●──── A]              │   │
 │   │ Default Language: [English] [Hindi]      │   │
 │   │ Transliteration: [toggle]                │   │
+│   │ About GitaVani >                         │   │
 │   └──────────────────────────────────────────┘   │
 │                                                  │
 │   Help Screen (accessible via ? icon)            │
 │   ┌──────────────────────────────────────────┐   │
-│   │ How to use GitaVani                      │   │
-│   │ - Navigate verses (swipe/buttons)        │   │
-│   │ - Switch language                        │   │
-│   │ - Transliteration                        │   │
-│   │ - Change theme                           │   │
-│   │ - Adjust font size                       │   │
-│   │ - Resume reading                         │   │
-│   │ - Chapter summary                        │   │
+│   │ How to use GitaVani: 15 items, from      │   │
+│   │ Read a Chapter to Chapter Summary        │   │
+│   │ (Views/Common/HelpView.swift)            │   │
 │   └──────────────────────────────────────────┘   │
 │                                                  │
 └──────────────────────────────────────────────────┘
@@ -420,7 +418,7 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 ### 4.1 Navigation Pattern
 - **NavigationStack** with programmatic `NavigationPath` for drill-down: Home → Chapter → Verse
 - **DragGesture + buttons** for verse-to-verse navigation (works across chapter boundaries)
-- **Search** via pull-down `.searchable` on home (global) and chapter detail (chapter-scoped), debounced 300ms
+- **Search** via `.searchable` on home (global, the system's default placement) and chapter detail (chapter-scoped, always shown), debounced 300ms
 - **Favorites** accessible via heart icon from Home and chapter detail toolbars
 - **Share** via iOS share sheet from verse detail (themed image card)
 - **Settings** accessible via gear icon from all screens (Home, chapter detail, verse detail)
@@ -513,7 +511,7 @@ Using `@Observable` classes with `UserDefaults` persistence:
 | Key | Type | Default | Purpose |
 |-----|------|---------|---------|
 | `selectedTheme` | String | "sattva" | Current visual theme |
-| `fontSize` | Double | 18.0 | Base font size |
+| `fontSize` | Double | 18.0 on iPhone, 22.0 on iPad | Base font size |
 | `defaultLanguage` | String | "english" | Default translation language |
 | `showTransliteration` | Bool | true | Transliteration toggle |
 | `lastReadChapter` | Int | 0 | Bookmark — last chapter |

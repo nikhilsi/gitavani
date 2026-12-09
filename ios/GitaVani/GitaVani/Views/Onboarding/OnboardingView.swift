@@ -26,7 +26,7 @@ struct OnboardingView: View {
         OnboardingPage(
             icon: "text.book.closed.fill",
             title: "Multiple Translations",
-            subtitle: "12 scholars, 2 languages",
+            subtitle: "11 scholars, 2 languages",
             description: "Switch between Hindi and English translations. Choose from renowned scholars like Swami Sivananda, Swami Gambirananda, and more."
         ),
         OnboardingPage(

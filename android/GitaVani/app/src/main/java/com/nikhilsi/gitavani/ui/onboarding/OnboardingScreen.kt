@@ -51,7 +51,7 @@ private val pages = listOf(
     OnboardingPage(
         icon = Icons.Default.Translate,
         title = "Multiple Translations",
-        subtitle = "12 scholars, 2 languages",
+        subtitle = "11 scholars, 2 languages",
         description = "Switch between Hindi and English translations. Choose from renowned scholars like Swami Sivananda, Swami Gambirananda, and more."
     ),
     OnboardingPage(

@@ -13,13 +13,18 @@ struct ChapterListView: View {
 
     var theme: AppTheme { themeManager.currentTheme }
 
+    /// The search text without spaces at either end, so a trailing space isn't part of the match.
+    private var searchQuery: String {
+        debouncedSearchText.trimmingCharacters(in: .whitespaces)
+    }
+
     private var isSearching: Bool {
-        debouncedSearchText.trimmingCharacters(in: .whitespaces).count >= 2
+        searchQuery.count >= 2
     }
 
     private var searchResults: [Verse] {
         guard isSearching else { return [] }
-        let query = debouncedSearchText.lowercased()
+        let query = searchQuery.lowercased()
         return dataService.verses.filter { verse in
             verse.slok.lowercased().contains(query) ||
             verse.transliteration.lowercased().contains(query) ||
@@ -83,7 +88,7 @@ struct ChapterListView: View {
                             Image(systemName: "magnifyingglass")
                                 .font(.system(size: 36))
                                 .foregroundStyle(theme.secondaryTextColor)
-                            Text("No results for \"\(debouncedSearchText)\"")
+                            Text("No results for \"\(searchQuery)\"")
                                 .font(.subheadline)
                                 .foregroundStyle(theme.secondaryTextColor)
                         }
@@ -108,7 +113,7 @@ struct ChapterListView: View {
                                         .font(.caption)
                                         .foregroundStyle(theme.accentColor)
 
-                                    if let snippet = matchSnippet(for: verse, query: debouncedSearchText) {
+                                    if let snippet = matchSnippet(for: verse, query: searchQuery) {
                                         Text(snippet)
                                             .font(.system(size: settings.scaledFontSize - 2))
                                             .foregroundStyle(theme.primaryTextColor)

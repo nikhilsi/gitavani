@@ -169,4 +169,36 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertFalse(anySearchHasFocus, "after a verse and Back, the chapter's search has no keyboard")
         XCTAssertEqual(search.value as? String, "arjuna", "the chapter's search keeps its words")
     }
+
+    // MARK: 2. Fixes from the Dec 8 inventory (docs/android-1.2-spec.md 14)
+
+    /// The count line above Home's results ("12 results").
+    private var resultCount: XCUIElement {
+        app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' results' OR label ENDSWITH ' result'")).firstMatch
+    }
+
+    /// Home matched the query with its spaces, so "dharma " found only the places where a space followed. A
+    /// trailing space must not change the results.
+    func testHomeSearchIgnoresATrailingSpace() throws {
+        launch()
+        XCTAssertTrue(onHome.waitForExistence(timeout: 20), "Home shows the chapters")
+        openSearch("for dharma")
+        search.typeText("dharma")
+        XCTAssertTrue(resultCount.waitForExistence(timeout: 5), "the search counts its results")
+        let without = resultCount.label
+        search.typeText(" ")
+        sleep(2)                                        // past the 300 ms wait before searching
+        keep("Home searching for 'dharma ' with a trailing space")
+        XCTAssertTrue(resultCount.exists, "a trailing space still shows results")
+        XCTAssertEqual(resultCount.label, without, "a trailing space doesn't change the results")
+    }
+
+    /// VoiceOver had no name for Settings' transliteration switch or its font size slider.
+    func testSettingsControlsHaveNames() throws {
+        launch(["-GVOpenVerse", "settings"])
+        XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20), "Settings opened")
+        keep("Settings")
+        XCTAssertTrue(app.switches["Transliteration"].exists, "the transliteration switch is named")
+        XCTAssertTrue(app.sliders["Font Size"].exists, "the font size slider is named")
+    }
 }

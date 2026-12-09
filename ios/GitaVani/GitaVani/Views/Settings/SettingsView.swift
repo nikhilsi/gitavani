@@ -49,9 +49,10 @@ struct SettingsView: View {
 
                     Spacer()
 
-                    Toggle("", isOn: $settings.showTransliteration)
+                    Toggle("Transliteration", isOn: $settings.showTransliteration)
                     .tint(theme.accentColor)
                     .labelsHidden()
+                    .accessibilityHint("Shows romanized Sanskrit text.")
                 }
 
                 Divider()

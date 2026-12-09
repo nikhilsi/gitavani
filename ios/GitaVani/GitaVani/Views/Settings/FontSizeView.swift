@@ -17,6 +17,8 @@ struct FontSizeView: View {
 
                 Slider(value: $settings.fontSize, in: 14...28, step: 1)
                 .tint(theme.accentColor)
+                .accessibilityLabel("Font Size")
+                .accessibilityValue("\(Int(settings.fontSize)) points")
 
                 Text("A")
                     .font(.system(size: 28))
