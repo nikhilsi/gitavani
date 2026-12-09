@@ -242,6 +242,9 @@ cd android/GitaVani && ./gradlew assembleDebug
 # Release AAB (signed, for Play Store)
 cd android/GitaVani && ./gradlew bundleRelease
 
+# UI tests, on the test emulator only (never a connected phone)
+scripts/emulator.sh start gv-api37-pixel8a && scripts/android-ui-tests.sh
+
 # Install debug APK on connected device/emulator
 ~/Library/Android/sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```

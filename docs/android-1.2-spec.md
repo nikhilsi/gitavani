@@ -370,7 +370,7 @@ The Android version of the ios-testing card's method.
 6. **Predictive back (SR 21):** start a back swipe from a verse opened from the reading view, cancel it, then finish one. The place, the scroll and the player state match a single clean back.
 7. **Memory and startup** per 5.7.
 8. **16 KB:** `zipalign -c -P 16 -v 4 <apk>` on the release APK, confirm the only native library is Compose's, and run on the 37.2 16 KB emulator image.
-9. **Devices:** emulators at API 37 (phone, tablet, foldable), API 26, and the 37.2 16 KB image. The Pixel 8a over adb when Nikhil connects it. Nikhil doesn't test Android himself (Nov 10).
+9. **Devices:** emulators at API 37 (phone, tablet, foldable), API 26, and the 37.2 16 KB image. The Pixel 8a over adb when Nikhil connects it. Nikhil tests on the Pixel himself at the very end (Dec 8); the checks that need hands, headphones or a real phone are kept in a list for then. UI tests run through scripts/android-ui-tests.sh, which targets the test emulator only.
 10. **Breaker pass:** a separate agent attacks the finished app and the docs. Every finding is fixed or answered under `docs/reviews/`.
 
 ## 13. Where Android differs from iOS, and why

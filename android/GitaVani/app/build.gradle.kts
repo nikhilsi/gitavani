@@ -30,6 +30,7 @@ android {
         targetSdk = 37
         versionCode = 3
         versionName = "1.2.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Signing exists only when keystore.properties does. F-Droid and the CI check build without it, unsigned;
@@ -116,6 +117,16 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.kotlinx.serialization.json)
+
+    // UI tests (spec 12.2). Run them on an emulator only: ANDROID_SERIAL=emulator-5580 ./gradlew connectedDebugAndroidTest
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4.accessibility)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.uiautomator)
+    androidTestImplementation(libs.androidx.test.espresso.intents)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     // Local JVM tests only (app/src/test); never packaged into the app.
     testImplementation(libs.junit)
