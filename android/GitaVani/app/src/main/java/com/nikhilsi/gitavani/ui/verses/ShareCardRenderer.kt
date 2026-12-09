@@ -66,7 +66,7 @@ object ShareCardRenderer {
         val brandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = 33f
             typeface = Typeface.create(Typeface.SERIF, Typeface.NORMAL)
-            color = theme.accentColor.copy(alpha = 0.6f).toArgb()
+            color = theme.accentColor.toArgb()
             textAlign = Paint.Align.CENTER
         }
 

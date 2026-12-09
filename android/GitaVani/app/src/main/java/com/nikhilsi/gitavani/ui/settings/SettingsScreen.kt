@@ -330,7 +330,7 @@ private fun ToggleButton(
             text = label,
             fontSize = 14.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-            color = if (isSelected) Color.White else theme.secondaryTextColor
+            color = if (isSelected) theme.textOnAccentColor else theme.secondaryTextColor
         )
     }
 }

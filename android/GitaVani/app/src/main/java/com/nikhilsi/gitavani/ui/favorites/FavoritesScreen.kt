@@ -100,7 +100,7 @@ fun FavoritesScreen(
                     Icons.Default.FavoriteBorder,
                     contentDescription = null,
                     modifier = Modifier.size(48.dp),
-                    tint = theme.secondaryTextColor.copy(alpha = 0.5f)
+                    tint = theme.secondaryTextColor
                 )
                 Text(
                     "No Favorites Yet",
@@ -195,7 +195,7 @@ private fun FavoriteVerseRow(
                 Icon(
                     Icons.Default.Favorite,
                     contentDescription = "Remove from favorites",
-                    tint = Color.Red,
+                    tint = theme.slippedColor,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -228,7 +228,7 @@ private fun SortToggleButton(
         text = label,
         fontSize = 14.sp,
         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-        color = if (isSelected) Color.White else theme.secondaryTextColor,
+        color = if (isSelected) theme.textOnAccentColor else theme.secondaryTextColor,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(if (isSelected) theme.accentColor else Color.Transparent)

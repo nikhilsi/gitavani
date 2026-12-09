@@ -4,7 +4,8 @@ Check the contrast of GitaVani's theme colors, using the WCAG 2.x formula. Copie
 scripts/check_theme_contrast.py on Dec 1, 2026, with the pairs the reading view uses
 (docs/reading-view-spec.md 5.1 and 5.3).
 
-Reads ios/GitaVani/GitaVani/Theme/AppTheme.swift and prints, for each theme:
+Reads ios/GitaVani/GitaVani/Theme/AppTheme.swift and the Android app's theme/AppTheme.kt, fails if their colors
+differ (docs/android-1.2-spec.md 10.2), and prints, for each theme:
   - primary and secondary text on the background,
   - primary and secondary text on the highlight (the verse being recited, its Roman letters included),
   - the bar color on the background (verse labels, Read more, every player bar control),
@@ -30,6 +31,20 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SWIFT = os.path.join(ROOT, "ios", "GitaVani", "GitaVani", "Theme", "AppTheme.swift")
+KOTLIN = os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "java", "com", "nikhilsi", "gitavani",
+                      "theme", "AppTheme.kt")
+ROLES = ["backgroundColor", "primaryTextColor", "secondaryTextColor", "accentColor", "cardBackgroundColor",
+         "slippedColor", "highlightColor", "highlightBarColor"]
+
+
+def kotlin_themes():
+    """Theme name to {role: (r, g, b)} from AppTheme.kt's Color(r, g, b) literals."""
+    src = open(KOTLIN, encoding="utf-8").read()
+    out = {}
+    for name, body in re.findall(r"val (\w+) = AppTheme\((.*?)\n        \)", src, re.S):
+        out[name.lower()] = {k: tuple(float(x) for x in v) for k, *v in re.findall(
+            r"(\w+) = Color\(([\d.]+)f, ([\d.]+)f, ([\d.]+)f\)", body)}
+    return out
 
 
 def lum(rgb):
@@ -51,9 +66,17 @@ def main():
         print("expected 4 themes, found %d" % len(themes))
         sys.exit(1)
     failed = False
+    android = kotlin_themes()
+    if sorted(android) != sorted(name for name, _ in themes):
+        print("Android themes %s don't match iOS's %s" % (sorted(android), sorted(n for n, _ in themes)))
+        failed = True
     for name, body in themes:
         col = {k: tuple(float(x) for x in v) for k, *v in re.findall(
             r"(\w+): Color\(red: ([\d.]+), green: ([\d.]+), blue: ([\d.]+)\)", body)}
+        for role in ROLES:
+            if android.get(name, {}).get(role) != col.get(role):
+                print("%-9s %s differs: iOS %s, Android %s" % (name, role, col.get(role), android.get(name, {}).get(role)))
+                failed = True
         checks = [
             ("primary on background", ratio(col["primaryTextColor"], col["backgroundColor"]), 4.5),
             ("secondary on background", ratio(col["secondaryTextColor"], col["backgroundColor"]), 7.0),

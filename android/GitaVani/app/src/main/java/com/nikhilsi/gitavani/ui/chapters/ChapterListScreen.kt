@@ -187,7 +187,7 @@ fun ChapterListScreen(
                                     Icons.Default.Search,
                                     contentDescription = null,
                                     modifier = Modifier.size(36.dp),
-                                    tint = theme.secondaryTextColor.copy(alpha = 0.5f)
+                                    tint = theme.secondaryTextColor
                                 )
                                 Text(
                                     "No results for \"${debouncedText.trim()}\"",

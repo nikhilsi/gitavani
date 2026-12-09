@@ -158,7 +158,7 @@ fun CommentarySection(
                     Text(
                         text = author,
                         fontSize = 12.sp,
-                        color = if (isSelected) Color.White else theme.secondaryTextColor,
+                        color = if (isSelected) theme.textOnAccentColor else theme.secondaryTextColor,
                         modifier = Modifier
                             .clip(RoundedCornerShape(16.dp))
                             .background(if (isSelected) theme.accentColor else theme.cardBackgroundColor)
@@ -223,7 +223,7 @@ private fun LanguageToggleBtn(
         text = label,
         fontSize = 14.sp,
         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-        color = if (isSelected) Color.White else theme.secondaryTextColor,
+        color = if (isSelected) theme.textOnAccentColor else theme.secondaryTextColor,
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
             .background(if (isSelected) theme.accentColor else Color.Transparent)

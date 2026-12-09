@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -63,11 +62,11 @@ fun ActionBar(
                 Icon(
                     if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     null,
-                    tint = if (isFavorite) Color.Red else theme.accentColor
+                    tint = if (isFavorite) theme.slippedColor else theme.accentColor
                 )
             },
             label = if (isFavorite) "Saved" else "Save",
-            color = if (isFavorite) Color.Red else theme.accentColor,
+            color = if (isFavorite) theme.slippedColor else theme.accentColor,
             contentDesc = if (isFavorite) "Remove from favorites" else "Add to favorites",
             onClick = onToggleFavorite,
             modifier = Modifier.weight(1f)
