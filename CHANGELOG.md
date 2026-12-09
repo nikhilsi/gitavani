@@ -38,6 +38,11 @@
   - The verse being recited, or the start chosen with Previous and Next before Play, gets the highlight and a bar at its edge. A long press offers Play from This Verse, which TalkBack has as an action.
   - The verse at the top is the reading place, saved by the reader's own scrolling. Coming back from a verse the reader swiped on from follows to that verse. Continue Reading's verse opens over its chapter, so Back lands there. A change of text size, Roman letters, translator or width keeps the top verse at the top.
   - Search looks only at what's shown, starts at the first match, and closing it returns to the verse from before.
+- Android (#739 step 12, checks so far):
+  - 16 KB pages: the release APK passes zipalign's 16 KB check; its only native library, Compose's graphics path, is 16 KB aligned on all four ABIs; all 52 UI tests and the release build run on the Android 17.2 16 KB emulator (page size 16384).
+  - Memory on the Android 8 emulator (48 MB heap): data ready in 165 to 200 ms; 20 MB of Java heap with 18.66 and its commentary open, 21.6 MB with chapter 18 open after it.
+  - Accessibility: Google's checks pass on every main screen in Sattva and Dusk on Android 17 (AccessibilityTest). A planted unlabeled button made them fail.
+  - Screenshot sweep (scripts/android-sweep.sh): 72 screenshots on the Android 17 phone emulator, 4 themes at font scales 1.0 and 2.0, with no clipped text or overlap.
 - Android (#739 step 11): large screens, checked on new Pixel Tablet and Pixel 10 Pro Fold emulators (Android 17). All 35 UI tests pass on the tablet. The reading view is capped at 720 dp and centered, and a tablet's first launch saves the larger default font size (22). On the foldable, a chapter keeps playing through fold and unfold, with its verse, highlight and lit word in place. Nothing needed changing.
 - Android (#739 step 10, first part): Favorites, Settings and Home follow iOS.
   - Favorites' snippet is the reading view's translation without the verse's number, cut at 120 characters; it was the first translation in the data. The remove heart is 48 dp. The Recent and Chapter Order switch tells TalkBack which is selected.
