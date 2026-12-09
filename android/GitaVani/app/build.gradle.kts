@@ -73,6 +73,11 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // The reading rules' tests read the whole 36 MB data/gita_data.json (ReadingLogicTest).
+    testOptions {
+        unitTests.all { it.maxHeapSize = "1g" }
+    }
 }
 
 // AGP 9 builds Kotlin itself; the Compose and serialization plugins align it to their version.
