@@ -153,7 +153,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 ## Android App
 
-**Status**: 1.1 is live on GitHub Releases and F-Droid (F-Droid since Apr 27, 2026). Google Play isn't public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026).
+**Status**: 1.0.0 is live on GitHub Releases and F-Droid (F-Droid since Apr 27, 2026). Android 1.1 was built but never released (no v1.1.0 tag); 1.2.0 carries its features. Google Play isn't public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026).
 
 **1.2.0 (#739, docs/android-1.2-spec.md), built Dec 8, 2026:** steps 1 to 12 done, each with its tests and a breaker pass (docs/reviews/2026-12-08-android-*.md). It brings Android to parity with iOS 1.2: the reading view, listening to a chapter with lock screen controls, word follow, iOS's colors and rules, and a fix for a launch crash on phones with little memory. Waiting before the v1.2.0 tag:
 - Nikhil's OK on the Help, About and changelog text (docs/android-1.2-text-drafts.md), then building it.
@@ -181,7 +181,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 ### Distribution Setup (Android)
 - [x] Release signing: keystore and keystore.properties (gitignored); builds without them for F-Droid
 - [x] GitHub Actions: Android Check on every push (unit tests, lint, the UI test build, an unsigned release build from F-Droid's folder); the release workflow builds and publishes on a vX.Y.Z tag that matches versionName
-- [x] GitHub Releases: v1.0.0 and 1.1 APKs
+- [x] GitHub Releases: the v1.0.0 APK
 - [x] F-Droid: [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. New tags are picked up on their own. The listing comes from fastlane/metadata/android/
 - [x] Play Store developer account, device and phone verification, listing, internal testing release (v1.0.0, Feb 19)
 - [x] Identity verification: no longer pending (checked Dec 8, 2026)
@@ -197,12 +197,12 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 | Reading view and chapter listening | Built (1.2.0) |
 | Word follow | Built (1.2.0) |
 | Verse screen, share, favorites, search | Built (1.2.0) |
-| Word by word and Learn | Live (1.1), hardened in 1.2.0 |
+| Word by word and Learn | Built in 1.1, first released in 1.2.0 |
 | Onboarding, Help, About | Built; Help and About text waits on Nikhil's OK |
 | Release build | 1.2.0 release APK, 142 MB |
 | GitHub Actions CI/CD | Done |
-| GitHub Releases (APK) | 1.1 live; 1.2.0 on tag |
-| F-Droid | Live (1.1); 1.2.0 on tag |
+| GitHub Releases (APK) | 1.0.0 live; 1.2.0 on tag |
+| F-Droid | 1.0.0 live; 1.2.0 on tag |
 | Play Store | Closed testing on the personal account; moving to OmSpark |
 | Production release | After the transfer |
 
