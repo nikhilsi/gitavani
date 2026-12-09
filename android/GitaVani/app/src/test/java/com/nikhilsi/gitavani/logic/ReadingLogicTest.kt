@@ -346,4 +346,14 @@ class ReadingLogicTest {
         assertEquals(2, ReadingLogic.nextIndex(1, 3))
         assertNull(ReadingLogic.nextIndex(2, 3))
     }
+
+    @Test fun commentaryCutCountsWhatAReaderSees() {
+        assertNull(ReadingLogic.commentaryCut("a".repeat(1500)))
+        assertEquals("a".repeat(1500) + "...", ReadingLogic.commentaryCut("a".repeat(1501)))
+        // An accent written as its own code point belongs to its letter: 1,501 letters are 3,002 chars.
+        val accented = "e\u0301"
+        assertNull(ReadingLogic.commentaryCut(accented.repeat(1500)))
+        assertEquals(accented.repeat(1500) + "...", ReadingLogic.commentaryCut(accented.repeat(1501)))
+        assertNull(ReadingLogic.commentaryCut(""))
+    }
 }

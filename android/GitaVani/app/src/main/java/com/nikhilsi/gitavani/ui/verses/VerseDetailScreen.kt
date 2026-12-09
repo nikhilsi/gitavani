@@ -53,6 +53,14 @@ import com.nikhilsi.gitavani.state.AppSettings
 import com.nikhilsi.gitavani.state.LearnProgress
 import com.nikhilsi.gitavani.state.ReadingProgress
 import com.nikhilsi.gitavani.theme.AppTheme
+import android.content.ClipData
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -88,6 +96,8 @@ fun VerseDetailScreen(
     val learnStatuses by learnProgress.statuses.collectAsState()
     val deviceCanLearn = remember { deviceCanLearn(context) }
     val coroutineScope = rememberCoroutineScope()
+    // One share at a time: the card renders off the main thread, and a second tap meanwhile does nothing.
+    var sharing by remember { mutableStateOf(false) }
 
     val pagerState = rememberPagerState(initialPage = initialIndex) { allVerses.size }
 
@@ -96,7 +106,7 @@ fun VerseDetailScreen(
         snapshotFlow { pagerState.currentPage }.collect { page ->
             val verse = allVerses.getOrNull(page)
             if (verse != null) {
-                readingProgress.update(verse.chapter, verse.verse)
+                readingProgress.update(verse.chapter, verse.verse, "verse")
                 // Stop audio if navigated away from the playing verse
                 if (currentAudioVerseId != null && currentAudioVerseId != verse.id) {
                     audioService.stop()
@@ -194,48 +204,39 @@ fun VerseDetailScreen(
                     { audioService.stop(); onLearnClick(verse.id) }
                 } else null,
                 onShare = {
-                    val lang = if (defaultLanguage == "hindi") com.nikhilsi.gitavani.model.Language.HINDI else com.nikhilsi.gitavani.model.Language.ENGLISH
-                    val translation = verse.translations.firstOrNull { it.language == lang }
-                        ?: verse.translations.firstOrNull()
-
-                    // Render themed image card
-                    val bitmap = ShareCardRenderer.render(
-                        verse = verse,
-                        translation = translation,
-                        showTransliteration = showTransliteration,
-                        theme = theme
-                    )
-                    val imageUri = ShareCardRenderer.saveBitmapToCache(context, bitmap)
-
-                    val shareText = buildString {
-                        appendLine("Bhagavad Gita — Chapter ${verse.chapter}, Verse ${verse.verse}")
-                        appendLine()
-                        appendLine(verse.slok)
-                        if (translation != null) {
-                            appendLine()
-                            appendLine(translation.text)
-                            appendLine("— ${translation.author}")
-                        }
-                        appendLine()
-                        append("Shared via GitaVani")
-                    }
-
-                    val intent = if (imageUri != null) {
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "image/png"
-                            putExtra(Intent.EXTRA_STREAM, imageUri)
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                    } else {
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
+                    if (!sharing) {
+                        sharing = true
+                        val translation = ShareCardRenderer.translation(
+                            verse, defaultLanguage, settings.preferredHindiAuthor.value, settings.preferredEnglishAuthor.value
+                        )
+                        val romanized = showTransliteration
+                        val cardTheme = theme
+                        coroutineScope.launch {
+                            try {
+                                val uri = withContext(Dispatchers.Default) {
+                                    ShareCardRenderer.render(verse, translation, romanized, cardTheme)?.let { card ->
+                                        ShareCardRenderer.save(context, card, verse.id).also { card.recycle() }
+                                    }
+                                }
+                                // The image alone; the text only when the image can't be made (PT 2.6).
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    if (uri != null) {
+                                        type = "image/png"
+                                        putExtra(Intent.EXTRA_STREAM, uri)
+                                        clipData = ClipData.newRawUri(null, uri)
+                                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    } else {
+                                        type = "text/plain"
+                                        putExtra(Intent.EXTRA_TEXT, ShareCardRenderer.text(verse, translation, romanized))
+                                    }
+                                }
+                                context.startActivity(Intent.createChooser(intent, null))
+                            } catch (_: ActivityNotFoundException) {
+                            } finally {
+                                sharing = false
+                            }
                         }
                     }
-                    try {
-                        context.startActivity(Intent.createChooser(intent, "Share Verse"))
-                    } catch (_: ActivityNotFoundException) { }
                 },
                 isPlaying = isPlaying && currentAudioVerseId == verse.id
             )
@@ -355,7 +356,8 @@ private fun VerseNavigationBar(
         ) {
             TextButton(
                 onClick = onPrevious,
-                enabled = hasPrevious
+                enabled = hasPrevious,
+                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Previous verse" }
             ) {
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowLeft,
@@ -365,17 +367,18 @@ private fun VerseNavigationBar(
                 Text(
                     "Previous",
                     color = if (hasPrevious) theme.accentColor else theme.secondaryTextColor.copy(alpha = 0.4f),
-                    fontSize = 14.sp
+                    fontSize = 15.sp
                 )
             }
             TextButton(
                 onClick = onNext,
-                enabled = hasNext
+                enabled = hasNext,
+                modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = "Next verse" }
             ) {
                 Text(
                     "Next",
                     color = if (hasNext) theme.accentColor else theme.secondaryTextColor.copy(alpha = 0.4f),
-                    fontSize = 14.sp
+                    fontSize = 15.sp
                 )
                 Icon(
                     Icons.AutoMirrored.Filled.KeyboardArrowRight,

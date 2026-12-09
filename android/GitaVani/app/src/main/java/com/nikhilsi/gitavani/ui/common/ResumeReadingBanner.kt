@@ -55,7 +55,7 @@ fun ResumeReadingBanner(
                 color = theme.primaryTextColor
             )
             Text(
-                text = "Chapter $chapter: $chapterName — Verse $verse",
+                text = "Chapter $chapter: $chapterName · Verse $verse",
                 fontSize = 12.sp,
                 color = theme.secondaryTextColor
             )

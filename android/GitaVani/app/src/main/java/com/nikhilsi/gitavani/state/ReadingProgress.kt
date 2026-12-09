@@ -16,12 +16,18 @@ class ReadingProgress(context: Context) {
     private val _lastReadVerse = MutableStateFlow(prefs.getInt("lastReadVerse", 0))
     val lastReadVerse: StateFlow<Int> = _lastReadVerse.asStateFlow()
 
-    fun update(chapter: Int, verse: Int) {
+    /** "chapter" or "verse": where the reader was (PT 2.5). "" on installs from before 1.2, which reads as "verse". */
+    private val _lastReadScreen = MutableStateFlow(prefs.getString("lastReadScreen", "") ?: "")
+    val lastReadScreen: StateFlow<String> = _lastReadScreen.asStateFlow()
+
+    fun update(chapter: Int, verse: Int, screen: String) {
         _lastReadChapter.value = chapter
         _lastReadVerse.value = verse
+        _lastReadScreen.value = screen
         prefs.edit()
             .putInt("lastReadChapter", chapter)
             .putInt("lastReadVerse", verse)
+            .putString("lastReadScreen", screen)
             .apply()
     }
 }
