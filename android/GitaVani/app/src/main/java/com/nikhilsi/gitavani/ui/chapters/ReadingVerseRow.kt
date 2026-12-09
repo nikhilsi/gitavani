@@ -34,6 +34,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -57,6 +61,10 @@ fun ReadingVerseRow(
     showTransliteration: Boolean,
     isCurrent: Boolean,
     canPlayFrom: Boolean,
+    /** The word being recited, on the current verse only (spec 6.4). */
+    litWord: ReadingLogic.WordPosition?,
+    /** How many words each chanted line has (chant_data's deva), to find the lit word in the text shown. */
+    lineWordCounts: List<Int>,
     theme: AppTheme,
     fontSize: Float,
     onOpen: () -> Unit,
@@ -106,10 +114,14 @@ fun ReadingVerseRow(
                 Text("Verse ${verse.verse}", fontSize = (fontSize - 2).sp, fontWeight = FontWeight.SemiBold, color = color)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = color, modifier = Modifier.size(maxOf(fontSize - 2f, 14f).dp))
             }
-            Text(verse.slok, fontSize = (fontSize + 2).sp, lineHeight = (fontSize + 8).sp, color = theme.primaryTextColor)
+            Text(
+                withLitWord(verse.slok, litWord, lineWordCounts, theme),
+                fontSize = (fontSize + 2).sp, lineHeight = (fontSize + 8).sp, color = theme.primaryTextColor,
+            )
             if (showTransliteration) {
                 Text(
-                    verse.transliteration, fontSize = (fontSize - 2).sp, lineHeight = (fontSize + 2).sp,
+                    withLitWord(verse.transliteration, litWord, lineWordCounts, theme),
+                    fontSize = (fontSize - 2).sp, lineHeight = (fontSize + 2).sp,
                     fontStyle = FontStyle.Italic, color = theme.secondaryTextColor,
                 )
             }
@@ -129,6 +141,32 @@ fun ReadingVerseRow(
                     onPlayFrom()
                 },
             )
+        }
+    }
+}
+
+/**
+ * The text with the word being recited drawn in the page's color on the bar's color, at least 4.5:1 in every theme
+ * (scripts/check_theme_contrast.py). When this text's words don't line up with the timed words, it's shown plain and
+ * the verse's highlight carries the place (PT 2.1.4).
+ */
+private fun withLitWord(text: String, litWord: ReadingLogic.WordPosition?, lineWordCounts: List<Int>, theme: AppTheme): AnnotatedString {
+    val hit = litWord?.takeIf { it.line in lineWordCounts.indices }?.let {
+        ReadingLogic.litRange(text, it.line, it.word, lineWordCounts[it.line], lineWordCounts.size)
+    } ?: return AnnotatedString(text)
+    val (row, range) = hit
+    return buildAnnotatedString {
+        text.split("\n").forEachIndexed { i, line ->
+            if (i > 0) append("\n")
+            if (i != row) {
+                append(line)
+            } else {
+                append(line.substring(0, range.first))
+                withStyle(SpanStyle(color = theme.backgroundColor, background = theme.highlightBarColor)) {
+                    append(line.substring(range.first, range.last + 1))
+                }
+                append(line.substring(range.last + 1))
+            }
         }
     }
 }

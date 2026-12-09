@@ -91,6 +91,9 @@ class ChapterPlayerConnection(private val context: Context) {
         load(controller ?: return, verseIds, index, speed)
     }
 
+    /** Where the loaded verse is, in milliseconds of its own recording, for word follow (spec 6.4). */
+    fun position(): Long? = controller?.takeIf { it.mediaItemCount > 0 }?.currentPosition
+
     /** Next and Previous for the loaded chapter; moving keeps playing or paused (PT 2.1.2). */
     fun next() { controller?.seekToNext() }
     fun previous() { controller?.seekToPrevious() }

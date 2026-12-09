@@ -67,7 +67,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import com.nikhilsi.gitavani.audio.ChapterPlayback
 import com.nikhilsi.gitavani.audio.LocalChapterPlayer
 import com.nikhilsi.gitavani.data.GitaDataService
@@ -301,11 +304,37 @@ fun ChapterDetailScreen(
         followedIndex = playerState.index
         if (follow && !searchActive) itemIndex(verseIds.getOrNull(playerState.index))?.let { listState.animateScrollToItem(it) }
     }
+    // Word follow (spec 6.4): ten times a second while this screen is in front and the chapter plays, the word being
+    // recited. Nothing is worked out in the background; it catches up on return, as on iOS. Paused, the word stays.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var litWord by remember { mutableStateOf<ReadingLogic.WordPosition?>(null) }
+    val litVerseId = if (loadedHere) verseIds.getOrNull(playerState.index) else null
+    LaunchedEffect(litVerseId, playerState.playing) {
+        if (litVerseId == null) {
+            litWord = null
+            return@LaunchedEffect
+        }
+        val timing = dataService.timing(litVerseId) ?: run {
+            litWord = null
+            return@LaunchedEffect
+        }
+        if (!playerState.playing) return@LaunchedEffect
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                val word = player.position()?.let { ReadingLogic.litWord(it / 1000.0, timing.lineStarts, timing.lineEnds, timing.words) }
+                if (word != litWord) litWord = word
+                delay(100)
+            }
+        }
+    }
+
     // The debug hook that opens a chapter and plays it (spec 4.2.7).
     LaunchedEffect(playerState.connected, player.playWhenConnected) {
         if (playerState.connected && player.playWhenConnected) {
             player.playWhenConnected = false
-            player.playPause(chapterNumber, verseIds, startIndex, speed)
+            // From the hook's verse when it gives one: the list may not have scrolled there yet.
+            val from = verseIds.indexOf("BG$chapterNumber.$initialVerse").takeIf { it >= 0 } ?: startIndex
+            player.playPause(chapterNumber, verseIds, from, speed)
         }
     }
 
@@ -440,6 +469,8 @@ fun ChapterDetailScreen(
                             showTransliteration = showTransliteration,
                             isCurrent = verse.id == currentId,
                             canPlayFrom = !searchActive,
+                            litWord = if (verse.id == litVerseId) litWord else null,
+                            lineWordCounts = if (verse.id == litVerseId) wordCounts(dataService, verse.id) else emptyList(),
                             theme = theme,
                             fontSize = fontSize,
                             onOpen = { open(verse) },
@@ -461,6 +492,10 @@ fun ChapterDetailScreen(
         }
     }
 }
+
+/** Words per chanted line, as iOS counts them: the line's Devanagari split on spaces, empty pieces dropped. */
+private fun wordCounts(dataService: GitaDataService, verseId: String): List<Int> =
+    dataService.words(verseId)?.lines?.map { line -> line.deva.split(" ").count { it.isNotEmpty() } }.orEmpty()
 
 /** The reading-view rule's translation for a verse (PT 2.12). */
 private fun shown(verse: Verse, language: String, preferred: String): ReadingLogic.Shown? =
