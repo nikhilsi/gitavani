@@ -5,7 +5,8 @@ scripts/check_theme_contrast.py on Dec 1, 2026, with the pairs the reading view 
 (docs/reading-view-spec.md 5.1 and 5.3).
 
 Reads ios/GitaVani/GitaVani/Theme/AppTheme.swift and the Android app's theme/AppTheme.kt, fails if their colors
-differ (docs/android-1.2-spec.md 10.2), and prints, for each theme:
+differ (docs/android-1.2-spec.md 10.2) or if an Android window or splash background in res/values*/themes.xml
+isn't its theme's background, and prints, for each theme:
   - primary and secondary text on the background,
   - primary and secondary text on the highlight (the verse being recited, its Roman letters included),
   - the bar color on the background (verse labels, Read more, every player bar control),
@@ -33,6 +34,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SWIFT = os.path.join(ROOT, "ios", "GitaVani", "GitaVani", "Theme", "AppTheme.swift")
 KOTLIN = os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "java", "com", "nikhilsi", "gitavani",
                       "theme", "AppTheme.kt")
+RES = os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "res")
 ROLES = ["backgroundColor", "primaryTextColor", "secondaryTextColor", "accentColor", "cardBackgroundColor",
          "slippedColor", "highlightColor", "highlightBarColor"]
 
@@ -44,6 +46,20 @@ def kotlin_themes():
     for name, body in re.findall(r"val (\w+) = AppTheme\((.*?)\n        \)", src, re.S):
         out[name.lower()] = {k: tuple(float(x) for x in v) for k, *v in re.findall(
             r"(\w+) = Color\(([\d.]+)f, ([\d.]+)f, ([\d.]+)f\)", body)}
+    return out
+
+
+def window_backgrounds():
+    """(file, theme, item, hex) for each windowBackground and windowSplashScreenBackground in the per-theme styles."""
+    out = []
+    for folder in sorted(os.listdir(RES)):
+        path = os.path.join(RES, folder, "themes.xml")
+        if not folder.startswith("values") or not os.path.exists(path):
+            continue
+        src = open(path, encoding="utf-8").read()
+        for name, body in re.findall(r'<style name="Theme\.GitaVani\.(\w+)"[^>]*>(.*?)</style>', src, re.S):
+            for item, hex_ in re.findall(r'<item name="android:(window\w*Background)">#FF([0-9A-Fa-f]{6})</item>', body):
+                out.append((folder, name.lower(), item, hex_.upper()))
     return out
 
 
@@ -70,6 +86,15 @@ def main():
     if sorted(android) != sorted(name for name, _ in themes):
         print("Android themes %s don't match iOS's %s" % (sorted(android), sorted(n for n, _ in themes)))
         failed = True
+    windows = window_backgrounds()
+    if len(windows) < 12:
+        print("expected a window background in each theme and a splash background on Android 12+, found %d" % len(windows))
+        failed = True
+    for folder, name, item, hex_ in windows:
+        want = "%02X%02X%02X" % tuple(round(c * 255) for c in android.get(name, {}).get("backgroundColor", (0, 0, 0)))
+        if hex_ != want:
+            print("%s/themes.xml %s %s is #%s, the theme's background is #%s" % (folder, name, item, hex_, want))
+            failed = True
     for name, body in themes:
         col = {k: tuple(float(x) for x in v) for k, *v in re.findall(
             r"(\w+): Color\(red: ([\d.]+), green: ([\d.]+), blue: ([\d.]+)\)", body)}

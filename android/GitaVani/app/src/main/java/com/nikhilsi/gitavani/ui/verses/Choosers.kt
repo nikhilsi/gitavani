@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,7 +37,8 @@ import com.nikhilsi.gitavani.theme.AppTheme
 @Composable
 fun LanguageSwitch(labels: List<String>, selected: Int, theme: AppTheme, onSelect: (Int) -> Unit) {
     val measurer = rememberTextMeasurer()
-    val boldStyle = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+    // The widest the names are drawn: semibold, in the theme's style with its letter spacing.
+    val boldStyle = LocalTextStyle.current.merge(TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold))
     BoxWithConstraints(
         Modifier
             .fillMaxWidth()

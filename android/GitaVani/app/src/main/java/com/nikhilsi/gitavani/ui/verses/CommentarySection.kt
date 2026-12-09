@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,7 +61,8 @@ fun CommentaryUnavailable(theme: AppTheme, modifier: Modifier = Modifier) {
  * The verse screen's commentary (PT 1.4). Languages in the order Hindi, English, Sanskrit (the enum's order). It
  * starts on the saved commentary language if the verse has it, else Hindi when the app is in Hindi, else English, else
  * the first; and on the saved author for that language, else the first alphabetically. Choosing a language or an
- * author saves it. Text longer than 1,500 characters is cut, with Read more.
+ * author saves it. Text longer than 1,500 characters is cut, with Read more. The expansion resets on every verse
+ * (spec 7.1.9), so the state uses plain remember: in the pager a saved state would come back with the verse.
  */
 @Composable
 fun CommentarySection(
@@ -75,7 +75,7 @@ fun CommentarySection(
     if (commentaries.isEmpty()) return
 
     val availableLanguages = Language.entries.filter { lang -> commentaries.any { it.language == lang } }
-    var selectedLanguage by rememberSaveable {
+    var selectedLanguage by remember {
         val saved = Language.entries.firstOrNull { it.name.lowercase() == settings.preferredCommentaryLanguage.value }
         mutableStateOf(
             when {
@@ -88,7 +88,7 @@ fun CommentarySection(
     }
     val inLanguage = commentaries.filter { it.language == selectedLanguage }
     val authors = inLanguage.map { it.author }.distinct().sorted()
-    var selectedAuthor by rememberSaveable(selectedLanguage) {
+    var selectedAuthor by remember(selectedLanguage) {
         val preferred = when (selectedLanguage) {
             Language.HINDI -> settings.preferredHindiCommentaryAuthor.value
             Language.ENGLISH -> settings.preferredEnglishCommentaryAuthor.value
@@ -97,7 +97,7 @@ fun CommentarySection(
         mutableStateOf(if (preferred.isNotEmpty() && preferred in authors) preferred else authors.firstOrNull() ?: "")
     }
     // A new language or author starts collapsed.
-    var isExpanded by rememberSaveable(selectedLanguage, selectedAuthor) { mutableStateOf(false) }
+    var isExpanded by remember(selectedLanguage, selectedAuthor) { mutableStateOf(false) }
     val current = inLanguage.firstOrNull { it.author == selectedAuthor } ?: inLanguage.firstOrNull()
     val cut = remember(current?.text) { current?.text?.let { ReadingLogic.commentaryCut(it) } }
 

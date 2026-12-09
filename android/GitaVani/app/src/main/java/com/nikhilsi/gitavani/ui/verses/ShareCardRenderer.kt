@@ -149,11 +149,13 @@ object ShareCardRenderer {
 
     /**
      * Saves the card under a new name each time, so an app that caches by address never shows an older card (CR 19).
-     * Earlier cards are deleted first. Null when it can't be written.
+     * Cards older than an hour are deleted; newer ones stay, since an upload or a nearby share may still be reading
+     * one. Null when it can't be written.
      */
     fun save(context: Context, bitmap: Bitmap, verseId: String): Uri? = try {
         val folder = File(context.cacheDir, "shared_images").apply { mkdirs() }
-        folder.listFiles()?.forEach { it.delete() }
+        val hourAgo = System.currentTimeMillis() - 60 * 60 * 1000L
+        folder.listFiles()?.filter { it.lastModified() < hourAgo }?.forEach { it.delete() }
         val file = File(folder, "gitavani_${verseId}_${System.currentTimeMillis()}.png")
         file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)

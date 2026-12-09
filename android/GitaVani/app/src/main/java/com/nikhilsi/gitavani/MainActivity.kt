@@ -1,6 +1,7 @@
 package com.nikhilsi.gitavani
 
 import android.os.Build
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -25,6 +26,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -40,14 +42,18 @@ import com.nikhilsi.gitavani.viewmodel.GitaViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The debug test hooks act on a fresh launch only, not again after a rotation or process death.
+        val freshLaunch = savedInstanceState == null
+        val prefs = getSharedPreferences("gitavani_settings", MODE_PRIVATE)
         // Debug test hook: --es theme dusk picks the theme before the window draws (spec 4.2.7).
-        if (BuildConfig.DEBUG) intent.getStringExtra("theme")?.let {
-            getSharedPreferences("gitavani_settings", MODE_PRIVATE).edit().putString("selectedTheme", it).commit()
+        if (BuildConfig.DEBUG && freshLaunch) intent.getStringExtra("theme")?.let {
+            prefs.edit().putString("selectedTheme", it).commit()
         }
-        // The saved theme's window, before anything draws, so the first frame has the reader's background.
-        setTheme(windowTheme(getSharedPreferences("gitavani_settings", MODE_PRIVATE).getString("selectedTheme", "sattva")))
+        // The saved theme's window and bar icons, before anything draws, so the first frame has the reader's colors.
+        val savedTheme = prefs.getString("selectedTheme", "sattva")
+        setTheme(windowTheme(savedTheme))
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        edgeToEdge(dark = savedTheme == "dusk")
         setContent {
             val viewModel: GitaViewModel = viewModel()
             val theme by viewModel.currentTheme.collectAsState()
@@ -61,23 +67,9 @@ class MainActivity : ComponentActivity() {
             // draws on the next launch, which comes before any app code runs.
             LaunchedEffect(theme) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) splashScreen.setSplashScreenTheme(windowTheme(theme.name))
-                if (theme.isDark) {
-                    enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-                        navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
-                    )
-                } else {
-                    enableEdgeToEdge(
-                        statusBarStyle = SystemBarStyle.light(
-                            android.graphics.Color.TRANSPARENT,
-                            android.graphics.Color.TRANSPARENT
-                        ),
-                        navigationBarStyle = SystemBarStyle.light(
-                            android.graphics.Color.TRANSPARENT,
-                            android.graphics.Color.TRANSPARENT
-                        )
-                    )
-                }
+                edgeToEdge(dark = theme.isDark)
+                // The window behind the screens follows too: screen transitions and predictive back show it.
+                window.setBackgroundDrawable(ColorDrawable(theme.backgroundColor.toArgb()))
             }
 
             GitaVaniTheme(appTheme = theme) {
@@ -106,7 +98,7 @@ class MainActivity : ComponentActivity() {
                         //     --ei openChapter 2              opens a chapter
                         //     --es openVerse BG4.7            opens a verse [--ez openLesson true for Learn]
                         //     --es openRoute settings         settings, help, about or favorites
-                        if (BuildConfig.DEBUG) {
+                        if (BuildConfig.DEBUG && freshLaunch) {
                             LaunchedEffect(Unit) {
                                 intent.getStringExtra("favorites")?.split(",")?.map { it.trim() }?.forEach { id ->
                                     if (id.isNotEmpty() && id !in viewModel.settings.favoriteVerseIds.value) viewModel.settings.toggleFavorite(id)
@@ -126,6 +118,13 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+}
+
+/** Draws behind the system bars, with dark icons on the light themes and light icons on Dusk (PT 0). */
+private fun ComponentActivity.edgeToEdge(dark: Boolean) {
+    val clear = android.graphics.Color.TRANSPARENT
+    val style = if (dark) SystemBarStyle.dark(clear) else SystemBarStyle.light(clear, clear)
+    enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
 }
 
 /** The window theme that matches an app theme (res/values/themes.xml). */

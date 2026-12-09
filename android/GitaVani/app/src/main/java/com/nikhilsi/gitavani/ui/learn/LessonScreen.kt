@@ -219,9 +219,9 @@ private fun Lesson(lesson: LessonState, theme: AppTheme, fontSize: Float, onClos
                 onClick = { if (lesson.isPlayingReciter) lesson.stopReciter() else lesson.playVerse() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
-                Icon(if (lesson.isPlayingReciter) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp, null, tint = theme.accentColor)
+                Icon(if (lesson.isPlayingReciter) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp, null, tint = theme.primaryTextColor)
                 Spacer(Modifier.width(8.dp))
-                Text(if (lesson.isPlayingReciter) "Stop" else "Hear the Verse", color = theme.accentColor)
+                Text(if (lesson.isPlayingReciter) "Stop" else "Hear the Verse", color = theme.primaryTextColor)
             }
             Button(
                 onClick = { lesson.begin() },
@@ -286,7 +286,7 @@ private fun accentButton(theme: AppTheme) = ButtonDefaults.buttonColors(
     contentColor = theme.textOnAccentColor,
 )
 
-/** The lesson's small buttons. While listening they are disabled and look it: faded, not accent (CR 16). */
+/** The lesson's small buttons, in the main text color as on iOS. While listening they are disabled and look it (CR 16). */
 @Composable
 private fun SmallButton(title: String, icon: ImageVector, theme: AppTheme, fontSize: Float, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
     OutlinedButton(
@@ -294,7 +294,7 @@ private fun SmallButton(title: String, icon: ImageVector, theme: AppTheme, fontS
         enabled = enabled,
         modifier = modifier.heightIn(min = 48.dp),
         colors = ButtonDefaults.outlinedButtonColors(
-            contentColor = theme.accentColor,
+            contentColor = theme.primaryTextColor,
             disabledContentColor = theme.secondaryTextColor.copy(alpha = 0.5f),
         ),
     ) {

@@ -101,9 +101,10 @@ fun VerseDetailScreen(
 
     val pagerState = rememberPagerState(initialPage = initialIndex) { allVerses.size }
 
-    // Stop audio when verse changes
+    // A verse change is where the pager settles, as on iOS, where it happens on release. currentPage flips halfway
+    // through a drag, and a drag back would stop the audio and save the wrong verse.
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.currentPage }.collect { page ->
+        snapshotFlow { pagerState.settledPage }.collect { page ->
             val verse = allVerses.getOrNull(page)
             if (verse != null) {
                 readingProgress.update(verse.chapter, verse.verse, "verse")

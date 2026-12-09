@@ -386,6 +386,8 @@ The Android version of the ios-testing card's method.
 9. **Large fonts** scale nonlinearly on Android 14 and later, so the caps in 10.5 are font-scale numbers, not iOS's text size categories.
 10. **Other apps' music.** ExoPlayer takes full audio focus. Music GitaVani paused may not resume on its own when GitaVani pauses; iOS tells other apps they can resume.
 11. **Devanagari cuts** can land a character or two away from iOS's (section 8).
+12. **Onboarding's colors.** Onboarding uses the app's default theme, Sattva, so it is light even when the phone is in dark mode. iOS uses the system's colors and goes dark. Following the system would also need the window, the bars and the first-launch splash to follow it, for one screen seen once (breaker step 4, finding 11).
+13. **The commentary language is saved when the reader picks one.** iOS also saves it when the screen picks one for them: with the app in Hindi, opening a verse saves Hindi, so commentary stays Hindi after the app switches to English. On Android it follows the app language until the reader taps a language (breaker step 4, finding 12; question 3 in section 16).
 
 ## 14. Fixes found on the iOS side
 
@@ -415,3 +417,4 @@ Found by the parity target. Fixed on `main` on Dec 8 (cf4250b) and shipping in t
 
 1. **The data license (SR 38), before step 10.** The upstream repository (vedicscriptures/bhagavad-gita) is licensed GPL-3.0 on GitHub, and `gita_data.json`'s metadata says GPL-3.0. About (both apps) and the store text say LGPL-3.0. Places that change with the answer: About on both platforms, the App Store and Play listings, F-Droid's metadata, README and CLAUDE.md.
 2. **The terms page wording,** when its draft is ready.
+3. **The commentary language picked for the reader (13.13).** Proposed: fix iOS to save it only on a tap, in its next build, so both apps follow the app language until the reader chooses. The other way is to make Android copy iOS.

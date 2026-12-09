@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -108,12 +109,14 @@ fun ActionBar(
     }
 
     val measurer = rememberTextMeasurer()
+    // The style the words are drawn in: Text merges the theme's style, letter spacing included.
+    val wordStyle = LocalTextStyle.current.merge(TextStyle(fontSize = 12.sp))
     BoxWithConstraints(modifier.fillMaxWidth()) {
         // 4 dp each side, so a word never fills its button edge to edge.
         val padding = with(LocalDensity.current) { 8.dp.roundToPx() }
         val share = constraints.maxWidth / buttons.size
         val showWords = buttons.all {
-            measurer.measure(it.word, TextStyle(fontSize = 12.sp), maxLines = 1, softWrap = false).size.width + padding <= share
+            measurer.measure(it.word, wordStyle, maxLines = 1, softWrap = false).size.width + padding <= share
         }
         Row(Modifier.fillMaxWidth()) {
             buttons.forEach { ActionBarButton(it, showWords, Modifier.weight(1f)) }
