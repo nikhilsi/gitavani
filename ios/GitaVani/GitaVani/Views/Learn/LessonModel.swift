@@ -121,6 +121,7 @@ final class LessonModel {
     }
 
     func retrySetup() async {
+        guard setup != .checking else { return }   // a second quick tap: one check is already running
         setup = .checking
         // After "isn't available" there is no listener yet: look for the locale again, or the spinner never ends.
         if listener == nil {
@@ -133,6 +134,7 @@ final class LessonModel {
 
     private func startCalibration() {
         guard !closed, let listener, let url = Bundle.main.url(forResource: verseId, withExtension: "mp3") else { return }
+        calibration?.cancel()
         calibration = Task {
             for i in practiceLines {
                 let line = words.lines[i]

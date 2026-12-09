@@ -32,6 +32,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Search bug from AmritBani and ShirdiVani: confirmed and fixed (Dec 8). Coming back to a screen no longer brings a search's keyboard back. Home's search closes when left with nothing typed.
 - [x] The other shared-code fixes listed in #728: darker text in every theme, 44-point tap areas, onboarding, the verse screen's buttons at large text sizes (Dec 8)
 - [x] Accessibility audit and sweeps on iPhone and iPad Simulators (Dec 8)
+- [x] Fixes found by the Dec 8 inventory for the Android spec: Learn's Try Again spinner, VoiceOver names in Settings, 11 scholars (both apps), Home search ignores trailing spaces (both apps). Walk-through tests cover the search and the names (Dec 8)
 - [ ] Test plan, device run, promise check
 - [ ] Phone check: swipe back from a chapter with its search open
 

@@ -185,6 +185,7 @@ final class WalkThroughTests: XCTestCase {
         openSearch("for dharma")
         search.typeText("dharma")
         XCTAssertTrue(resultCount.waitForExistence(timeout: 5), "the search counts its results")
+        sleep(2)                                        // past the 300 ms wait, so the count is for "dharma"
         let without = resultCount.label
         search.typeText(" ")
         sleep(2)                                        // past the 300 ms wait before searching
@@ -198,7 +199,8 @@ final class WalkThroughTests: XCTestCase {
         launch(["-GVOpenVerse", "settings"])
         XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20), "Settings opened")
         keep("Settings")
-        XCTAssertTrue(app.switches["Transliteration"].exists, "the transliteration switch is named")
+        let transliteration = app.switches.matching(NSPredicate(format: "label BEGINSWITH 'Transliteration'")).firstMatch
+        XCTAssertTrue(transliteration.exists, "the transliteration switch is named")
         XCTAssertTrue(app.sliders["Font Size"].exists, "the font size slider is named")
     }
 }

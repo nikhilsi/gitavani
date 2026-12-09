@@ -37,7 +37,7 @@ struct SettingsView: View {
                     .background(theme.secondaryTextColor.opacity(0.3))
 
                 // Transliteration
-                HStack {
+                Toggle(isOn: $settings.showTransliteration) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Transliteration")
                             .font(.headline)
@@ -46,14 +46,8 @@ struct SettingsView: View {
                             .font(.caption)
                             .foregroundStyle(theme.secondaryTextColor)
                     }
-
-                    Spacer()
-
-                    Toggle("Transliteration", isOn: $settings.showTransliteration)
-                    .tint(theme.accentColor)
-                    .labelsHidden()
-                    .accessibilityHint("Shows romanized Sanskrit text.")
                 }
+                .tint(theme.accentColor)
 
                 Divider()
                     .background(theme.secondaryTextColor.opacity(0.3))

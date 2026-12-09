@@ -84,7 +84,7 @@ fun ChapterListScreen(
     val searchResults = remember(debouncedText, isSearching) {
         if (!isSearching) emptyList()
         else {
-            val query = debouncedText.lowercase()
+            val query = debouncedText.trim().lowercase()
             dataService.verses.filter { verse ->
                 verse.slok.lowercase().contains(query) ||
                 verse.transliteration.lowercase().contains(query) ||
@@ -190,7 +190,7 @@ fun ChapterListScreen(
                                     tint = theme.secondaryTextColor.copy(alpha = 0.5f)
                                 )
                                 Text(
-                                    "No results for \"$debouncedText\"",
+                                    "No results for \"${debouncedText.trim()}\"",
                                     fontSize = 14.sp,
                                     color = theme.secondaryTextColor
                                 )
@@ -208,7 +208,7 @@ fun ChapterListScreen(
                         items(searchResults, key = { it.id }) { verse ->
                             SearchResultRow(
                                 verse = verse,
-                                query = debouncedText,
+                                query = debouncedText.trim(),
                                 theme = theme,
                                 fontSize = fontSize,
                                 defaultLanguage = defaultLanguage,

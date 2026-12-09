@@ -13,12 +13,12 @@
 GitaVani is a clean, ad-free iOS app for reading and studying the Bhagavad Gita. Built as a personal gift, it prioritizes readability, simplicity, and a beautiful reading experience over feature bloat.
 
 ### 1.2 Target Users
-- Primary: Nikhil's wife — English-first reader learning Hindi, part of a Gita study group
+- Primary: Nikhil's wife, an English-first reader learning Hindi, part of a Gita study group
 - Secondary: Family members and study group members
 
 ### 1.3 Platforms
 - iPhone (primary, tested on iPhone 15 Pro)
-- iPad (universal app — SwiftUI handles layout adaptation)
+- iPad (universal app; SwiftUI handles layout adaptation)
 
 ### 1.4 Phased Roadmap
 
@@ -54,8 +54,8 @@ GitaVani's data script switched to these routes on Dec 8, 2026. The API's mainta
 **Decision: Bundle all data locally with the app. No runtime API calls for V1.**
 
 Rationale:
-- The Gita is a static text — it never changes
-- 701 verses with all translations and commentaries ≈ 35.6 MB — manageable
+- The Gita is a static text. It never changes
+- 701 verses with all translations and commentaries ≈ 35.6 MB, manageable
 - Offline-first is essential for a reader app (commute, travel, no-wifi scenarios)
 - Instant loading with zero network dependency
 - No API downtime risk
@@ -166,8 +166,8 @@ Field key conventions in raw API:
 All translators included. User can switch per-verse via author picker.
 
 ### 2.9 Known Data Issues
-- 2 verses (BG12.3, BG12.18) have only 1 translation — other scholars did not comment
-- 2 commentaries had U+FFFD encoding issues (BG8.1, BG12.18) — fixed in V2
+- 2 verses (BG12.3, BG12.18) have only 1 translation. Other scholars did not comment
+- 2 commentaries had U+FFFD encoding issues (BG8.1, BG12.18), fixed in V2
 
 ---
 
@@ -322,7 +322,7 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 │   │    The Bhagavad Gita                     │   │
 │   │    18 chapters · 701 verses              │   │
 │   ├──────────────────────────────────────────┤   │
-│   │ 🔍 Search verses...                      │   │
+│   │ (search: the system's field, in the bar) │   │
 │   ├──────────────────────────────────────────┤   │
 │   │ ▸ Continue Reading: Ch 2, Verse 14       │   │
 │   ├──────────────────────────────────────────┤   │
@@ -432,7 +432,7 @@ JSON uses `keyDecodingStrategy = .convertFromSnakeCase` so `chapter_number` maps
 ## 5. SwiftUI View Hierarchy
 
 ```
-GitaVaniApp.swift                    (App entry point — creates shared services)
+GitaVaniApp.swift                    (App entry point: creates shared services)
 │
 ├── ContentView.swift                (Root view with NavigationStack + onboarding)
 │
@@ -441,14 +441,14 @@ GitaVaniApp.swift                    (App entry point — creates shared service
 │   │   └── OnboardingView.swift     (4-page first-launch walkthrough)
 │   │
 │   ├── Chapters/
-│   │   ├── ChapterListView.swift    (Home screen — book cover header + chapter list)
+│   │   ├── ChapterListView.swift    (Home screen: book cover header + chapter list)
 │   │   ├── ChapterRowView.swift     (Single chapter row component)
 │   │   ├── ChapterDetailView.swift  (Reading view: summary, translator menu, every verse, player)
 │   │   ├── ReadingVerseView.swift   (One verse with its translation, highlight and lit word)
 │   │   └── PlayerBarView.swift      (Listen and read along controls)
 │   │
 │   ├── Verses/
-│   │   ├── VerseDetailView.swift    (Main reading screen — swipe + nav buttons)
+│   │   ├── VerseDetailView.swift    (Main reading screen: swipe + nav buttons)
 │   │   ├── ShlokView.swift          (Sanskrit text + transliteration toggle)
 │   │   ├── TranslationView.swift    (Language toggle + author picker + text)
 │   │   ├── WordByWordView.swift     (Collapsible word-by-word meanings card)
@@ -466,7 +466,7 @@ GitaVaniApp.swift                    (App entry point — creates shared service
 │   │   └── AboutView.swift          (Credits, license, privacy info)
 │   │
 │   └── Common/
-│       ├── ResumeReadingBanner.swift (Shows on Home — tap to resume)
+│       ├── ResumeReadingBanner.swift (Shows on Home: tap to resume)
 │       ├── HelpView.swift           (Feature guide for older users)
 │       └── ShareSheetView.swift     (UIActivityViewController wrapper)
 │
@@ -490,11 +490,11 @@ GitaVaniApp.swift                    (App entry point — creates shared service
 │   └── ReadingProgress.swift        (Last read chapter, verse and screen)
 │
 ├── Theme/
-│   ├── AppTheme.swift               (Theme definitions — 4 themes with colors)
+│   ├── AppTheme.swift               (Theme definitions: 4 themes with colors)
 │   └── ThemeManager.swift           (Theme switching + UINavigationBar appearance)
 │
 ├── Resources/
-│   └── gita_data.json               (Bundled dataset — 35.6 MB)
+│   └── gita_data.json               (Bundled dataset, 35.6 MB)
 │
 └── Assets.xcassets/
     └── AppIcon.appiconset/          (Lotus + book icon, saffron gradient)
@@ -514,8 +514,8 @@ Using `@Observable` classes with `UserDefaults` persistence:
 | `fontSize` | Double | 18.0 on iPhone, 22.0 on iPad | Base font size |
 | `defaultLanguage` | String | "english" | Default translation language |
 | `showTransliteration` | Bool | true | Transliteration toggle |
-| `lastReadChapter` | Int | 0 | Bookmark — last chapter |
-| `lastReadVerse` | Int | 0 | Bookmark — last verse |
+| `lastReadChapter` | Int | 0 | Bookmark: last chapter |
+| `lastReadVerse` | Int | 0 | Bookmark: last verse |
 | `preferredHindiAuthor` | String | "" | Preferred Hindi translator |
 | `preferredEnglishAuthor` | String | "" | Preferred English translator |
 | `preferredCommentaryLanguage` | String | "" | Preferred commentary language |
@@ -585,8 +585,8 @@ struct AppTheme {
 - Font size applies globally: chapter list, the reading view, the verse screen
 
 ### 7.4 Font Considerations
-- Sanskrit (Devanagari): System font — iOS renders Devanagari natively
-- English: System font (San Francisco) — clean and readable
+- Sanskrit (Devanagari): System font. iOS renders Devanagari natively
+- English: System font (San Francisco), clean and readable
 - Hindi: Same system Devanagari rendering
 - Book cover header and app name: Serif design font
 - Font size adjustable via settings slider (range: 14-28pt)
@@ -681,11 +681,11 @@ Fetches from API with 0.3s delay between calls, normalizes author-keyed format i
 | State persistence | @Observable + UserDefaults | Simple, reactive, no database needed |
 | Theming | Observable ThemeManager + UIKit appearance | Instant app-wide switching including nav bars |
 | Minimum iOS | iOS 17+ | @Observable, modern SwiftUI features |
-| Architecture | MVVM-lite | Views + Services + Observable state — no heavy frameworks |
+| Architecture | MVVM-lite | Views + Services + Observable state; no heavy frameworks |
 | Dependencies | Zero external Swift packages | SwiftUI + Foundation + UIKit only |
 | JSON decoding | .convertFromSnakeCase | Automatic snake_case → camelCase mapping |
 | Dynamic Type | @ScaledMetric × custom slider | System accessibility setting multiplies custom font size |
-| Search | .searchable + debounce | Native iOS pull-down search, 300ms debounce via Task.sleep |
+| Search | .searchable + debounce | The system's search field (`.searchable`), 300ms debounce via Task.sleep |
 | Favorites | JSON-encoded [String] in UserDefaults | Simple, ordered list of verse IDs |
 | Share | ImageRenderer + UIActivityViewController | Themed card rendered at 3x as shareable image |
 | App icon | AI-generated via Recraft | Lotus + open book, saffron gradient |

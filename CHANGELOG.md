@@ -6,6 +6,7 @@
 - UI tests for iOS (#728): a GitaVaniUITests target and a shared GitaVani scheme, so `xcodebuild test -scheme GitaVani` drives the app on a Simulator or a paired iPhone. The setup matches AmritBani's. Home's chapter rows carry test names (chapter.row.N), which change nothing people see.
 - SweepTests: every main screen at three text sizes (default, XXXL, AX-XL) on iPhone and iPad with Apple's accessibility audit for cut-off text, labels and tap areas, and in all four themes for contrast. The audit rules came from AmritBani. A debug-only `-GVFavorites` fills Favorites for a launch.
 - WalkThroughTests: Home's search left by Continue Reading, chapter rows and (on iPad) the bar's buttons, and by a result; a chapter's search left by a verse. Then back each time. Both pass on an iPhone 17 and an iPad Pro 11 Simulator (iOS 27.2). A swipe back from a chapter with its search open couldn't be automated and goes in a phone check.
+- WalkThroughTests, Dec 8: a trailing space doesn't change Home's results, and Settings' switch and slider have names. All four walk-through tests pass on the iPhone 17 and iPad Pro 11 Simulators (iOS 27.2).
 
 ### Fixed
 - iOS: coming back to a screen whose search had the keyboard up could bring the keyboard back. On iPhone, Home's search reopened empty with the keyboard up after a chapter, every time (iOS 26.3 and 27.2). A chapter's search brought the keyboard back over its results after a verse in one run of two. AmritBani and ShirdiVani found it on Dec 5 in the Home they took from GitaVani. Moving between screens now goes through one path that puts the keyboard away first.
@@ -21,11 +22,11 @@
   - About's heading grows with the text size.
 - From the Dec 8 inventory for the Android spec (docs/android-1.2-spec.md 14):
   - iOS Learn: when a lesson said "Learn isn't available on this device.", Try Again showed a spinner that never ended. It now checks the device again and shows the result.
-  - iOS Settings: VoiceOver had no name for the Transliteration switch or the Font Size slider. Both are named now, and the slider reads its size in points.
+  - iOS Settings: VoiceOver had no name for the Transliteration switch or the Font Size slider. The switch now reads its title and description once, the slider reads its size in points, and the two "A" marks beside it are skipped.
   - iOS and Android: onboarding and About said translations come from 12 scholars. The data has 11 translators (12 translator and language pairs). They say 11 now, like the store text and README.
-  - iOS Home search matched the text with its spaces, so a trailing space ("dharma ") found fewer verses. It now ignores spaces at either end.
+  - Home search matched the text with its spaces, so a trailing space ("dharma ") found 21 verses instead of 43. iOS and Android now ignore spaces at either end, and Android's chapter search too.
+  - iOS Learn: two quick Try Again taps could start two checks and leave a calibration running after the lesson closed. The second tap is ignored now, and a new calibration cancels any old one.
   - Docs: the Learn spec's states, buttons, tips and data shape, and the architecture doc's status, screen diagrams and iPad font default, now match the code.
-- WalkThroughTests: a trailing space doesn't change Home's results; Settings' switch and slider have names.
 
 ### Changed
 - The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API. Their bundled data is unchanged.

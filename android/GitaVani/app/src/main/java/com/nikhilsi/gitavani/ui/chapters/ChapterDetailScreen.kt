@@ -81,7 +81,7 @@ fun ChapterDetailScreen(
     val filteredVerses = remember(debouncedText, isSearching, verses) {
         if (!isSearching) verses
         else {
-            val query = debouncedText.lowercase()
+            val query = debouncedText.trim().lowercase()
             verses.filter { verse ->
                 verse.slok.lowercase().contains(query) ||
                 verse.transliteration.lowercase().contains(query) ||

@@ -14,6 +14,7 @@ struct FontSizeView: View {
                 Text("A")
                     .font(.system(size: 14))
                     .foregroundStyle(theme.secondaryTextColor)
+                    .accessibilityHidden(true)
 
                 Slider(value: $settings.fontSize, in: 14...28, step: 1)
                 .tint(theme.accentColor)
@@ -23,6 +24,7 @@ struct FontSizeView: View {
                 Text("A")
                     .font(.system(size: 28))
                     .foregroundStyle(theme.secondaryTextColor)
+                    .accessibilityHidden(true)
             }
 
             Text("Preview text at \(Int(settings.fontSize))pt")
