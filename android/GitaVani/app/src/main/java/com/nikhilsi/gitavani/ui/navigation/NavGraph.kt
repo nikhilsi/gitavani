@@ -2,8 +2,11 @@ package com.nikhilsi.gitavani.ui.navigation
 
 import android.os.Build
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -41,6 +44,26 @@ fun GitaNavGraph(
     viewModel: GitaViewModel
 ) {
     val theme by viewModel.currentTheme.collectAsState()
+    val keyboard = LocalSoftwareKeyboardController.current
+    val focus = LocalFocusManager.current
+
+    // Leaving a screen means the navigation destination changes away from it (docs/android-1.2-spec.md 6.1).
+    // Rotation, folding and locking the phone don't change it, so playback isn't touched by them. The system
+    // back gesture, predictive back and the top bar's arrow all come through here.
+    LaunchedEffect(navController) {
+        var previous: String? = null
+        navController.currentBackStackEntryFlow.collect { entry ->
+            val route = entry.destination.route
+            if (route != previous) {
+                // Every screen change puts the keyboard away, as on iOS (7.1.6).
+                keyboard?.hide()
+                focus.clearFocus(force = true)
+                // Leaving the verse screen stops its audio, unless Learn is what covers it (6.2.1).
+                if (previous == Routes.VERSE_DETAIL && route != Routes.LEARN) viewModel.audioService.stop()
+            }
+            previous = route
+        }
+    }
 
     NavHost(
         navController = navController,
@@ -95,10 +118,8 @@ fun GitaNavGraph(
                     if (backStackEntry.lifecycle.currentState == Lifecycle.State.RESUMED) navController.navigate(Routes.learn(it))
                 },
                 onSettingsClick = { navController.navigate(Routes.SETTINGS) },
-                onBack = {
-                    viewModel.audioService.stop()
-                    navController.popBackStack()
-                }
+                // The destination observer above stops the audio: one rule for every way of leaving.
+                onBack = { navController.popBackStack() }
             )
         }
 

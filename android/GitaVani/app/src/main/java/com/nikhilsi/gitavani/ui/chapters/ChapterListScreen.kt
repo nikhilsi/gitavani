@@ -1,9 +1,12 @@
 package com.nikhilsi.gitavani.ui.chapters
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,9 +35,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -70,9 +76,37 @@ fun ChapterListScreen(
     val lastVerse by readingProgress.lastReadVerse.collectAsState()
     val hasProgress = lastChapter > 0 && lastVerse > 0
 
-    var searchText by remember { mutableStateOf("") }
-    var debouncedText by remember { mutableStateOf("") }
-    var searchActive by remember { mutableStateOf(false) }
+    // Saved, so rotation, folding and coming back from a result keep the search (spec 7.1.9).
+    var searchText by rememberSaveable { mutableStateOf("") }
+    var debouncedText by rememberSaveable { mutableStateOf("") }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    fun closeSearch() {
+        searchText = ""
+        debouncedText = ""
+        searchActive = false
+    }
+    // Opening the search puts the cursor in it, as on iOS. Only a tap does: coming back to an open search
+    // from a result leaves the keyboard down.
+    val searchFocus = remember { FocusRequester() }
+    var focusSearch by remember { mutableStateOf(false) }
+    fun openSearch() {
+        searchActive = true
+        focusSearch = true
+    }
+    LaunchedEffect(focusSearch) {
+        if (focusSearch) {
+            searchFocus.requestFocus()
+            focusSearch = false
+        }
+    }
+    // Back closes an open search before it leaves the screen (spec 7.1.5).
+    BackHandler(enabled = searchActive) { closeSearch() }
+    // Leaving Home with fewer than 2 letters typed closes the search; a real search stays for coming back
+    // from a result (iOS ChapterListView, spec 7.3).
+    fun leaving(go: () -> Unit) {
+        if (searchText.trim().length < 2) closeSearch()
+        go()
+    }
 
     // Debounce search text
     LaunchedEffect(searchText) {
@@ -98,7 +132,7 @@ fun ChapterListScreen(
             TopAppBar(
                 title = { },
                 navigationIcon = {
-                    IconButton(onClick = onHelpClick) {
+                    IconButton(onClick = { leaving(onHelpClick) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.HelpOutline,
                             contentDescription = "Help",
@@ -107,21 +141,21 @@ fun ChapterListScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { searchActive = true }) {
+                    IconButton(onClick = { openSearch() }) {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = "Search",
                             tint = theme.accentColor
                         )
                     }
-                    IconButton(onClick = onFavoritesClick) {
+                    IconButton(onClick = { leaving(onFavoritesClick) }) {
                         Icon(
                             imageVector = if (favoriteIds.isEmpty()) Icons.Default.FavoriteBorder else Icons.Default.Favorite,
                             contentDescription = "Favorites",
                             tint = theme.accentColor
                         )
                     }
-                    IconButton(onClick = onSettingsClick) {
+                    IconButton(onClick = { leaving(onSettingsClick) }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Settings",
@@ -140,6 +174,9 @@ fun ChapterListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                // Search results stop above the keyboard, so the last ones can be scrolled into view (spec 7.1.8).
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
         ) {
             // Search bar
             if (searchActive) {
@@ -154,11 +191,7 @@ fun ChapterListScreen(
                         Icon(Icons.Default.Search, contentDescription = null, tint = theme.secondaryTextColor)
                     },
                     trailingIcon = {
-                        IconButton(onClick = {
-                            searchText = ""
-                            debouncedText = ""
-                            searchActive = false
-                        }) {
+                        IconButton(onClick = { closeSearch() }) {
                             Icon(Icons.Default.Close, contentDescription = "Close search", tint = theme.secondaryTextColor)
                         }
                     },
@@ -168,6 +201,7 @@ fun ChapterListScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
+                        .focusRequester(searchFocus)
                 ) { }
             }
 
@@ -263,7 +297,7 @@ fun ChapterListScreen(
                                     chapterName = chapter.meaning.oppositeLanguage(defaultLanguage),
                                     theme = theme,
                                     onTap = {
-                                        onVerseClick("BG${lastChapter}.${lastVerse}")
+                                        leaving { onVerseClick("BG${lastChapter}.${lastVerse}") }
                                     },
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                                 )
@@ -279,7 +313,7 @@ fun ChapterListScreen(
                             fontSize = fontSize,
                             defaultLanguage = defaultLanguage,
                             modifier = Modifier
-                                .clickable { onChapterClick(chapter.chapterNumber) }
+                                .clickable { leaving { onChapterClick(chapter.chapterNumber) } }
                                 .padding(horizontal = 16.dp)
                         )
                         HorizontalDivider(

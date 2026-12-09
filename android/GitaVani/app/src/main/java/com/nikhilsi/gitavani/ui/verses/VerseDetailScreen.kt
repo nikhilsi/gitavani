@@ -71,7 +71,13 @@ fun VerseDetailScreen(
 ) {
     val context = LocalContext.current
     val allVerses = dataService.verses
-    val initialIndex = allVerses.indexOfFirst { it.id == initialVerseId }.coerceAtLeast(0)
+    val foundIndex = allVerses.indexOfFirst { it.id == initialVerseId }
+    // An unknown verse id shows "Verse not found", as on iOS, rather than opening verse 1.1 (spec 7.1.4).
+    if (foundIndex < 0) {
+        VerseNotFound(theme, onBack)
+        return
+    }
+    val initialIndex = foundIndex
     val fontSize by settings.fontSize.collectAsState()
     val defaultLanguage by settings.defaultLanguage.collectAsState()
     val showTransliteration by settings.showTransliteration.collectAsState()
@@ -101,17 +107,9 @@ fun VerseDetailScreen(
 
     Scaffold(
         topBar = {
-            val currentVerse = allVerses.getOrNull(pagerState.currentPage)
+            // No title, as on iOS: "Chapter X, Verse Y" is the first line of the content (spec 7.1.7).
             TopAppBar(
-                title = {
-                    if (currentVerse != null) {
-                        Text(
-                            "Chapter ${currentVerse.chapter}, Verse ${currentVerse.verse}",
-                            color = theme.primaryTextColor,
-                            fontSize = 16.sp
-                        )
-                    }
-                },
+                title = {},
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -272,6 +270,12 @@ private fun VerseContent(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
+        Text(
+            "Chapter ${verse.chapter}, Verse ${verse.verse}",
+            color = theme.secondaryTextColor,
+            fontSize = 15.sp
+        )
+
         // Sanskrit shlok
         ShlokSection(
             slok = verse.slok,
@@ -379,6 +383,29 @@ private fun VerseNavigationBar(
                     tint = if (hasNext) theme.accentColor else theme.secondaryTextColor.copy(alpha = 0.4f)
                 )
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun VerseNotFound(theme: AppTheme, onBack: () -> Unit) {
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {},
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = theme.accentColor)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = theme.backgroundColor)
+            )
+        },
+        containerColor = theme.backgroundColor
+    ) { innerPadding ->
+        Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
+            Text("Verse not found", color = theme.secondaryTextColor)
         }
     }
 }

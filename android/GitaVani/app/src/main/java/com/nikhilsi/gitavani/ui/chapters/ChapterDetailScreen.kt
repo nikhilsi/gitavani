@@ -1,5 +1,6 @@
 package com.nikhilsi.gitavani.ui.chapters
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -7,6 +8,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -36,9 +39,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,9 +74,31 @@ fun ChapterDetailScreen(
     val verses = dataService.versesForChapter(chapterNumber)
     var showFullSummary by remember { mutableStateOf(false) }
 
-    var searchText by remember { mutableStateOf("") }
-    var debouncedText by remember { mutableStateOf("") }
-    var searchActive by remember { mutableStateOf(false) }
+    // Saved, so rotation, folding and coming back from a result keep the search (spec 7.1.9).
+    var searchText by rememberSaveable { mutableStateOf("") }
+    var debouncedText by rememberSaveable { mutableStateOf("") }
+    var searchActive by rememberSaveable { mutableStateOf(false) }
+    fun closeSearch() {
+        searchText = ""
+        debouncedText = ""
+        searchActive = false
+    }
+    // Opening the search puts the cursor in it, as on iOS. Only a tap does: coming back to an open search
+    // from a result leaves the keyboard down.
+    val searchFocus = remember { FocusRequester() }
+    var focusSearch by remember { mutableStateOf(false) }
+    fun openSearch() {
+        searchActive = true
+        focusSearch = true
+    }
+    LaunchedEffect(focusSearch) {
+        if (focusSearch) {
+            searchFocus.requestFocus()
+            focusSearch = false
+        }
+    }
+    // Back closes an open search before it leaves the screen (spec 7.1.5).
+    BackHandler(enabled = searchActive) { closeSearch() }
 
     LaunchedEffect(searchText) {
         delay(300)
@@ -112,7 +140,7 @@ fun ChapterDetailScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { searchActive = !searchActive }) {
+                    IconButton(onClick = { if (searchActive) closeSearch() else openSearch() }) {
                         Icon(
                             imageVector = Icons.Default.Search,
                             contentDescription = "Search",
@@ -145,6 +173,9 @@ fun ChapterDetailScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                // Search results stop above the keyboard, so the last ones can be scrolled into view (spec 7.1.8).
+                .consumeWindowInsets(innerPadding)
+                .imePadding()
         ) {
             if (searchActive) {
                 SearchBar(
@@ -158,11 +189,7 @@ fun ChapterDetailScreen(
                         Icon(Icons.Default.Search, contentDescription = null, tint = theme.secondaryTextColor)
                     },
                     trailingIcon = {
-                        IconButton(onClick = {
-                            searchText = ""
-                            debouncedText = ""
-                            searchActive = false
-                        }) {
+                        IconButton(onClick = { closeSearch() }) {
                             Icon(Icons.Default.Close, contentDescription = "Close search", tint = theme.secondaryTextColor)
                         }
                     },
@@ -172,6 +199,7 @@ fun ChapterDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
+                        .focusRequester(searchFocus)
                 ) { }
             }
 

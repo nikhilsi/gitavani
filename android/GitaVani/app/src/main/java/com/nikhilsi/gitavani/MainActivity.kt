@@ -40,6 +40,10 @@ import com.nikhilsi.gitavani.viewmodel.GitaViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Debug test hook: --es theme dusk picks the theme before the window draws (spec 4.2.7).
+        if (BuildConfig.DEBUG) intent.getStringExtra("theme")?.let {
+            getSharedPreferences("gitavani_settings", MODE_PRIVATE).edit().putString("selectedTheme", it).commit()
+        }
         // The saved theme's window, before anything draws, so the first frame has the reader's background.
         setTheme(windowTheme(getSharedPreferences("gitavani_settings", MODE_PRIVATE).getString("selectedTheme", "sattva")))
         super.onCreate(savedInstanceState)
@@ -95,13 +99,26 @@ class MainActivity : ComponentActivity() {
                             navController = navController,
                             viewModel = viewModel
                         )
-                        // Screenshot aid for debug builds:
-                        // adb shell am start -n <app>/com.nikhilsi.gitavani.MainActivity --es openVerse BG4.7 [--ez openLesson true]
+                        // Debug test hooks, mirroring iOS's launch arguments (spec 4.2.7). Release builds ignore them.
+                        //   adb shell am start -n <app>/com.nikhilsi.gitavani.MainActivity
+                        //     --es theme dusk                 the theme (read in onCreate, before the window)
+                        //     --es favorites BG2.47,BG4.7     fills Favorites for this launch's tests
+                        //     --ei openChapter 2              opens a chapter
+                        //     --es openVerse BG4.7            opens a verse [--ez openLesson true for Learn]
+                        //     --es openRoute settings         settings, help, about or favorites
                         if (BuildConfig.DEBUG) {
                             LaunchedEffect(Unit) {
-                                val verse = intent.getStringExtra("openVerse") ?: return@LaunchedEffect
-                                navController.navigate(Routes.verseDetail(verse))
-                                if (intent.getBooleanExtra("openLesson", false)) navController.navigate(Routes.learn(verse))
+                                intent.getStringExtra("favorites")?.split(",")?.map { it.trim() }?.forEach { id ->
+                                    if (id.isNotEmpty() && id !in viewModel.settings.favoriteVerseIds.value) viewModel.settings.toggleFavorite(id)
+                                }
+                                if (intent.hasExtra("openChapter")) navController.navigate(Routes.chapterDetail(intent.getIntExtra("openChapter", 1)))
+                                intent.getStringExtra("openVerse")?.let { verse ->
+                                    navController.navigate(Routes.verseDetail(verse))
+                                    if (intent.getBooleanExtra("openLesson", false)) navController.navigate(Routes.learn(verse))
+                                }
+                                intent.getStringExtra("openRoute")?.let { route ->
+                                    if (route in setOf(Routes.SETTINGS, Routes.HELP, Routes.ABOUT, Routes.FAVORITES)) navController.navigate(route)
+                                }
                             }
                         }
                     }
