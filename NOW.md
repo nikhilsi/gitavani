@@ -1,14 +1,17 @@
 # Now: Current Priorities
 
-**Last Updated**: December 8, 2026
+**Last Updated**: December 9, 2026
 
-## Phase: AmritBani's testing setup for GitaVani (#728), with iOS 1.2 live on the App Store
+## Phase: Android 1.2.0 out, iOS 1.2.1 in review, Google Play next
 
 ### Decided
 
 - Learn's take set and its scorer tasks (#495, #496) are closed for now (Nikhil, Dec 8). Learn stays on its starting cutoff (0.6). The Nov 9 trial had real slips at 0.64 and 0.65, so some slips may be marked Right until a take set tunes it.
 - The data script moved to the API's current routes (GitHub issue #1, Dec 8). The bundled verse data stays as it is. Four verses differ upstream (CHANGELOG, Unreleased), and two of them end in a broken character. No refresh is planned.
-- 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is now part of #739 (Dec 8).
+- 1.2 is iOS only. Android lags behind on new features, and that's fine (Nikhil, Dec 1). The Android port is now part of #739 (Dec 8). It shipped as Android 1.2.0 on Dec 9.
+- iOS 1.2.1 went straight to App Store review with no tester group (Nikhil, Dec 9). He skipped his Android phone checks the same day.
+- F-Droid stays as a channel: it builds each tag on its own and never blocks a release (Dec 9).
+- Store pages put the best foot forward: fresh screenshots of the release in every set, and claims that are exactly true (Nikhil, Dec 9).
 - The public TestFlight link idea is set aside for now. 1.2 went straight to App Store review with no external TestFlight round (Nikhil, Dec 1).
 - Nikhil is not testing Android himself (Nov 10). Android stands on the session's Pixel 8a checks.
 - Family Testers in both apps keep two old, never-accepted invites (Nikhil's kids). Leave them.
@@ -20,30 +23,30 @@
 
 ### In Flight
 
-- **#728, AmritBani's testing setup and the fixes it found.** Method: the CenterEye card ios-testing.
-  - Done Dec 8: the UI test target, the search bug (8e9b85f), and all the readability fixes with sweeps on iPhone and iPad (beed097).
-  - Left, before the next iOS release: a run on Nikhil's iPhone (ask first), including the swipe back from a chapter with its search open and Learn's buttons; a promise check of the store text, Help and the privacy page against the build.
-- The fixes ship in the next iOS release. When that is, is Nikhil's call.
+- **iOS 1.2.1 (build 11) in App Store review**, submitted Dec 9, 11:09 AM PT. It releases on its own after approval. It ships #728's readability fixes, the keyboard fix, the commentary language fix and Help's icons. Checked: all UI tests on the iPhone 17 and iPad Pro 11 Simulators, and the sweeps plus two walk-throughs on Nikhil's iPhone 15 Pro. New App Store screenshots. Promise check: docs/reviews/2026-12-09-promise-check.md.
+- **Android 1.2.0** on GitHub Releases since Dec 9. F-Droid builds it from the v1.2.0 tag on its own (check its listing shows 1.2.0 in a few days).
+- **Google Play:** the app transfer to OmSpark was confirmed by Google support Dec 8 (2 business days, can't be expedited).
 
 ### Next
 
-1. #739: Android catches up with iOS 1.2 and goes live on Google Play from the OmSpark account. That covers the app transfer, the small bug fixes, darker text, the reading view and listen along, and Android 16. The first step is asking Google for the transfer.
+1. #739, Google Play on the OmSpark account once the transfer lands (about Dec 10 or 11): internal test, app content (with the foreground service video, recorded on the emulator), the store listing for Nikhil's OK, production on his go. Then close the personal account.
+2. The next update, both apps:
+   - iOS onboarding at the largest text size: the text scrolls behind the page dots (seen on the iPhone 15 Pro, Dec 9; also in 1.2).
+   - F-Droid's fixed listing (new tablet screenshots, clean status bars, "more contrast") is on main and ships with the next Android version.
+   - Not checked on a phone: Android's rotation during a Learn take, the themed icon, a Dusk cold start on Android 8 to 11, headphones out, Learn's reciter, a hardening "muted" entry; iOS's swipe back from a chapter with its search open.
 
 ### Where It Stands
 
 | Channel | Status | Notes |
 |---------|--------|-------|
-| iOS App Store | Live | v1.2 (build 10), live Dec 2, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
-| F-Droid | Live | v1.0.0. [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. Picks up new `v*` tags on its own |
-| GitHub Releases | Live | v1.0.0 APK + AAB, built by GitHub Actions on tag push |
+| iOS App Store | Live; 1.2.1 in review | v1.2 (build 10), live Dec 2, 2026. v1.2.1 (build 11) submitted Dec 9, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
+| F-Droid | Live | v1.0.0; v1.2.0 tagged Dec 9, 2026 and building. [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. Picks up new `v*` tags on its own |
+| GitHub Releases | Live | v1.2.0 APK + AAB since Dec 9, 2026, built by GitHub Actions on tag push |
 | Google Play | Not public | Closed testing on Nikhil's personal account since Feb 2026. Moving to the OmSpark LLC organization account, which has no 12 testers rule (Dec 8, 2026; see Before the Next Release) |
 
 ### Active
 
-- **Version 1.1 is Word by word plus Learn, released together** (Nikhil, Nov 9).
-  - iOS: live on the App Store since Nov 11, 2026.
-  - Android: built and checked on the Pixel 8a. Play and F-Droid wait for Nikhil's go.
-  - Learn (Abhyāsa) is Phase 2 of [docs/chant-coach-spec.md](docs/chant-coach-spec.md). CenterEye tasks #494 to #500. What's left is under Next.
+- **Version 1.1 (Word by word plus Learn)** went live on iOS Nov 11, 2026. Android never released 1.1 on its own: 1.2.0 carries it (Dec 9). Learn (Abhyāsa) is Phase 2 of [docs/chant-coach-spec.md](docs/chant-coach-spec.md).
 
 ### Before the Next Release
 
