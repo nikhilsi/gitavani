@@ -3,6 +3,10 @@
 
     <!-- Learn: the learner's chant is recognized on the phone. Audio never leaves it. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- The chapter player keeps playing with the phone locked (spec 6.3.9). Media notifications need no
+         notification permission. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <!-- Lets the app find the phone's speech recognition service (Android 11+ package visibility). -->
     <queries>
@@ -39,6 +43,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+        <service
+            android:name=".audio.PlaybackService"
+            android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="androidx.media3.session.MediaSessionService" />
+            </intent-filter>
+        </service>
     </application>
 
 </manifest>

@@ -42,7 +42,9 @@ android/GitaVani/
 │   │   ├── data/
 │   │   │   └── GitaDataService.kt      # Loads JSON from assets, O(1) lookups
 │   │   ├── audio/
-│   │   │   └── VersePlayer.kt          # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
+│   │   │   ├── VersePlayer.kt          # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
+│   │   │   ├── PlaybackService.kt      # Media3 session service: the chapter player, lock screen and notification
+│   │   │   └── ChapterPlayerConnection.kt # the screens' MediaController, connected while the app is started
 │   │   ├── state/
 │   │   │   ├── AppSettings.kt          # SharedPreferences + MutableStateFlow
 │   │   │   └── ReadingProgress.kt      # Last chapter/verse tracking

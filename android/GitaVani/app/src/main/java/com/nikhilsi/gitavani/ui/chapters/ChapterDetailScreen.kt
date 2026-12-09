@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -36,6 +37,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,7 +51,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nikhilsi.gitavani.audio.ChapterPlayback
+import com.nikhilsi.gitavani.audio.LocalChapterPlayer
 import com.nikhilsi.gitavani.data.GitaDataService
+import com.nikhilsi.gitavani.logic.ReadingLogic
 import com.nikhilsi.gitavani.model.Verse
 import com.nikhilsi.gitavani.state.AppSettings
 import com.nikhilsi.gitavani.theme.AppTheme
@@ -73,6 +78,22 @@ fun ChapterDetailScreen(
     val chapter = dataService.chapter(chapterNumber)
     val verses = dataService.versesForChapter(chapterNumber)
     var showFullSummary by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    // The chapter player (spec 6.3, PT 2.1.2). Nothing is in the player before the first Play: Previous and Next
+    // then move the verse Play starts from. Otherwise Play starts at verse 1 after the chapter played to its end,
+    // else at the verse at the top of the list.
+    val player = LocalChapterPlayer.current
+    val playerState by player.state.collectAsState()
+    val endedChapter by ChapterPlayback.endedChapter.collectAsState()
+    val speed by settings.playbackSpeed.collectAsState()
+    val follow by settings.followAlong.collectAsState()
+    val verseIds = remember(verses) { verses.map { it.id } }
+    val loadedHere = playerState.chapter == chapterNumber
+    var chosenStart by rememberSaveable { mutableStateOf<Int?>(null) }
+    val topVerse by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String } }
+    val startIndex = chosenStart ?: if (endedChapter == chapterNumber) 0 else ReadingLogic.startIndex(topVerse, verseIds)
+    val current = if (loadedHere) playerState.index else startIndex
 
     // Saved, so rotation, folding and coming back from a result keep the search (spec 7.1.9).
     var searchText by rememberSaveable { mutableStateOf("") }
@@ -90,6 +111,7 @@ fun ChapterDetailScreen(
     fun openSearch() {
         searchActive = true
         focusSearch = true
+        player.unload()          // opening search stops the chapter (PT 2.1.7)
     }
     LaunchedEffect(focusSearch) {
         if (focusSearch) {
@@ -103,6 +125,18 @@ fun ChapterDetailScreen(
     LaunchedEffect(searchText) {
         delay(300)
         debouncedText = searchText
+    }
+
+    // Follow: the recited verse scrolls to the top (PT 2.1.3). Item 0 is the chapter header.
+    LaunchedEffect(playerState.index, loadedHere, follow) {
+        if (loadedHere && follow && !searchActive) listState.animateScrollToItem(playerState.index + 1)
+    }
+    // The debug hook that opens a chapter and plays it (spec 4.2.7).
+    LaunchedEffect(playerState.connected) {
+        if (playerState.connected && player.playWhenConnected) {
+            player.playWhenConnected = false
+            player.playPause(chapterNumber, verseIds, startIndex, speed)
+        }
     }
 
     val isSearching = debouncedText.trim().length >= 2
@@ -167,6 +201,31 @@ fun ChapterDetailScreen(
                 )
             )
         },
+        bottomBar = {
+            // Hidden while search is open, which also unloads the player (PT 1.3).
+            if (!searchActive && verses.isNotEmpty()) {
+                PlayerBar(
+                    position = "Verse ${current + 1} of ${if (loadedHere) playerState.count else verses.size}",
+                    playing = loadedHere && playerState.playing,
+                    enabled = playerState.connected,
+                    hasNext = current + 1 < verses.size,
+                    speed = speed,
+                    follow = follow,
+                    theme = theme,
+                    onSpeed = {
+                        settings.setPlaybackSpeed(it)
+                        player.setSpeed(it)
+                    },
+                    onPrevious = { if (loadedHere) player.previous() else chosenStart = ReadingLogic.previousIndex(startIndex, 0.0) },
+                    onPlayPause = {
+                        player.playPause(chapterNumber, verseIds, startIndex, speed)
+                        chosenStart = null
+                    },
+                    onNext = { if (loadedHere) player.next() else ReadingLogic.nextIndex(startIndex, verses.size)?.let { chosenStart = it } },
+                    onFollow = { settings.setFollowAlong(it) },
+                )
+            }
+        },
         containerColor = theme.backgroundColor
     ) { innerPadding ->
         Column(
@@ -203,10 +262,10 @@ fun ChapterDetailScreen(
                 ) { }
             }
 
-            LazyColumn(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(state = listState, modifier = Modifier.fillMaxSize()) {
                 // Chapter summary card (hide when searching)
                 if (!isSearching && chapter != null) {
-                    item {
+                    item(key = "header") {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()

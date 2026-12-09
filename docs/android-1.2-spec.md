@@ -185,7 +185,7 @@ A `MediaSessionService` (`PlaybackService`) owns an ExoPlayer and a MediaSession
 
 **Lock screen and notification:**
 1. Media3 builds them from the session (RS 4). Title "Chapter 2, Verse 47", album "Bhagavad Gita", artist "GitaVani" (PT 2.1.5).
-2. **Artwork (SR 27):** a bundled square PNG made from the store icon (512 px), set as `artworkData`. The adaptive launcher icon is XML, which the notification can't use.
+2. **Artwork (SR 27):** a bundled square PNG made from the store icon (512 px), assets/now_playing.png, set as `artworkUri` (asset:///now_playing.png). Not `artworkData`: the bytes would travel with every verse of the playlist to each controller, about 20 MB for a long chapter (changed in step 6). The adaptive launcher icon is XML, which the notification can't use.
 3. **Commands (SR 5).** For the media notification controller and any other outside controller, remove `COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM`, `COMMAND_SEEK_BACK` and `COMMAND_SEEK_FORWARD` in `onConnectAsync`. They keep play, pause, next and previous, so the scrubber can't be dragged, as on iOS. The app's own controller keeps the default commands. Next turns off on the last verse by itself.
 4. **Tapping the notification (SR 6)** brings the app back to the chapter screen: `setSessionActivity` with a PendingIntent from the launcher intent, and `MainActivity` becomes `singleTop`. Never a second copy of the activity.
 5. Headset and Bluetooth buttons work through the session.
@@ -362,7 +362,7 @@ The Android version of the ios-testing card's method.
 5. **Audio (SR 34):**
    - **A call:** `adb emu gsm call 5551234`, then `adb emu gsm cancel 5551234`. The verse player stays paused; the chapter player resumes only if it was playing.
    - **A notification sound** ducks the recitation and doesn't pause it.
-   - **Headset buttons:** `adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE` and `KEYCODE_MEDIA_NEXT`, `KEYCODE_MEDIA_PREVIOUS`. Previous at 0.5x after 3 s of media time (1.5 s of listening) goes back a verse.
+   - **Headset buttons:** `adb shell input keyevent KEYCODE_MEDIA_PLAY_PAUSE` and `KEYCODE_MEDIA_NEXT`, `KEYCODE_MEDIA_PREVIOUS`. At 0.5x, Previous 0.5 s into a verse goes back a verse; 3 s in (1.5 s of media, 3 s of listening) it restarts the verse, where ExoPlayer's own rule would go back. With the screen off, injected keys are dropped; use `adb shell cmd media_session dispatch play-pause`, which takes the headset button's path.
    - **The notification tap** lands on the same chapter screen with one activity (`adb shell dumpsys activity activities`).
    - **Swiping the app away** stops playback.
    - **Android 17's background audio check:** with `adb shell cmd audio set-enable-hardening throw`, play a chapter, lock the phone, pause and play from the lock screen; pause for more than 10 minutes, then play from the lock screen and the headset key; send verse audio to the background. The app doesn't crash, and `adb shell dumpsys audio` shows no hardening entry for the app.

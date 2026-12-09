@@ -79,7 +79,9 @@ app/src/main/
 │   │                                    # Builds O(1) lookup maps: verseById, versesByChapter
 │   │
 │   ├── audio/
-│   │   └── VersePlayer.kt              # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
+│   │   ├── VersePlayer.kt              # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
+│   │   ├── PlaybackService.kt          # Media3 session service: the chapter player, lock screen and notification
+│   │   └── ChapterPlayerConnection.kt # the screens' MediaController, connected while the app is started
 │   │
 │   ├── state/
 │   │   ├── AppSettings.kt              # SharedPreferences-backed settings with StateFlow

@@ -1,6 +1,7 @@
 package com.nikhilsi.gitavani
 
 import android.os.Build
+import android.content.Intent
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -21,6 +22,8 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -32,7 +35,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.rememberNavController
+import com.nikhilsi.gitavani.audio.ChapterPlayerConnection
+import com.nikhilsi.gitavani.audio.LocalChapterPlayer
 import com.nikhilsi.gitavani.theme.AppTheme
+import androidx.compose.runtime.CompositionLocalProvider
 import com.nikhilsi.gitavani.theme.GitaVaniTheme
 import com.nikhilsi.gitavani.ui.navigation.GitaNavGraph
 import com.nikhilsi.gitavani.ui.navigation.Routes
@@ -40,6 +46,31 @@ import com.nikhilsi.gitavani.ui.onboarding.OnboardingScreen
 import com.nikhilsi.gitavani.viewmodel.GitaViewModel
 
 class MainActivity : ComponentActivity() {
+    /** The screens' handle on the chapter player: connected while the activity is started (spec 6.3). */
+    private lateinit var chapterPlayer: ChapterPlayerConnection
+
+    override fun onStart() {
+        super.onStart()
+        chapterPlayer.connect()
+    }
+
+    /**
+     * A launch intent whose debug test hooks haven't run yet (spec 4.2.7). Set by a fresh launch and by every new
+     * intent, never by a rotation. After a force-stop Android restores the old activity with its saved state and
+     * hands the new launch to onNewIntent, so both places count.
+     */
+    private var pendingHooks by mutableStateOf<Intent?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (BuildConfig.DEBUG) pendingHooks = intent
+    }
+
+    override fun onStop() {
+        chapterPlayer.disconnect()
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // The debug test hooks act on a fresh launch only, not again after a rotation or process death.
         val freshLaunch = savedInstanceState == null
@@ -53,7 +84,10 @@ class MainActivity : ComponentActivity() {
         setTheme(windowTheme(savedTheme))
         super.onCreate(savedInstanceState)
         edgeToEdge(dark = savedTheme == "dusk")
-        setContent {
+        chapterPlayer = ChapterPlayerConnection(applicationContext)
+        // Debug test hook: --ei openChapter 2 --ez play true plays the chapter once the player connects.
+        if (BuildConfig.DEBUG && freshLaunch) pendingHooks = intent
+        setContent { CompositionLocalProvider(LocalChapterPlayer provides chapterPlayer) {
             val viewModel: GitaViewModel = viewModel()
             val theme by viewModel.currentTheme.collectAsState()
 
@@ -89,11 +123,17 @@ class MainActivity : ComponentActivity() {
                         //   adb shell am start -n <app>/com.nikhilsi.gitavani.MainActivity
                         //     --es theme dusk                 the theme (read in onCreate, before the window)
                         //     --es favorites BG2.47,BG4.7     fills Favorites for this launch's tests
-                        //     --ei openChapter 2              opens a chapter
+                        //     --ei openChapter 2              opens a chapter [--ez play true plays it]
                         //     --es openVerse BG4.7            opens a verse [--ez openLesson true for Learn]
                         //     --es openRoute settings         settings, help, about or favorites
-                        if (BuildConfig.DEBUG && freshLaunch) {
-                            LaunchedEffect(Unit) {
+                        val hooks = pendingHooks
+                        if (BuildConfig.DEBUG && hooks != null) {
+                            LaunchedEffect(hooks) {
+                                pendingHooks = null
+                                val intent = hooks
+                                // A theme in a new intent: the window is already drawn, so it changes in place.
+                                intent.getStringExtra("theme")?.let { viewModel.settings.setSelectedTheme(it) }
+                                if (intent.getBooleanExtra("play", false)) chapterPlayer.playWhenConnected = true
                                 intent.getStringExtra("favorites")?.split(",")?.map { it.trim() }?.forEach { id ->
                                     if (id.isNotEmpty() && id !in viewModel.settings.favoriteVerseIds.value) viewModel.settings.toggleFavorite(id)
                                 }
@@ -110,7 +150,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
-        }
+        } }
     }
 }
 

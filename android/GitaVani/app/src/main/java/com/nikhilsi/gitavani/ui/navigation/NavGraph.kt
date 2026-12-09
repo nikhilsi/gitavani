@@ -13,6 +13,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.nikhilsi.gitavani.audio.LocalChapterPlayer
 import com.nikhilsi.gitavani.ui.chapters.ChapterDetailScreen
 import com.nikhilsi.gitavani.ui.chapters.ChapterListScreen
 import com.nikhilsi.gitavani.ui.common.HelpScreen
@@ -44,6 +45,7 @@ fun GitaNavGraph(
     viewModel: GitaViewModel
 ) {
     val theme by viewModel.currentTheme.collectAsState()
+    val chapterPlayer = LocalChapterPlayer.current
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = LocalFocusManager.current
 
@@ -60,6 +62,8 @@ fun GitaNavGraph(
                 focus.clearFocus(force = true)
                 // Leaving the verse screen stops its audio, unless Learn is what covers it (6.2.1).
                 if (previous == Routes.VERSE_DETAIL && route != Routes.LEARN) viewModel.versePlayer.stop()
+                // Leaving a chapter in any direction unloads its player (PT 2.1.7).
+                if (previous == Routes.CHAPTER_DETAIL) chapterPlayer.unload()
             }
             previous = route
         }

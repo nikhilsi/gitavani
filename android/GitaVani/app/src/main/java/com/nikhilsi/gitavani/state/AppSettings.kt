@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.encodeToString
+import com.nikhilsi.gitavani.logic.ReadingLogic
 
 class AppSettings(context: Context) {
     private val prefs: SharedPreferences =
@@ -35,6 +36,14 @@ class AppSettings(context: Context) {
         prefs.getBoolean("showWordByWord", false)
     )
     val showWordByWord: StateFlow<Boolean> = _showWordByWord.asStateFlow()
+
+    /** The chapter player's speed (PT 2.1.2): one of ReadingLogic.speeds; anything else reads as 1. */
+    private val _playbackSpeed = MutableStateFlow(ReadingLogic.savedSpeed(prefs.getFloat("playbackSpeed", 1f)))
+    val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
+
+    /** Whether the reading view follows the recited verse (PT 2.1.3). */
+    private val _followAlong = MutableStateFlow(prefs.getBoolean("followAlong", true))
+    val followAlong: StateFlow<Boolean> = _followAlong.asStateFlow()
 
     private val _selectedTheme = MutableStateFlow(
         prefs.getString("selectedTheme", "sattva") ?: "sattva"
@@ -108,6 +117,16 @@ class AppSettings(context: Context) {
     fun setShowWordByWord(show: Boolean) {
         _showWordByWord.value = show
         prefs.edit().putBoolean("showWordByWord", show).apply()
+    }
+
+    fun setPlaybackSpeed(speed: Float) {
+        _playbackSpeed.value = speed
+        prefs.edit().putFloat("playbackSpeed", speed).apply()
+    }
+
+    fun setFollowAlong(follow: Boolean) {
+        _followAlong.value = follow
+        prefs.edit().putBoolean("followAlong", follow).apply()
     }
 
     fun setSelectedTheme(theme: String) {

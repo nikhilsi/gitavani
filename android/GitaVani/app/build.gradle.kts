@@ -116,6 +116,7 @@ dependencies {
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
     implementation(libs.kotlinx.serialization.json)
 
     // UI tests (spec 12.2). Run them on an emulator only: ANDROID_SERIAL=emulator-5580 ./gradlew connectedDebugAndroidTest

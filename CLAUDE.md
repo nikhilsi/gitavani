@@ -227,7 +227,7 @@ GitaVani/
 - This app is a **gift for my wife**. Quality and polish matter.
 - She's using a **crappy app with colored backgrounds, hard-to-read fonts, and ads**. We're building the antidote.
 - The data source API is **static and free** — no API keys, no rate limits.
-- **No external dependencies**. iOS: SwiftUI + Foundation + UIKit only. Android: Jetpack/AndroidX only.
+- **No external dependencies**. iOS: SwiftUI + Foundation + UIKit only. Android: Jetpack/AndroidX only. Media3 brings Google's Guava (Apache-2.0) along for its futures; nothing else is added for it.
 - **MIT license** on app code, **LGPL-3.0** on data source. Source code is public on GitHub.
 - **Do not optimize without discussing first** — always discuss architecture/approach before making changes.
 

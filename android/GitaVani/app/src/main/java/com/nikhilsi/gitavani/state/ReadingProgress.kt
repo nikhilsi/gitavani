@@ -6,7 +6,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class ReadingProgress(context: Context) {
+/**
+ * The reader's place (PT 2.5). One instance for the process: the chapter player's service saves the place while a
+ * verse plays, and Home's Continue Reading must see it at once.
+ */
+class ReadingProgress private constructor(context: Context) {
+    companion object {
+        @Volatile private var instance: ReadingProgress? = null
+        fun get(context: Context): ReadingProgress =
+            instance ?: synchronized(this) { instance ?: ReadingProgress(context.applicationContext).also { instance = it } }
+    }
+
     private val prefs: SharedPreferences =
         context.getSharedPreferences("gitavani_progress", Context.MODE_PRIVATE)
 

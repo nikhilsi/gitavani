@@ -28,7 +28,7 @@ rm -rf "${RESULTS:?}"
 filter=()
 [[ -n "${1:-}" ]] && filter=("-Pandroid.testInstrumentationRunnerArguments.class=com.nikhilsi.gitavani.$1")
 log="${TMPDIR:-/tmp}/gitavani-ui-tests.log"
-(cd "$ROOT/android/GitaVani" && ./gradlew connectedDebugAndroidTest "${filter[@]}" --console=plain > "$log" 2>&1) || true
+(cd "$ROOT/android/GitaVani" && ./gradlew connectedDebugAndroidTest ${filter[@]+"${filter[@]}"} --console=plain > "$log" 2>&1) || true
 
 python3 -I - "$RESULTS" "$log" <<'EOF'
 import sys, glob, xml.etree.ElementTree as ET

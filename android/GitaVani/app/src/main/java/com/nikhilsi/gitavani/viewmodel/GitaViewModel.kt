@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 class GitaViewModel(application: Application) : AndroidViewModel(application) {
     val dataService = GitaDataService()
     val settings = AppSettings(application)
-    val readingProgress = ReadingProgress(application)
+    val readingProgress = ReadingProgress.get(application)
     val versePlayer = VersePlayer(application)
     val learnProgress = LearnProgress(application)
 
