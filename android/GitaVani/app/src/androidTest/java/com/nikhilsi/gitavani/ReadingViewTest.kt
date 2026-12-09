@@ -95,6 +95,32 @@ class ReadingViewTest {
         }
     }
 
+    /** Home's Continue Reading opens the screen the reader was on (PT 2.5). */
+    @Test fun continueReadingToTheChapter() {
+        TestApp.reset()
+        com.nikhilsi.gitavani.state.ReadingProgress.get(TestApp.context).update(2, 30, "chapter")
+        TestApp.launch().use {
+            compose.waitForText("Continue Reading")
+            compose.waitForIdle()
+            compose.onNodeWithText("Continue Reading").performClick()
+            compose.waitForText("Verse 30 of 72")
+            assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasContentDescription("Play audio")).fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test fun continueReadingToTheVerse() {
+        TestApp.reset()
+        com.nikhilsi.gitavani.state.ReadingProgress.get(TestApp.context).update(2, 30, "verse")
+        TestApp.launch().use {
+            compose.waitForText("Continue Reading")
+            compose.waitForIdle()
+            compose.onNodeWithText("Continue Reading").performClick()
+            compose.waitForText("Chapter 2, Verse 30")
+            TestApp.device.pressBack()
+            compose.waitForText("Verse 30 of 72")
+        }
+    }
+
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithEnabledPlay() =
         onAllNodes(androidx.compose.ui.test.hasContentDescription("Play") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes()
 }

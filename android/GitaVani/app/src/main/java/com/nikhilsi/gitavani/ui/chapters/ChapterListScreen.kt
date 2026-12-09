@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nikhilsi.gitavani.data.GitaDataService
+import com.nikhilsi.gitavani.logic.ReadingLogic
 import com.nikhilsi.gitavani.model.Language
 import com.nikhilsi.gitavani.model.Verse
 import com.nikhilsi.gitavani.state.AppSettings
@@ -67,6 +68,8 @@ fun ChapterListScreen(
     theme: AppTheme,
     onChapterClick: (Int) -> Unit,
     onVerseClick: (String) -> Unit,
+    /** Continue Reading: a chapter, the verse, and whether to open that verse's screen on top (PT 2.5). */
+    onContinueReading: (Int, Int, Boolean) -> Unit,
     onSettingsClick: () -> Unit,
     onHelpClick: () -> Unit,
     onFavoritesClick: () -> Unit
@@ -76,6 +79,7 @@ fun ChapterListScreen(
     val favoriteIds by settings.favoriteVerseIds.collectAsState()
     val lastChapter by readingProgress.lastReadChapter.collectAsState()
     val lastVerse by readingProgress.lastReadVerse.collectAsState()
+    val lastScreen by readingProgress.lastReadScreen.collectAsState()
     val hasProgress = lastChapter > 0 && lastVerse > 0
 
     // Saved, so rotation, folding and coming back from a result keep the search (spec 7.1.9).
@@ -300,7 +304,9 @@ fun ChapterListScreen(
                                     chapterName = chapter.meaning.oppositeLanguage(defaultLanguage),
                                     theme = theme,
                                     onTap = {
-                                        leaving { onVerseClick("BG${lastChapter}.${lastVerse}") }
+                                        // "chapter" opens the chapter at that verse; "verse" (and "" from before 1.2)
+                                        // opens the chapter with that verse's screen on top, so Back lands in it.
+                                        leaving { onContinueReading(lastChapter, lastVerse, ReadingLogic.screen(lastScreen) == ReadingLogic.Screen.VERSE) }
                                     },
                                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                                 )

@@ -83,6 +83,7 @@ fun GitaNavGraph(
                 theme = theme,
                 onChapterClick = { navController.navigate(Routes.chapterDetail(it)) },
                 onVerseClick = { navController.navigate(Routes.verseDetail(it)) },
+                onContinueReading = { chapter, verse, open -> navController.navigate(Routes.chapterDetail(chapter, verse, open)) },
                 onSettingsClick = { navController.navigate(Routes.SETTINGS) },
                 onHelpClick = { navController.navigate(Routes.HELP) },
                 onFavoritesClick = { navController.navigate(Routes.FAVORITES) }
