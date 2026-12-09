@@ -232,6 +232,9 @@ GitaVani/
 
 ### Android Build Commands
 ```bash
+# Java: Android Studio's bundled JDK (25 since Rabbit 3) or Homebrew's openjdk@17 (what CI uses)
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+
 # Debug build
 cd android/GitaVani && ./gradlew assembleDebug
 

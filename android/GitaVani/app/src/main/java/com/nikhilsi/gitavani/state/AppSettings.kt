@@ -150,9 +150,6 @@ class AppSettings(context: Context) {
         prefs.edit().putBoolean("hasSeenOnboarding", seen).apply()
     }
 
-    fun isFavorite(verseId: String): Boolean =
-        _favoriteVerseIds.value.contains(verseId)
-
     fun toggleFavorite(verseId: String) {
         val current = _favoriteVerseIds.value.toMutableList()
         val index = current.indexOf(verseId)

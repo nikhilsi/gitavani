@@ -29,8 +29,6 @@ class LearnProgress(context: Context) {
         prefs.edit().putString(KEY, JSONObject(next.mapValues { it.value.code }).toString()).apply()
     }
 
-    fun status(verseId: String): Status? = _statuses.value[verseId]
-
     /** The first take on a verse moves it from New to Learning. A Learned verse stays Learned. */
     fun markLearning(verseId: String) {
         if (verseId !in _statuses.value) save(_statuses.value + (verseId to Status.LEARNING))

@@ -29,6 +29,8 @@
   - Docs: the Learn spec's states, buttons, tips and data shape, and the architecture doc's status, screen diagrams and iPad font default, now match the code.
 
 ### Changed
+- Android build toolchain (#739 step 1, docs/android-1.2-spec.md 4): Gradle 9.8.1, Android Gradle Plugin 9.4.1 with its built-in Kotlin, Kotlin 2.5.0, Compose BOM 2026.12.00, Navigation 2.10.2, Lifecycle 2.11.1, activity-compose 1.13.0, core 1.19.1, kotlinx-serialization 1.13.0. Targets Android 17 (API 37) and compiles against 37.2, which Compose 1.13 needs. Java 17 bytecode. Version 1.2.0 (versionCode 3). DataStore and the Compose preview tooling are gone (unused), with four unused members and two unused launcher drawables. Builds and its unit tests pass on JDK 17 and 25.
+- CI: a new Android Check workflow runs the unit tests, lint and a release build with no keystore (as F-Droid builds it) on every push to main that touches the Android app or the data. The release workflow fires only on tags vX.Y.Z and stops if the tag doesn't match versionName.
 - The data script (scripts/fetch_gita_data.py) uses the API's current routes under `/bhagavad-gita/`, at the API maintainer's request (GitHub issue #1). The new routes returned the same bytes as the old ones. A full run on Dec 8, 2026 passed the script's own checks with all 701 verses. The apps don't call the API. Their bundled data is unchanged.
 - That run found four verses that differ from the bundled file (made Feb 11, 2026):
   - BG3.1 and BG3.2: small upstream fixes to Swami Ramsukhdas's Hindi translation.

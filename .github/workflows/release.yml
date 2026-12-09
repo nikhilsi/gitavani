@@ -1,9 +1,11 @@
 name: Android Release
 
+# Android releases only: tags vX.Y.Z matching the app's versionName (docs/android-1.2-spec.md 4.3, 4.5.4).
+# iOS releases don't use v tags.
 on:
   push:
     tags:
-      - 'v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+'
 
 permissions:
   contents: write
@@ -15,11 +17,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check the tag matches versionName
+        run: |
+          TAG=${GITHUB_REF#refs/tags/v}
+          NAME=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' android/GitaVani/app/build.gradle.kts)
+          echo "tag $TAG, versionName $NAME"
+          test "$TAG" = "$NAME"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
+
+      - name: Set up Gradle (with its cache)
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Decode keystore
         run: |

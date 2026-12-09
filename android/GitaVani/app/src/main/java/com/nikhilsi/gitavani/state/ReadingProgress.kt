@@ -16,9 +16,6 @@ class ReadingProgress(context: Context) {
     private val _lastReadVerse = MutableStateFlow(prefs.getInt("lastReadVerse", 0))
     val lastReadVerse: StateFlow<Int> = _lastReadVerse.asStateFlow()
 
-    val hasProgress: Boolean
-        get() = _lastReadChapter.value > 0 && _lastReadVerse.value > 0
-
     fun update(chapter: Int, verse: Int) {
         _lastReadChapter.value = chapter
         _lastReadVerse.value = verse

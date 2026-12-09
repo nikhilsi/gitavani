@@ -1,0 +1,42 @@
+name: Android Check
+
+# Every push to main that touches the Android app or its data: unit tests, lint, and the release build
+# with no keystore, which is how F-Droid builds it from source (docs/android-1.2-spec.md 4.3).
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'data/**'
+      - '.github/workflows/android-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle (with its cache)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Unit tests and lint
+        working-directory: android/GitaVani
+        run: ./gradlew testDebugUnitTest lintDebug
+
+      - name: Release build without a keystore, as F-Droid builds it
+        working-directory: android/GitaVani
+        run: |
+          test ! -f keystore.properties
+          ./gradlew :app:assembleRelease
+          ls -la app/build/outputs/apk/release/

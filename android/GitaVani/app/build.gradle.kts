@@ -1,8 +1,8 @@
 import java.util.Properties
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
 }
@@ -15,15 +15,21 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "com.nikhilsi.gitavani"
-    compileSdk = 35
+    // Compile against Android 17 QPR2 (37.2): Compose 1.13 needs 37.1 or later. QPR2 changes no target
+    // behavior; targetSdk stays 37 (spec 4.1).
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
 
     defaultConfig {
         applicationId = "com.nikhilsi.gitavani"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        targetSdk = 37
+        versionCode = 3
+        versionName = "1.2.0"
     }
 
     signingConfigs {
@@ -53,13 +59,10 @@ android {
         }
     }
 
+    // Bytecode for Java 17, with no toolchain block: Gradle runs on whatever JDK starts it (spec 4.2.2).
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = "11"
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     buildFeatures {
@@ -68,8 +71,15 @@ android {
     }
 }
 
+// AGP 9 builds Kotlin itself; the Compose and serialization plugins align it to their version.
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
+}
+
 dependencies {
-    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.process)
@@ -77,14 +87,11 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
-    implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
 
-    debugImplementation(libs.androidx.ui.tooling)
 
     // Local JVM tests only (app/src/test); never packaged into the app.
     testImplementation(libs.junit)
