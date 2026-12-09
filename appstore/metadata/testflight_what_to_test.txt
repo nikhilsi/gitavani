@@ -1,10 +1,9 @@
-Thank you for testing GitaVani. Please read and listen the way you would every day. Tell us about anything that feels wrong.
+Thank you for testing GitaVani. This update makes the text easier to read.
 
 Things to try:
-- Open a chapter. Each verse shows the Sanskrit and its English. Tap the translator's name at the top to choose another.
-- Tap Play at the bottom. The verses play one after another. The word being recited is highlighted.
-- Lock your phone. It keeps playing.
-- Tap 1x to slow down or speed up.
-- Tap a verse for its word meanings and commentary.
+- Switch between the four themes in Settings. Text should be easy to read in each.
+- Make the text larger in your phone's settings. Nothing should be cut off.
+- Open the search on the home screen, tap a chapter, then go back. The keyboard should stay down.
+- With the app set to Hindi, open a verse. Then set the app to English in Settings. Commentary should show in English.
 
 To send feedback, take a screenshot, tap the preview, then Share Beta Feedback. You can also write to thegitavani@gmail.com.

@@ -1,5 +1,5 @@
-Read and listen
+Easier to read
 
-Open a chapter to read it top to bottom, each verse with its translation. Tap Play to hear the chapter. The verse and the word being recited light up as it plays. It keeps playing with your phone locked. You can slow it down or speed it up.
+Text has more contrast in every theme. Buttons are bigger and easier to tap. Large text sizes fit on the screen.
 
-Continue Reading now opens the screen you were on.
+Also fixed: the search keyboard no longer pops back up when you come back to a screen. The commentary language you choose is kept.

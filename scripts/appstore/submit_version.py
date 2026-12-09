@@ -1,10 +1,10 @@
 """Prepare (and with --submit, submit) a GitaVani version for App Store review through the App Store Connect API.
-Used for 1.2 (build 10) on Dec 1, 2026. Set VERSION and BUILD below first. The key lives in ~/.secrets/apple (asc.py).
+Used for 1.2 (build 10) on Dec 1, 2026 and 1.2.1 (build 11) on Dec 9, 2026. Set VERSION and BUILD below first. The key lives in ~/.secrets/apple (asc.py).
 
 Steps, each idempotent:
-  1. The 1.2 App Store version (created if missing), released automatically after approval.
+  1. The VERSION App Store version (created if missing), released automatically after approval.
   2. en-US: What's New, description, promotional text from appstore/metadata.
-  3. Build 9 attached.
+  3. Build BUILD attached.
   4. Screenshots: both sets (APP_IPHONE_67, APP_IPAD_PRO_3GEN_129) replaced with appstore/screenshots.
   5. Review notes from appstore/metadata/review_notes.txt.
   6. --submit: a review submission with this version, submitted.
@@ -15,8 +15,8 @@ import asc
 
 REPO = os.path.expanduser("~/src/gh/gitavani")
 APP = "6759077934"
-VERSION = "1.2"     # the version to create or update
-BUILD = "10"        # the uploaded build to attach
+VERSION = "1.2.1"   # the version to create or update
+BUILD = "11"        # the uploaded build to attach
 SETS = {"APP_IPHONE_67": "appstore/screenshots/iphone-6.9", "APP_IPAD_PRO_3GEN_129": "appstore/screenshots/ipad-13"}
 
 
