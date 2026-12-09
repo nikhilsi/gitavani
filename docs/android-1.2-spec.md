@@ -252,7 +252,7 @@ PT 1.3 entire. On Android:
    - Back from a verse in the same chapter: scroll to the verse the reader swiped to, or put the same verse back at the top.
    - Back from a verse that swiped into another chapter: leave that place alone.
    - Back while the chapter search is still open: the search stays open, and the verse opened becomes the place to return to when it closes (SR 20).
-10. **Saving the place** (PT 2.5, SR 20): only the reader's own scrolling saves, not the app's scrolls. Nothing saves while the header is at the top or search is open. While a verse is loaded, the service saves the recited verse instead (6.3).
+10. **Saving the place** (PT 2.5, SR 20): only the reader's own scrolling saves, not the app's scrolls: a drag and its fling, and the verse at the top when the reader leaves the screen, which also covers TalkBack, keyboard and mouse scrolling. Nothing saves while the header is at the top or search is open. While a verse is loaded, the service saves the recited verse instead (6.3).
 11. **Re-anchoring:** a change of text size, Roman letters, language, translator or width puts the verse at the top back at the top. Use the list state's first visible item.
 
 ### 7.5 Verse screen
@@ -318,7 +318,7 @@ Add, with PT 2.7's defaults:
 1. **Colors:** port PT 2.8's values exactly, including `highlight`, `highlightBar` (the accent) and `textOnAccent` (the background). Fill the Material color scheme from them, so Material buttons get readable text (CR 7).
 2. **One check for both apps:** extend `scripts/check_theme_contrast.py` to read `AppTheme.kt` too. It fails if the two apps' colors differ or any pair drops below its ratio.
 3. **Font size:** the slider value is used as sp. Android's sp already includes the system font scale, so it isn't applied twice (PT 4.14). Offsets per PT 2.9.
-4. **Fonts (SR 25):** "GitaVani" in the serif family on Home, About and the share card; tabular digits for "Verse N of M"; line heights set from iOS's line spacing (font size plus the spacing). The sweep checks that italic Roman letters with diacritics render.
+4. **Fonts (SR 25):** "GitaVani" in the serif family on Home, About and the share card; tabular digits for "Verse N of M"; line heights from iOS's: the font's natural line height plus iOS's spacing, about 1.2 times the size plus the spacing for Latin text, and Devanagari's own natural height, which is already taller (corrected after the steps 7 to 9 breaker pass; it was font size plus the spacing, which set Sanskrit lines tighter than iOS). The sweep checks that italic Roman letters with diacritics render.
 5. **Large text (SR 23).** The action bar drops its words when they don't fit. The speed label stops growing at font scale 1.5. Follow goes icon-only at font scale 1.5 or more. The Play icon is 48 dp scaled, capped at 64 dp.
 6. **TalkBack:** labels and values mirror PT 2.10's VoiceOver strings. Switches, chips and theme tiles report their selected state. Each verse row reads as one item with PT 1.3's label.
 7. **Touch targets** at least 48 dp.

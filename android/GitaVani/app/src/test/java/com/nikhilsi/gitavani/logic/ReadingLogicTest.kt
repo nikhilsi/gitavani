@@ -281,8 +281,10 @@ class ReadingLogicTest {
             val v = byId.getValue(id)
             rows.forEachIndexed { l, row ->
                 if (row == null) return@forEachIndexed
-                val parts = lines[l].deva.split(" ")
-                val count = parts.size
+                // The app's own count (ReadingLogic.wordCount), as Swift counts: empty pieces dropped.
+                val parts = lines[l].deva.split(" ").filter { it.isNotEmpty() }
+                val count = ReadingLogic.wordCount(lines[l].deva)
+                assertEquals("$id line $l", parts.size, count)
                 assertEquals("$id line $l", count, row.size)
                 assertEquals("$id line $l out of order", row.sorted(), row)
                 lines[l].audio?.let { span ->
@@ -301,7 +303,10 @@ class ReadingLogicTest {
             }
         }
         println("lit words: Sanskrit $sanskrit of $total, Roman $roman of $total")
-        assertTrue(sanskrit.toDouble() / total > 0.99)
+        // iOS's figures (docs/reading-view-spec.md 5.9): every timed word in the Sanskrit, 5,580 in the Roman letters.
+        assertEquals(6304, total)
+        assertEquals(total, sanskrit)
+        assertEquals(5580, roman)
     }
 
     // Search

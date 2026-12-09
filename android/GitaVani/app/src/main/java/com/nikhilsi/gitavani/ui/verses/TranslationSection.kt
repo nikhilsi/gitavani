@@ -70,7 +70,7 @@ fun TranslationSection(
                 text = current.text,
                 fontSize = fontSize.sp,
                 color = theme.primaryTextColor,
-                lineHeight = (fontSize + 4).sp
+                lineHeight = (fontSize * 1.2f + 4).sp
             )
             Text(text = current.author, fontSize = 12.sp, color = theme.secondaryTextColor)
         }

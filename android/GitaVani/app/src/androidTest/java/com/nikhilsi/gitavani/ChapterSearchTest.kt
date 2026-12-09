@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.nikhilsi.gitavani.state.ReadingProgress
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -60,6 +62,8 @@ class ChapterSearchTest {
         TestApp.launch("openChapter" to 2).use {
             waitForRow(1)
             search("uvāca")
+            // Filtered: 2.3 has no "uvāca", 2.1 has it in its Roman letters.
+            compose.waitUntil(5_000) { compose.onAllNodes(TestApp.verseRow(3)).fetchSemanticsNodes().isEmpty() }
             waitForRow(1)
             compose.onNode(TestApp.button("Search")).performClick()      // closes it
         }
@@ -83,6 +87,8 @@ class ChapterSearchTest {
             val before = barVerse()!!
             search("arjuna")
             compose.waitUntil(5_000) { barVerse() == null }       // the bar hides while searching
+            // Some other place, so only closing the search can put this verse back.
+            ReadingProgress.get(TestApp.context).update(1, 1, "verse")
             compose.onNodeWithContentDescription("Close search").performClick()
             compose.waitUntil(5_000) { barVerse() == before }
             compose.waitUntil(5_000) { progress.getInt("lastReadVerse", 0) == before }
@@ -104,6 +110,25 @@ class ChapterSearchTest {
             compose.onNode(hasSetTextAction()).assertTextContains("dhṛtarāṣṭra")
             compose.onNodeWithContentDescription("Close search").performClick()
             compose.waitUntil(5_000) { barVerse() == 6 }
+        }
+    }
+
+    /** Back from a result keeps the results where they were, not back at the first match (breaker steps 7-9, 1). */
+    @Test fun backFromAResultKeepsTheResultsScroll() {
+        TestApp.reset()
+        TestApp.launch("openChapter" to 2).use {
+            waitForRow(1)
+            search("arjuna")                                          // 10 matches; 2.1 is the first
+            waitForRow(1)
+            repeat(4) { compose.onRoot().performTouchInput { swipeUp(startY = centerY + height * 0.3f, endY = centerY - height * 0.3f) } }
+            compose.waitUntil(5_000) { compose.onAllNodes(TestApp.verseRow(1)).fetchSemanticsNodes().isEmpty() }
+            compose.onAllNodes(hasContentDescription("Verse ", substring = true))[0].performClick()
+            compose.waitForLabel("Play audio")
+            TestApp.device.pressBack()
+            compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            Thread.sleep(1_000)
+            compose.waitForIdle()
+            assertEquals(0, compose.onAllNodes(TestApp.verseRow(1)).fetchSemanticsNodes().size)
         }
     }
 }

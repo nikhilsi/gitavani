@@ -144,6 +144,7 @@ class ChapterPlayerTest {
     /** Leaving for a verse forgets where Previous and Next put the start (breaker steps 5-6, finding 5). */
     @Test fun leavingForAVerseForgetsTheChosenStart() {
         TestApp.reset()
+        prefs.edit().putBoolean("followAlong", false).commit()     // so verse 1 stays on screen to tap
         TestApp.launch("openChapter" to 2).use {
             openChapter2()
             tap("Next verse")
@@ -165,6 +166,21 @@ class ChapterPlayerTest {
             TestApp.device.pressBack()
             compose.waitForText("GitaVani")
             compose.waitUntil(5_000) { ChapterPlayback.endedChapter.value == null }
+        }
+    }
+
+    /** Next before Play is iOS's paused load: the start is the place, and Follow brings it up (breaker steps 7-9, 4). */
+    @Test fun nextBeforePlaySavesThePlace() {
+        TestApp.reset()
+        TestApp.launch("openChapter" to 2).use {
+            openChapter2()
+            tap("Next verse")
+            tap("Next verse")
+            compose.waitForText("Verse 3 of 72")
+            val progress = TestApp.context.getSharedPreferences("gitavani_progress", Context.MODE_PRIVATE)
+            compose.waitUntil(5_000) { progress.getInt("lastReadVerse", 0) == 3 }
+            assertEquals("chapter", progress.getString("lastReadScreen", ""))
+            assertFalse("nothing should play before Play", TestApp.musicPlaying)
         }
     }
 }

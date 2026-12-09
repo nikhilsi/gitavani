@@ -47,6 +47,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -57,7 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -118,7 +119,12 @@ fun ChapterDetailScreen(
     val preferred = if (language == "hindi") prefHindi else prefEnglish
     val rows = remember(verses, language, preferred) { verses.map { it to shown(it, language, preferred) } }
     val verseIds = remember(verses) { verses.map { it.id } }
-    val listState = rememberLazyListState()
+    // Continue Reading's verse is where the list starts, not a jump after the screen shows (breaker steps 7-9, 6).
+    val listState = rememberLazyListState(
+        initialFirstVisibleItemIndex = verses.indexOfFirst { it.id == "BG$chapterNumber.$initialVerse" }
+            .takeIf { initialVerse > 0 && it >= 0 }?.plus(if (chapter != null) 1 else 0) ?: 0
+    )
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     var showFullSummary by rememberSaveable { mutableStateOf(false) }
 
@@ -126,6 +132,8 @@ fun ChapterDetailScreen(
     var searchText by rememberSaveable { mutableStateOf("") }
     var debouncedText by rememberSaveable { mutableStateOf("") }
     var searchActive by rememberSaveable { mutableStateOf(false) }
+    // The query the results last scrolled to the top for: coming back from a result or rotating keeps the place.
+    var scrolledQuery by rememberSaveable { mutableStateOf("") }
     val searching = searchActive && ReadingLogic.isSearching(debouncedText)
     // Search looks only at what the reader can see (PT 2.3).
     val listed = if (!searching) rows else rows.filter { (verse, shown) ->
@@ -185,12 +193,15 @@ fun ChapterDetailScreen(
     var returnAfterSearch by remember { mutableStateOf<String?>(null) }
 
     fun leave(go: () -> Unit) {
+        // A second tap while the first is still opening a screen does nothing (breaker steps 7-9, 12).
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         chosenStart = null
         away = true
         go()
     }
 
     fun open(verse: Verse) {
+        if (!lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         openedVerseId = verse.id
         leave { onVerseClick(verse.id) }
     }
@@ -207,6 +218,7 @@ fun ChapterDetailScreen(
     fun closeSearch() {
         searchText = ""
         debouncedText = ""
+        scrolledQuery = ""
         searchActive = false
         // Back to the verse the reader was on, which is the place again (spec 7.4.7, SR 20).
         returnAfterSearch = topBeforeSearch ?: HEADER
@@ -227,7 +239,10 @@ fun ChapterDetailScreen(
     }
     // Each new query starts at the first match.
     LaunchedEffect(debouncedText) {
-        if (searching) listState.scrollToItem(0)
+        if (searching && debouncedText != scrolledQuery) {
+            scrolledQuery = debouncedText
+            listState.scrollToItem(0)
+        }
     }
     // Closing search: once the header is back in the list, return to the verse from before.
     LaunchedEffect(searchActive, returnAfterSearch) {
@@ -238,14 +253,18 @@ fun ChapterDetailScreen(
         }
     }
 
-    LifecycleResumeEffect(Unit) {
+    // Only the reader's own scrolling saves the place (spec 7.4.10): a drag and its fling, below, and whatever is at the
+    // top when the reader leaves the screen, which also covers TalkBack, keyboard and mouse scrolling (breaker steps
+    // 7-9, 3). Not while the header is at the top, search is open, or a verse plays (the service saves the recited one).
+    val saveAfterScroll by rememberUpdatedState {
+        if (!(loadedHere && playerState.playing)) savePlace(topKey)
+    }
+
+    // Read through rememberUpdatedState, so a resume sees this composition's state (breaker steps 7-9, 9).
+    val onResume by rememberUpdatedState {
         if (!appeared) {
             appeared = true
-            if (initialVerse > 0) {
-                val id = "BG$chapterNumber.$initialVerse"
-                scrollTo(id)
-                if (openVerse) verses.firstOrNull { it.id == id }?.let { open(it) }
-            }
+            if (initialVerse > 0 && openVerse) verses.firstOrNull { it.id == "BG$chapterNumber.$initialVerse" }?.let { open(it) }
         } else if (away) {
             away = false
             val lastChapter = readingProgress.lastReadChapter.value
@@ -266,14 +285,12 @@ fun ChapterDetailScreen(
             }
             openedVerseId = null
         }
-        onPauseOrDispose { }
+    }
+    LifecycleResumeEffect(Unit) {
+        onResume()
+        onPauseOrDispose { saveAfterScroll() }
     }
 
-    // Only the reader's own scrolling saves the place: a drag, and the fling after it (spec 7.4.10). Not while the
-    // header is at the top, search is open, or a verse plays (the service saves the recited one then).
-    val saveAfterScroll by rememberUpdatedState {
-        if (!(loadedHere && playerState.playing)) savePlace(topKey)
-    }
     LaunchedEffect(listState) {
         var dragged = false
         launch { listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true } }
@@ -286,7 +303,7 @@ fun ChapterDetailScreen(
     }
 
     // Re-anchoring: a change of text size, Roman letters, language, translator or width keeps the top verse at the top.
-    val width = LocalConfiguration.current.screenWidthDp
+    val width = LocalWindowInfo.current.containerSize.width
     val layoutKeys = "$fontSize|$showTransliteration|$language|$preferred|$width"
     var lastLayoutKeys by rememberSaveable { mutableStateOf(layoutKeys) }
     LaunchedEffect(layoutKeys) {
@@ -299,6 +316,10 @@ fun ChapterDetailScreen(
     // Follow: when the recited verse changes, it scrolls to the top (PT 2.1.3). Only a change: reconnecting after a
     // rotation or an unlock, or turning Follow on, leaves the reader's scrolling alone.
     var followedIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+    // After an unload, the next load follows again, even to the same verse (breaker steps 7-9, 8).
+    LaunchedEffect(playerState.connected, loadedHere) {
+        if (playerState.connected && !loadedHere) followedIndex = null
+    }
     LaunchedEffect(playerState.index, loadedHere) {
         if (!loadedHere || playerState.index == followedIndex) return@LaunchedEffect
         followedIndex = playerState.index
@@ -306,26 +327,36 @@ fun ChapterDetailScreen(
     }
     // Word follow (spec 6.4): ten times a second while this screen is in front and the chapter plays, the word being
     // recited. Nothing is worked out in the background; it catches up on return, as on iOS. Paused, the word stays.
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
     var litWord by remember { mutableStateOf<ReadingLogic.WordPosition?>(null) }
     val litVerseId = if (loadedHere) verseIds.getOrNull(playerState.index) else null
-    LaunchedEffect(litVerseId, playerState.playing) {
-        if (litVerseId == null) {
-            litWord = null
-            return@LaunchedEffect
-        }
-        val timing = dataService.timing(litVerseId) ?: run {
-            litWord = null
-            return@LaunchedEffect
-        }
+    // Bumped by Previous and Next, so a restart of the same verse while paused reads the position again.
+    var stepped by remember { mutableIntStateOf(0) }
+    LaunchedEffect(litVerseId, playerState.playing, playerState.connected, stepped) {
+        // Cleared and read once on every change, paused or not: a new verse never shows the old verse's word, and a
+        // paused verse shows its word again after a rotation or a return (breaker steps 7-9, 2).
+        litWord = null
+        val timing = litVerseId?.let { dataService.timing(it) } ?: return@LaunchedEffect
+        fun read() = player.position()?.let { ReadingLogic.litWord(it / 1000.0, timing.lineStarts, timing.lineEnds, timing.words) }
+        litWord = read()
         if (!playerState.playing) return@LaunchedEffect
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                val word = player.position()?.let { ReadingLogic.litWord(it / 1000.0, timing.lineStarts, timing.lineEnds, timing.words) }
+                val word = read()
                 if (word != litWord) litWord = word
                 delay(100)
             }
         }
+    }
+
+    /**
+     * Previous or Next before Play: the start moves there. As iOS's paused load, it's the place now, with screen
+     * "chapter", and Follow brings it to the top (PT 2.1.2; breaker steps 7-9, 4).
+     */
+    fun stepStart(index: Int) {
+        chosenStart = index
+        val id = verseIds.getOrNull(index) ?: return
+        savePlace(id)
+        if (follow) scrollTo(id, animate = true)
     }
 
     // The debug hook that opens a chapter and plays it (spec 4.2.7).
@@ -379,12 +410,26 @@ fun ChapterDetailScreen(
                         settings.setPlaybackSpeed(it)
                         player.setSpeed(it)
                     },
-                    onPrevious = { if (loadedHere) player.previous() else chosenStart = ReadingLogic.previousIndex(startIndex, 0.0) },
+                    onPrevious = {
+                        if (loadedHere) {
+                            player.previous()
+                            stepped++
+                        } else {
+                            stepStart(ReadingLogic.previousIndex(startIndex, 0.0))
+                        }
+                    },
                     onPlayPause = {
                         player.playPause(chapterNumber, verseIds, startIndex, speed)
                         chosenStart = null
                     },
-                    onNext = { if (loadedHere) player.next() else ReadingLogic.nextIndex(startIndex, verses.size)?.let { chosenStart = it } },
+                    onNext = {
+                        if (loadedHere) {
+                            player.next()
+                            stepped++
+                        } else {
+                            ReadingLogic.nextIndex(startIndex, verses.size)?.let { stepStart(it) }
+                        }
+                    },
                     onFollow = { settings.setFollowAlong(it) },
                 )
             }
@@ -495,7 +540,7 @@ fun ChapterDetailScreen(
 
 /** Words per chanted line, as iOS counts them: the line's Devanagari split on spaces, empty pieces dropped. */
 private fun wordCounts(dataService: GitaDataService, verseId: String): List<Int> =
-    dataService.words(verseId)?.lines?.map { line -> line.deva.split(" ").count { it.isNotEmpty() } }.orEmpty()
+    dataService.words(verseId)?.lines?.map { ReadingLogic.wordCount(it.deva) }.orEmpty()
 
 /** The reading-view rule's translation for a verse (PT 2.12). */
 private fun shown(verse: Verse, language: String, preferred: String): ReadingLogic.Shown? =
@@ -525,7 +570,7 @@ private fun ChapterHeader(
         Text(
             summary,
             fontSize = fontSize.sp,
-            lineHeight = (fontSize + 4).sp,
+            lineHeight = (fontSize * 1.2f + 4).sp,
             color = theme.primaryTextColor,
             maxLines = if (expanded) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Ellipsis,
@@ -552,7 +597,7 @@ private fun TranslationMenu(language: String, preferred: String, theme: AppTheme
         Row(
             Modifier
                 .heightIn(min = 48.dp)
-                .clickable(onClickLabel = "Choose a translator.", role = Role.DropdownList) { open = true }
+                .clickable(onClickLabel = "choose a translator", role = Role.DropdownList) { open = true }
                 .clearAndSetSemantics {
                     contentDescription = "Translation"
                     stateDescription = title

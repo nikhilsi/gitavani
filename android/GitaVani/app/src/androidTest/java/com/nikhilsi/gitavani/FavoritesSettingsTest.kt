@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,9 +60,9 @@ class FavoritesSettingsTest {
             compose.onNodeWithContentDescription("Dusk theme").performClick()
             compose.onNodeWithContentDescription("Dusk theme").assertIsSelected()
             compose.waitUntil(5_000) { settings.getString("selectedTheme", "") == "dusk" }
-            compose.onNodeWithText("Hindi").performClick()
+            compose.onNodeWithText("Hindi").performScrollTo().performClick()
             compose.waitUntil(5_000) { settings.getString("defaultLanguage", "") == "hindi" }
-            compose.onNodeWithText("Transliteration").performClick()
+            compose.onNodeWithText("Transliteration").performScrollTo().performClick()      // below the fold on a small phone
             compose.waitUntil(5_000) { !settings.getBoolean("showTransliteration", true) }
             assertFalse(settings.getBoolean("showTransliteration", true))
         }

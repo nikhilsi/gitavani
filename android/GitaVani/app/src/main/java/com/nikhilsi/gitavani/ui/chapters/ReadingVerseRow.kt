@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
@@ -97,13 +98,16 @@ fun ReadingVerseRow(
                     }
                 }
                 .combinedClickable(
-                    onClickLabel = "Opens the verse.",
+                    role = Role.Button,
+                    onClickLabel = "open the verse",
                     onClick = onOpen,
                     onLongClick = if (canPlayFrom) ({ menu = true }) else null,
                 )
                 .clearAndSetSemantics {
                     contentDescription = spoken
-                    selected = isCurrent
+                    // Only the current verse is selected, as iOS adds the trait only there; a "selected = false" on
+                    // every other row would read "Not selected" (breaker steps 7-9, 5).
+                    if (isCurrent) selected = true
                     if (canPlayFrom) customActions = listOf(CustomAccessibilityAction("Play from This Verse") { onPlayFrom(); true })
                 }
                 .padding(14.dp),
@@ -116,17 +120,18 @@ fun ReadingVerseRow(
             }
             Text(
                 withLitWord(verse.slok, litWord, lineWordCounts, theme),
-                fontSize = (fontSize + 2).sp, lineHeight = (fontSize + 8).sp, color = theme.primaryTextColor,
+                // Devanagari keeps its natural line height, which already exceeds iOS's natural height plus 6.
+                fontSize = (fontSize + 2).sp, color = theme.primaryTextColor,
             )
             if (showTransliteration) {
                 Text(
                     withLitWord(verse.transliteration, litWord, lineWordCounts, theme),
-                    fontSize = (fontSize - 2).sp, lineHeight = (fontSize + 2).sp,
+                    fontSize = (fontSize - 2).sp, lineHeight = ((fontSize - 2) * 1.2f + 4).sp,
                     fontStyle = FontStyle.Italic, color = theme.secondaryTextColor,
                 )
             }
             if (shown != null) {
-                Text(shown.text, fontSize = fontSize.sp, lineHeight = (fontSize + 4).sp, color = theme.primaryTextColor)
+                Text(shown.text, fontSize = fontSize.sp, lineHeight = (fontSize * 1.2f + 4).sp, color = theme.primaryTextColor)
                 if (caption != null) {
                     Text(caption, fontSize = maxOf(fontSize - 5f, 11f).sp, color = theme.secondaryTextColor)
                 }

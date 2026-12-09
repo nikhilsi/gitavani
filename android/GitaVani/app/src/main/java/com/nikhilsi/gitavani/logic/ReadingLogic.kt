@@ -272,6 +272,9 @@ object ReadingLogic {
     /** Next, or null on the last verse. */
     fun nextIndex(current: Int, count: Int): Int? = if (current + 1 < count) current + 1 else null
 
+    /** Words in a chanted line, as Swift's split(separator: " ") counts them: empty pieces dropped (PT 2.1.4). */
+    fun wordCount(deva: String): Int = deva.split(" ").count { it.isNotEmpty() }
+
     /** The verse screen's commentary cut (PT 1.4). Favorites cut their snippet at 120 the same way (PT 1.6). */
     const val COMMENTARY_LIMIT = 1500
 
