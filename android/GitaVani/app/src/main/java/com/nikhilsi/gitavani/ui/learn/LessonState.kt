@@ -13,6 +13,7 @@ import com.nikhilsi.gitavani.model.WordPart
 import com.nikhilsi.gitavani.state.LearnProgress
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -83,6 +84,10 @@ class LessonState(
     private var notChecked by mutableStateOf<Map<Int, Set<Int>>>(emptyMap())
     private var calibration: Job? = null
     private var reciter: Job? = null
+    /** One setup check at a time: granting the mic both answers the prompt and resumes the screen (CR 17). */
+    private var setupJob: Job? = null
+    /** The Listen step plays the verse once per lesson, not again after a rotation (CR 15). */
+    private var listenPlayed = false
 
     /** Lines practised one by one. Speaker lines ("śrībhagavān uvāca") are shown but not practised. */
     val practiceLines: List<Int> = words.lines.indices.filter { !words.lines[it].speaker && words.lines[it].parts.isNotEmpty() }
@@ -91,8 +96,12 @@ class LessonState(
     // Setup (spec 6.2)
     // ---------------------------------------------------------------------------------------------
 
-    fun open() {
-        scope.launch { continueSetup() }
+    fun open() = startSetup()
+
+    private fun startSetup() {
+        if (setupJob?.isActive == true) return
+        setup = Setup.Checking
+        setupJob = scope.launch { continueSetup() }
     }
 
     fun close() {
@@ -103,6 +112,16 @@ class LessonState(
     }
 
     private suspend fun continueSetup() {
+        try {
+            checkSetup()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            setup = Setup.Failed(NOT_ANSWERING)
+        }
+    }
+
+    private suspend fun checkSetup() {
         if (!ChantListener.micAllowed(context)) {
             setup = Setup.NeedsMic
             return
@@ -123,29 +142,32 @@ class LessonState(
                 Setup.Failed("Android is still downloading the Hindi speech model. Try again in a few minutes.")
             ChantListener.ModelState.NEEDS_DOWNLOAD -> Setup.NeedsModel
             ChantListener.ModelState.UNSUPPORTED -> Setup.Failed("Learn isn't available on this device.")
-            ChantListener.ModelState.NOT_ANSWERING ->
-                Setup.Failed("This device's speech recognition isn't answering. Try again in a minute, or restart the device.")
+            ChantListener.ModelState.NOT_ANSWERING -> Setup.Failed(NOT_ANSWERING)
         }
         if (setup == Setup.Ready) startCalibration()
     }
 
     /** Back from Settings or another app: the microphone may have been turned on meanwhile. */
     fun resumed() {
-        if ((setup == Setup.MicDenied || setup == Setup.NeedsMic) && ChantListener.micAllowed(context)) {
-            setup = Setup.Checking
-            scope.launch { continueSetup() }
-        }
+        if ((setup == Setup.MicDenied || setup == Setup.NeedsMic) && ChantListener.micAllowed(context)) startSetup()
     }
 
     /** Called with the answer to the system's microphone prompt. */
     fun micAnswered(granted: Boolean) {
-        if (granted) scope.launch { continueSetup() } else setup = Setup.MicDenied
+        if (granted) startSetup() else setup = Setup.MicDenied
     }
 
     fun downloadModel() {
-        setup = Setup.Downloading(0)
+        // The moving bar until a percentage arrives. Android 13 never sends one (CR 13).
+        setup = Setup.Downloading(null)
         scope.launch {
-            val state = listener.downloadModel { setup = Setup.Downloading(it) }
+            val state = try {
+                listener.downloadModel { setup = Setup.Downloading(it) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ChantListener.ModelState.NEEDS_DOWNLOAD
+            }
             when (state) {
                 ChantListener.ModelState.INSTALLED -> continueSetup()
                 ChantListener.ModelState.DOWNLOADING ->
@@ -155,10 +177,7 @@ class LessonState(
         }
     }
 
-    fun retrySetup() {
-        setup = Setup.Checking
-        scope.launch { continueSetup() }
-    }
+    fun retrySetup() = startSetup()
 
     // ---------------------------------------------------------------------------------------------
     // Calibration (spec D9)
@@ -176,7 +195,10 @@ class LessonState(
                     // as real-time pacing, about 3.5 times sooner.
                     val heard = listener.transcribeAsset("audio/$verseId.mp3", span[0], span[1], realTime = false)
                     found[i] = ChantScorer.notChecked(line.scoringLine, heard)
-                } catch (e: IllegalStateException) {
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Decoding the recording or the recognizer can fail in many ways; none may crash the app (CR 14).
                     message = "Something went wrong while getting ready. Close the lesson and try again."
                     return@launch
                 }
@@ -225,6 +247,13 @@ class LessonState(
     // ---------------------------------------------------------------------------------------------
     // Actions
     // ---------------------------------------------------------------------------------------------
+
+    /** The Listen step opens with the reciter chanting the verse, once per lesson. */
+    fun listenAppeared() {
+        if (listenPlayed) return
+        listenPlayed = true
+        playVerse()
+    }
 
     /** Listen: the reciter chants the whole verse while calibration runs. */
     fun playVerse() {
@@ -337,15 +366,31 @@ class LessonState(
                 progress.markLearned(verseId)
                 step = Step.Learned
             }
-        } catch (e: IllegalStateException) {
-            message = "Something went wrong while listening. Try again in a moment."
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            message = LISTENING_FAILED
         }
     }
 
     fun hearMyTry() {
         val take = lastTake ?: return
         stopReciter()
-        scope.launch { listener.play(take) }
+        scope.launch {
+            try {
+                listener.play(take)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                listener.stopPlayback()
+                message = LISTENING_FAILED
+            }
+        }
+    }
+
+    private companion object {
+        const val LISTENING_FAILED = "Something went wrong while listening. Try again in a moment."
+        const val NOT_ANSWERING = "This device's speech recognition isn't answering. Try again in a minute, or restart the device."
     }
 
     /** The lesson stops when the app goes to the background (spec 6.7). */

@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -30,6 +31,9 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.ErrorOutline
+import androidx.compose.material.icons.filled.ArrowCircleDown
+import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
@@ -101,11 +105,13 @@ fun LessonScreen(
     val lesson = holder.lesson
     val micPrompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { lesson.micAnswered(it) }
     val lifecycleOwner = LocalLifecycleOwner.current
+    val activity = LocalActivity.current
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
-                Lifecycle.Event.ON_STOP -> lesson.appLeftForeground()
+                // The app going to the background ends a take; a rotation also stops the activity but isn't that (CR 15).
+                Lifecycle.Event.ON_STOP -> if (activity?.isChangingConfigurations != true) lesson.appLeftForeground()
                 Lifecycle.Event.ON_RESUME -> lesson.resumed()
                 else -> Unit
             }
@@ -145,14 +151,14 @@ fun LessonScreen(
                     Setup.Checking -> Box40 { CircularProgressIndicator(color = theme.accentColor) }
                     Setup.NeedsMic -> Notice(theme, fontSize, Icons.Default.Mic,
                         "GitaVani listens while you chant so it can show where you slipped. Audio stays on your device.",
-                        "Allow microphone") { micPrompt.launch(Manifest.permission.RECORD_AUDIO) }
-                    Setup.MicDenied -> Notice(theme, fontSize, Icons.Default.Mic,
-                        "The microphone is off for GitaVani. Turn it on in the app's settings to use Learn.",
-                        "Open settings") {
+                        "Allow Microphone") { micPrompt.launch(Manifest.permission.RECORD_AUDIO) }
+                    Setup.MicDenied -> Notice(theme, fontSize, Icons.Default.MicOff,
+                        "The microphone is off for GitaVani. Turn it on in Settings to use Learn.",
+                        "Open Settings") {
                         context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                             Uri.fromParts("package", context.packageName, null)))
                     }
-                    Setup.NeedsModel -> Notice(theme, fontSize, Icons.Default.Mic,
+                    Setup.NeedsModel -> Notice(theme, fontSize, Icons.Default.ArrowCircleDown,
                         "Learn needs a download from Google: the Hindi speech model. It stays on your device. Learn works offline after this.",
                         "Download") { lesson.downloadModel() }
                     is Setup.Downloading -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -163,7 +169,7 @@ fun LessonScreen(
                         }
                         Text("Downloading from Google…", fontSize = (fontSize - 2).sp, color = theme.secondaryTextColor)
                     }
-                    is Setup.Failed -> Notice(theme, fontSize, Icons.Default.Mic, setup.text, "Try again") { lesson.retrySetup() }
+                    is Setup.Failed -> Notice(theme, fontSize, Icons.Default.ErrorOutline, setup.text, "Try Again") { lesson.retrySetup() }
                 }
             }
         }
@@ -184,7 +190,7 @@ private fun Notice(theme: AppTheme, fontSize: Float, icon: ImageVector, text: St
     ) {
         Icon(icon, contentDescription = null, tint = theme.accentColor, modifier = Modifier.size(40.dp))
         Text(text, fontSize = fontSize.sp, color = theme.primaryTextColor, textAlign = TextAlign.Center)
-        Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = theme.accentColor)) { Text(button) }
+        Button(onClick = onClick, colors = accentButton(theme)) { Text(button) }
     }
 }
 
@@ -208,21 +214,21 @@ private fun Lesson(lesson: LessonState, theme: AppTheme, fontSize: Float, onClos
 
     when (step) {
         Step.Listen -> {
-            LaunchedEffect(Unit) { lesson.playVerse() }     // the lesson opens with the reciter chanting the verse
+            LaunchedEffect(Unit) { lesson.listenAppeared() }     // the lesson opens with the reciter chanting the verse
             OutlinedButton(
                 onClick = { if (lesson.isPlayingReciter) lesson.stopReciter() else lesson.playVerse() },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 Icon(if (lesson.isPlayingReciter) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp, null, tint = theme.accentColor)
                 Spacer(Modifier.width(8.dp))
-                Text(if (lesson.isPlayingReciter) "Stop" else "Hear the verse", color = theme.accentColor)
+                Text(if (lesson.isPlayingReciter) "Stop" else "Hear the Verse", color = theme.accentColor)
             }
             Button(
                 onClick = { lesson.begin() },
                 enabled = lesson.calibrated,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = theme.accentColor),
-            ) { Text(if (lesson.calibrated) "Start learning" else "Getting ready…") }
+                colors = accentButton(theme),
+            ) { Text(if (lesson.calibrated) "Start Learning" else "Getting ready…") }
             lesson.message?.let { Text(it, fontSize = (fontSize - 2).sp, color = theme.secondaryTextColor) }
         }
         Step.Learned -> Column(
@@ -233,7 +239,7 @@ private fun Lesson(lesson: LessonState, theme: AppTheme, fontSize: Float, onClos
             Icon(Icons.Default.Verified, null, tint = theme.accentColor, modifier = Modifier.size(48.dp))
             Text("You chanted this verse from memory. It's marked Learned.", fontSize = fontSize.sp,
                 color = theme.primaryTextColor, textAlign = TextAlign.Center)
-            Button(onClick = onClose, colors = ButtonDefaults.buttonColors(containerColor = theme.accentColor)) { Text("Done") }
+            Button(onClick = onClose, colors = accentButton(theme)) { Text("Done") }
         }
         else -> {
             // In From memory the parts would give the verse away. They show only after a take.
@@ -254,31 +260,47 @@ private fun Lesson(lesson: LessonState, theme: AppTheme, fontSize: Float, onClos
                 Text(if (listening) "Listening… tap when done" else "Tap and chant", fontSize = (fontSize - 2).sp, color = theme.accentColor)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SmallButton("Hear reciter", Icons.AutoMirrored.Filled.VolumeUp, theme, !listening, Modifier.weight(1f)) { lesson.playReciter() }
+                SmallButton("Hear Reciter", Icons.AutoMirrored.Filled.VolumeUp, theme, fontSize, !listening, Modifier.weight(1f)) { lesson.playReciter() }
                 if (lesson.lastTake != null) {
-                    SmallButton("Hear my try", Icons.Default.PlayCircle, theme, !listening, Modifier.weight(1f)) { lesson.hearMyTry() }
+                    SmallButton("Hear My Try", Icons.Default.PlayCircle, theme, fontSize, !listening, Modifier.weight(1f)) { lesson.hearMyTry() }
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (lesson.result != null) {
-                    SmallButton("Try again", Icons.Default.Refresh, theme, !listening, Modifier.weight(1f)) { lesson.tryAgain() }
+                    SmallButton("Try Again", Icons.Default.Refresh, theme, fontSize, !listening, Modifier.weight(1f)) { lesson.tryAgain() }
                 }
                 if (step != Step.Memory(hints = false)) {
                     val last = step is Step.Line && step.n + 1 >= lesson.practiceLines.size
-                    SmallButton(if (step is Step.Line && !last) "Next line" else "Next", Icons.AutoMirrored.Filled.ArrowForward,
-                        theme, !listening, Modifier.weight(1f)) { lesson.next() }
+                    SmallButton(if (step is Step.Line && !last) "Next Line" else "Next", Icons.AutoMirrored.Filled.ArrowForward,
+                        theme, fontSize, !listening, Modifier.weight(1f)) { lesson.next() }
                 }
             }
         }
     }
 }
 
+/** A filled accent button. Its text is the theme's text-on-accent color: white read 1.75:1 on Dusk's gold (CR 7). */
 @Composable
-private fun SmallButton(title: String, icon: ImageVector, theme: AppTheme, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 48.dp)) {
-        Icon(icon, null, tint = theme.accentColor, modifier = Modifier.size(18.dp))
+private fun accentButton(theme: AppTheme) = ButtonDefaults.buttonColors(
+    containerColor = theme.accentColor,
+    contentColor = theme.textOnAccentColor,
+)
+
+/** The lesson's small buttons. While listening they are disabled and look it: faded, not accent (CR 16). */
+@Composable
+private fun SmallButton(title: String, icon: ImageVector, theme: AppTheme, fontSize: Float, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = modifier.heightIn(min = 48.dp),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = theme.accentColor,
+            disabledContentColor = theme.secondaryTextColor.copy(alpha = 0.5f),
+        ),
+    ) {
+        Icon(icon, null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
-        Text(title, color = theme.accentColor, fontSize = 13.sp)
+        Text(title, fontSize = (fontSize - 3).sp)
     }
 }
 

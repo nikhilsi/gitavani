@@ -237,13 +237,16 @@ class ChantListener(private val context: Context) {
         // A plain thread, not a coroutine: if the recognizer stops reading, the write blocks. The
         // lesson must not wait on it. Closing the write end tells the recognizer the audio has ended.
         val over = AtomicBoolean(false)
+        // Nothing may escape this thread: an uncaught throw would end the app (CR 14).
         Thread {
-            ParcelFileDescriptor.AutoCloseOutputStream(writeEnd).use { raw ->
-                val out = object : OutputStream() {
-                    override fun write(b: Int) { raw.write(b); alive() }
-                    override fun write(b: ByteArray, off: Int, len: Int) { raw.write(b, off, len); alive() }
+            runCatching {
+                ParcelFileDescriptor.AutoCloseOutputStream(writeEnd).use { raw ->
+                    val out = object : OutputStream() {
+                        override fun write(b: Int) { raw.write(b); alive() }
+                        override fun write(b: ByteArray, off: Int, len: Int) { raw.write(b, off, len); alive() }
+                    }
+                    runCatching { feed(out, over) }
                 }
-                runCatching { feed(out, over) }
             }
         }.apply { isDaemon = true; start() }
 
@@ -402,11 +405,14 @@ class ChantListener(private val context: Context) {
         val queue = LinkedBlockingQueue<ShortArray>(300)        // 30 s of audio waiting for the pipe
         val reader = Thread {
             val size = maxOf(AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT), chunk * 4)
+            // Any failure here ends the recording; with no audio the take reports an error (CR 14).
             val rec = try {
                 // VOICE_RECOGNITION: the source Android tunes for speech recognizers.
                 AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO,
                     AudioFormat.ENCODING_PCM_16BIT, size)
             } catch (e: SecurityException) {
+                return@Thread                   // the microphone was turned off meanwhile
+            } catch (e: Exception) {
                 return@Thread
             }
             try {
@@ -419,6 +425,8 @@ class ChantListener(private val context: Context) {
                     recorded.append(buf, n)
                     queue.offer(buf.copyOf(n))
                 }
+            } catch (e: Exception) {
+                // Ends the recording.
             } finally {
                 runCatching { rec.stop() }
                 rec.release()
