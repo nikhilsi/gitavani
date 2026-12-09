@@ -6,7 +6,8 @@
 #   scripts/emulator.sh status
 # It runs the emulator on its own port and talks only to that one (adb -s emulator-5580), never to a phone
 # plugged in over USB or another emulator. Tests use: export ANDROID_SERIAL=emulator-5580
-# AVDs on this Mac (Dec 2026): gv-api37-pixel8a (Android 17, Google Play), gv-api26-pixel2 (Android 8).
+# AVDs on this Mac (Dec 2026): gv-api37-pixel8a (Android 17, Google Play), gv-api26-pixel2 (Android 8),
+# gv-api37-tablet (Pixel Tablet), gv-api37-fold (Pixel 10 Pro Fold).
 set -euo pipefail
 
 SDK="${ANDROID_HOME:-$HOME/Library/Android/sdk}"
