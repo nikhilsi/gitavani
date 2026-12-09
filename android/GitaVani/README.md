@@ -52,7 +52,7 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 | JSON Parsing | kotlinx.serialization 1.13.0 |
 | Navigation | Navigation Compose 2.10.2 |
 | State Management | StateFlow + SharedPreferences |
-| Audio | Android MediaPlayer |
+| Audio | Media3 ExoPlayer (1.11.1) |
 | Build System | Gradle 9.9.3 + AGP 9.5.3 (built-in Kotlin) |
 | Compose BOM | 2026.12.00 |
 
@@ -79,7 +79,7 @@ app/src/main/
 │   │                                    # Builds O(1) lookup maps: verseById, versesByChapter
 │   │
 │   ├── audio/
-│   │   └── AudioService.kt             # MediaPlayer wrapper — play/pause/stop from assets
+│   │   └── VersePlayer.kt              # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
 │   │
 │   ├── state/
 │   │   ├── AppSettings.kt              # SharedPreferences-backed settings with StateFlow
@@ -209,7 +209,7 @@ This app is a direct port from the iOS version with these mappings:
 | `@Observable` | `StateFlow` + `ViewModel` |
 | `UserDefaults` | `SharedPreferences` |
 | `NavigationStack` | `Navigation Compose` |
-| `AVAudioPlayer` | `MediaPlayer` |
+| `AVAudioPlayer` | Media3 `ExoPlayer` |
 | `DragGesture` | `HorizontalPager` |
 | `.searchable()` | `SearchBar` composable |
 | `UIActivityViewController` | `Intent.ACTION_SEND` |

@@ -155,7 +155,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 **Status**: Live on GitHub Releases and F-Droid (since Apr 27, 2026). Google Play not public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026)
 
-**1.2 in progress (#739, docs/android-1.2-spec.md):** step 1 (toolchain: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, target Android 17, CI check) step 2 (the verse data split at build time; fixes a launch crash on low-memory phones) step 3 (the reading rules ported from iOS, with iOS's tests) and step 4 (the shell, the verse screen, share, Learn's hardening, the adaptive icon) done Dec 8, 2026.
+**1.2 in progress (#739, docs/android-1.2-spec.md):** step 1 (toolchain: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, target Android 17, CI check) step 2 (the verse data split at build time; fixes a launch crash on low-memory phones) step 3 (the reading rules ported from iOS, with iOS's tests) and step 4 (the shell, the verse screen, share, Learn's hardening, the adaptive icon) and step 5 (the verse player on Media3) done Dec 8, 2026.
 
 ### What's Done (Android)
 - [x] Project setup — Kotlin + Jetpack Compose, min API 26 (Gradle 9.9.3, AGP 9.5.3, target 37 since Dec 8, 2026)
@@ -166,7 +166,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Chapter list (Home) — book cover header, search icon, resume reading banner
 - [x] Chapter detail — summary card, search, verse list
 - [x] Verse detail — HorizontalPager swipe, Sanskrit, transliteration, translations, commentaries
-- [x] Audio playback — MediaPlayer with lifecycle awareness, 701 MP3s from assets, play/pause/stop
+- [x] Audio playback: Media3 ExoPlayer since 1.2 (#739 step 5), 701 MP3s from assets. Play, pause and resume; pauses in the background, on a call and when headphones come out
 - [x] Search — global (home) and chapter-scoped with 300ms debounce
 - [x] Favorites — heart toggle, favorites screen with Recent/Chapter sort
 - [x] Share — themed image card (matching iOS) with text fallback via FileProvider

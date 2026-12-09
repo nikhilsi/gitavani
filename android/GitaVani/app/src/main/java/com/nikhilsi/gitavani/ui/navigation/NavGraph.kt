@@ -59,7 +59,7 @@ fun GitaNavGraph(
                 keyboard?.hide()
                 focus.clearFocus(force = true)
                 // Leaving the verse screen stops its audio, unless Learn is what covers it (6.2.1).
-                if (previous == Routes.VERSE_DETAIL && route != Routes.LEARN) viewModel.audioService.stop()
+                if (previous == Routes.VERSE_DETAIL && route != Routes.LEARN) viewModel.versePlayer.stop()
             }
             previous = route
         }
@@ -110,7 +110,7 @@ fun GitaNavGraph(
                 dataService = viewModel.dataService,
                 settings = viewModel.settings,
                 readingProgress = viewModel.readingProgress,
-                audioService = viewModel.audioService,
+                versePlayer = viewModel.versePlayer,
                 learnProgress = viewModel.learnProgress,
                 theme = theme,
                 onLearnClick = {
@@ -134,7 +134,7 @@ fun GitaNavGraph(
                 LessonScreen(
                     verseId = verseId,
                     words = words,
-                    audioService = viewModel.audioService,
+                    versePlayer = viewModel.versePlayer,
                     learnProgress = viewModel.learnProgress,
                     theme = theme,
                     fontSize = fontSize,

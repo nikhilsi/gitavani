@@ -74,7 +74,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.nikhilsi.gitavani.audio.AudioService
+import com.nikhilsi.gitavani.audio.VersePlayer
 import com.nikhilsi.gitavani.learn.ChantListener
 import com.nikhilsi.gitavani.learn.ChantScorer
 import com.nikhilsi.gitavani.model.VerseWords
@@ -91,7 +91,7 @@ import com.nikhilsi.gitavani.ui.verses.WordPartRow
 fun LessonScreen(
     verseId: String,
     words: VerseWords,
-    audioService: AudioService,
+    versePlayer: VersePlayer,
     learnProgress: LearnProgress,
     theme: AppTheme,
     fontSize: Float,
@@ -100,7 +100,7 @@ fun LessonScreen(
     val context = LocalContext.current
     // Kept in a ViewModel tied to this screen. Rotating the phone doesn't restart the lesson.
     val holder: LessonHolder = viewModel(key = "lesson-$verseId") {
-        LessonHolder(context.applicationContext, verseId, words, audioService, learnProgress)
+        LessonHolder(context.applicationContext, verseId, words, versePlayer, learnProgress)
     }
     val lesson = holder.lesson
     val micPrompt = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { lesson.micAnswered(it) }

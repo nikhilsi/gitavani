@@ -114,6 +114,7 @@ dependencies {
     implementation(libs.androidx.material3)
     implementation(libs.androidx.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.media3.exoplayer)
     implementation(libs.kotlinx.serialization.json)
 
     // Local JVM tests only (app/src/test); never packaged into the app.

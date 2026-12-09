@@ -5,7 +5,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.nikhilsi.gitavani.audio.AudioService
+import com.nikhilsi.gitavani.audio.VersePlayer
 import com.nikhilsi.gitavani.learn.ChantListener
 import com.nikhilsi.gitavani.learn.ChantScorer
 import com.nikhilsi.gitavani.model.VerseWords
@@ -29,7 +29,7 @@ class LessonState(
     private val context: Context,
     val verseId: String,
     val words: VerseWords,
-    private val audio: AudioService,
+    private val audio: VersePlayer,
     private val progress: LearnProgress,
     private val scope: CoroutineScope,
 ) {
@@ -407,7 +407,7 @@ class LessonHolder(
     context: Context,
     verseId: String,
     words: VerseWords,
-    audio: AudioService,
+    audio: VersePlayer,
     progress: LearnProgress,
 ) : ViewModel() {
     val lesson = LessonState(context, verseId, words, audio, progress, viewModelScope)

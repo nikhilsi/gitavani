@@ -19,7 +19,7 @@ Native Android version of GitaVani using Kotlin + Jetpack Compose. Full feature 
 | JSON | kotlinx.serialization |
 | Navigation | Navigation Compose |
 | State | StateFlow + SharedPreferences |
-| Audio | Android MediaPlayer |
+| Audio | Media3 ExoPlayer (1.11.1) |
 | Build | Gradle 9.9.3 + AGP 9.5.3 (built-in Kotlin) |
 
 **Zero third-party dependencies** — same philosophy as iOS.
@@ -42,7 +42,7 @@ android/GitaVani/
 │   │   ├── data/
 │   │   │   └── GitaDataService.kt      # Loads JSON from assets, O(1) lookups
 │   │   ├── audio/
-│   │   │   └── AudioService.kt         # MediaPlayer wrapper, play/pause/stop
+│   │   │   └── VersePlayer.kt          # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
 │   │   ├── state/
 │   │   │   ├── AppSettings.kt          # SharedPreferences + MutableStateFlow
 │   │   │   └── ReadingProgress.kt      # Last chapter/verse tracking
@@ -93,7 +93,7 @@ android/GitaVani/
 | @Observable | StateFlow + ViewModel |
 | UserDefaults | SharedPreferences |
 | NavigationStack | Navigation Compose |
-| AVAudioPlayer | MediaPlayer |
+| AVAudioPlayer | Media3 ExoPlayer |
 | Bundle.main.url(forResource:) | assets/ + AssetManager |
 | DragGesture | HorizontalPager |
 | UINavigationBarAppearance | TopAppBar + MaterialTheme |

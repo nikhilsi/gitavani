@@ -7,7 +7,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -57,11 +56,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: GitaViewModel = viewModel()
             val theme by viewModel.currentTheme.collectAsState()
-
-            // Register audio lifecycle observer (pauses audio when app backgrounds)
-            LaunchedEffect(Unit) {
-                ProcessLifecycleOwner.get().lifecycle.addObserver(viewModel.audioService)
-            }
 
             // Update system bar styles when theme changes. On Android 12 and later, also the splash the system
             // draws on the next launch, which comes before any app code runs.

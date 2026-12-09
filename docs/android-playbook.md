@@ -55,7 +55,7 @@ android/YourApp/
 | UserDefaults | SharedPreferences |
 | NavigationStack | Navigation Compose (NavHost + routes) |
 | Bundle.main.url(forResource:) | `assets/` folder + `context.assets.open()` |
-| AVAudioPlayer | MediaPlayer |
+| AVAudioPlayer | Media3 ExoPlayer |
 | DragGesture | HorizontalPager |
 | UINavigationBarAppearance | TopAppBar + MaterialTheme |
 | UIActivityViewController | `Intent.ACTION_SEND` |

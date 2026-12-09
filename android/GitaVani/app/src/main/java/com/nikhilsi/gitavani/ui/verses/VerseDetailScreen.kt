@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.sp
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
-import com.nikhilsi.gitavani.audio.AudioService
+import com.nikhilsi.gitavani.audio.VersePlayer
 import com.nikhilsi.gitavani.data.CommentaryState
 import com.nikhilsi.gitavani.data.GitaDataService
 import com.nikhilsi.gitavani.model.Verse
@@ -70,7 +70,7 @@ fun VerseDetailScreen(
     dataService: GitaDataService,
     settings: AppSettings,
     readingProgress: ReadingProgress,
-    audioService: AudioService,
+    versePlayer: VersePlayer,
     learnProgress: LearnProgress,
     theme: AppTheme,
     onLearnClick: (String) -> Unit,
@@ -91,8 +91,8 @@ fun VerseDetailScreen(
     val showTransliteration by settings.showTransliteration.collectAsState()
     val showWordByWord by settings.showWordByWord.collectAsState()
     val favoriteIds by settings.favoriteVerseIds.collectAsState()
-    val isPlaying by audioService.isPlaying.collectAsState()
-    val currentAudioVerseId by audioService.currentVerseId.collectAsState()
+    val isPlaying by versePlayer.isPlaying.collectAsState()
+    val currentAudioVerseId by versePlayer.currentVerseId.collectAsState()
     val learnStatuses by learnProgress.statuses.collectAsState()
     val deviceCanLearn = remember { deviceCanLearn(context) }
     val coroutineScope = rememberCoroutineScope()
@@ -110,7 +110,7 @@ fun VerseDetailScreen(
                 readingProgress.update(verse.chapter, verse.verse, "verse")
                 // Stop audio if navigated away from the playing verse
                 if (currentAudioVerseId != null && currentAudioVerseId != verse.id) {
-                    audioService.stop()
+                    versePlayer.stop()
                 }
             }
         }
@@ -199,10 +199,10 @@ fun VerseDetailScreen(
                     settings.setShowTransliteration(!showTransliteration)
                 },
                 onToggleFavorite = { settings.toggleFavorite(verse.id) },
-                onPlayPause = { audioService.play(verse.id) },
+                onPlayPause = { versePlayer.play(verse.id) },
                 learnStatus = learnStatuses[verse.id],
                 onLearn = if (deviceCanLearn && dataService.words(verse.id)?.learn == true) {
-                    { audioService.stop(); onLearnClick(verse.id) }
+                    { versePlayer.stop(); onLearnClick(verse.id) }
                 } else null,
                 onShare = {
                     if (!sharing) {

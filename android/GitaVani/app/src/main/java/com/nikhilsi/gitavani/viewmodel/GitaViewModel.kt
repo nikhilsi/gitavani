@@ -5,7 +5,7 @@ import android.content.ComponentCallbacks2
 import android.content.res.Configuration
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.nikhilsi.gitavani.audio.AudioService
+import com.nikhilsi.gitavani.audio.VersePlayer
 import com.nikhilsi.gitavani.data.GitaDataService
 import com.nikhilsi.gitavani.state.AppSettings
 import com.nikhilsi.gitavani.state.LearnProgress
@@ -23,7 +23,7 @@ class GitaViewModel(application: Application) : AndroidViewModel(application) {
     val dataService = GitaDataService()
     val settings = AppSettings(application)
     val readingProgress = ReadingProgress(application)
-    val audioService = AudioService(application)
+    val versePlayer = VersePlayer(application)
     val learnProgress = LearnProgress(application)
 
     private val _isLoading = MutableStateFlow(true)
@@ -63,6 +63,6 @@ class GitaViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         getApplication<Application>().unregisterComponentCallbacks(memoryCallbacks)
-        audioService.stop()
+        versePlayer.release()
     }
 }

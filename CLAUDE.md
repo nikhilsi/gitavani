@@ -82,7 +82,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
 | Data | Bundled JSON (no database) | Bundled JSON (no database) |
 | State | @Observable + UserDefaults | StateFlow + SharedPreferences |
 | Navigation | NavigationStack | Navigation Compose |
-| Audio | AVAudioPlayer | MediaPlayer |
+| Audio | AVAudioPlayer | Media3 ExoPlayer |
 | Target | iPhone + iPad | Phones + Tablets |
 | Data Pipeline | Python 3.12+ (one-time script) | Same |
 
@@ -171,7 +171,7 @@ GitaVani/
 │       ├── app/src/main/java/com/nikhilsi/gitavani/
 │       │   ├── model/          # Data models (kotlinx.serialization)
 │       │   ├── data/           # GitaDataService
-│       │   ├── audio/          # AudioService (MediaPlayer)
+│       │   ├── audio/          # VersePlayer (Media3 ExoPlayer)
 │       │   ├── state/          # AppSettings, ReadingProgress
 │       │   ├── theme/          # AppTheme, MaterialTheme wrapper
 │       │   ├── ui/             # Compose screens
