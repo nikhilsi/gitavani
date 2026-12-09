@@ -339,9 +339,10 @@ The parity target found these. They get fixed right away on `main` and ship in t
 3. **GitHub Releases and F-Droid:** tag v1.2.0 on `main`. The release workflow builds the APK and AAB. F-Droid picks up the tag; check its listing shows 1.2.0.
 4. **Developer verification:** confirm com.nikhilsi.gitavani sits with the OmSpark account after the transfer. Register Nikhil's own key (the GitHub APK) and F-Droid's key.
 5. **Close the personal Play account** and ask support to refund its fee.
-6. **The playbook:** write what this release taught, for the next app.
+6. **The playbook:** a CenterEye card, readable from every area (Nikhil, Dec 8, 2026). It records each step this release took and what it taught, for ClearNews, AmritBani and the others. docs/android-playbook.md points to it.
 
 ## 16. Open questions for Nikhil
 
-1. Where the Android playbook lives.
-2. The terms page wording, when its draft is ready.
+1. The terms page wording, when its draft is ready.
+
+Decided: the Android playbook lives in a CenterEye card (Nikhil, Dec 8, 2026).
