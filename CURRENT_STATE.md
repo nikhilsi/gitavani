@@ -153,12 +153,13 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 ## Android App
 
-**Status**: 1.0.0 is live on GitHub Releases and F-Droid (F-Droid since Apr 27, 2026). Android 1.1 was built but never released (no v1.1.0 tag); 1.2.0 carries its features. Google Play isn't public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026).
+**Status**: 1.2.0 is live on GitHub Releases since Dec 9, 2026 (tag v1.2.0, signed with the same key as 1.0.0; an upgrade from 1.0.0 checked on the emulator). F-Droid builds it from the tag on its own; until then F-Droid has 1.0.0 (since Apr 27, 2026). Android 1.1 was built but never released (no v1.1.0 tag); 1.2.0 carries its features. Google Play isn't public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026).
 
-**1.2.0 (#739, docs/android-1.2-spec.md), built Dec 8, 2026:** steps 1 to 12 done, each with its tests and a breaker pass (docs/reviews/2026-12-08-android-*.md). It brings Android to parity with iOS 1.2: the reading view, listening to a chapter with lock screen controls, word follow, iOS's colors and rules, and a fix for a launch crash on phones with little memory. Waiting before the v1.2.0 tag:
-- Nikhil's OK on the Help, About and changelog text (docs/android-1.2-text-drafts.md), then building it.
-- Nikhil's checks on the Pixel: rotation during a Learn take, the themed icon, a Dusk cold start on Android 8 to 11, headphones out, Learn's reciter, and a hardening "muted" entry seen once.
-- Spec 15's release checks, F-Droid's build server among them.
+**1.2.0 (#739, docs/android-1.2-spec.md), built Dec 8, 2026:** steps 1 to 12 done, each with its tests and a breaker pass (docs/reviews/2026-12-08-android-*.md). It brings Android to parity with iOS 1.2: the reading view, listening to a chapter with lock screen controls, word follow, iOS's colors and rules, and a fix for a launch crash on phones with little memory. Released Dec 9, 2026 (tag v1.2.0):
+- Help, About and the F-Droid listing carry the text Nikhil approved Dec 9. The promise check: docs/reviews/2026-12-09-promise-check.md.
+- F-Droid's build server has what it needs (Gradle 9.9.3, platform 37.2, build tools 37), checked Dec 9.
+- Nikhil skipped his phone checks (Dec 9). Left untested on a real phone: rotation during a Learn take, the themed icon, a Dusk cold start on Android 8 to 11, headphones out, Learn's reciter, and a hardening "muted" entry seen once.
+- Next: Google Play on the OmSpark account once the app transfer completes (Google said 2 business days on Dec 8).
 
 ### What's Done (Android 1.2.0)
 - [x] Toolchain: Kotlin 2.5.0 and Jetpack Compose (BOM 2026.12.00), Gradle 9.9.3, AGP 9.5.3, target and compile Android 17 (37.2), min API 26, Java 17 bytecode
@@ -181,7 +182,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 ### Distribution Setup (Android)
 - [x] Release signing: keystore and keystore.properties (gitignored); builds without them for F-Droid
 - [x] GitHub Actions: Android Check on every push (unit tests, lint, the UI test build, an unsigned release build from F-Droid's folder); the release workflow builds and publishes on a vX.Y.Z tag that matches versionName
-- [x] GitHub Releases: the v1.0.0 APK
+- [x] GitHub Releases: v1.0.0, and v1.2.0 (APK 142.4 MB, AAB 144.5 MB) since Dec 9, 2026
 - [x] F-Droid: [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. New tags are picked up on their own. The listing comes from fastlane/metadata/android/
 - [x] Play Store developer account, device and phone verification, listing, internal testing release (v1.0.0, Feb 19)
 - [x] Identity verification: no longer pending (checked Dec 8, 2026)
@@ -201,8 +202,8 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 | Onboarding, Help, About | Built; Help and About text waits on Nikhil's OK |
 | Release build | 1.2.0 release APK, 142 MB |
 | GitHub Actions CI/CD | Done |
-| GitHub Releases (APK) | 1.0.0 live; 1.2.0 on tag |
-| F-Droid | 1.0.0 live; 1.2.0 on tag |
+| GitHub Releases (APK) | 1.2.0 live (Dec 9, 2026) |
+| F-Droid | 1.0.0 live; 1.2.0 building from the tag |
 | Play Store | Closed testing on the personal account; moving to OmSpark |
 | Production release | After the transfer |
 
