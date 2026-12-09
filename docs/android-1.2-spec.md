@@ -56,10 +56,10 @@ Read on Google's and JetBrains' pages on Dec 8, 2026 (RS 2). Pin them in `gradle
 
 | Piece | Now | 1.2 |
 |---|---|---|
-| Android Gradle Plugin | 8.9.1 | 9.4.1 |
-| Gradle | 8.11.1 | 9.8.1 |
+| Android Gradle Plugin | 8.9.1 | 9.5.3 |
+| Gradle | 8.11.1 | 9.9.3 |
 | Kotlin (and the Compose and serialization plugins) | 2.1.10 | 2.5.0 |
-| compileSdk / targetSdk / minSdk | 35 / 35 / 26 | 37 / 37 / 26 |
+| compileSdk / targetSdk / minSdk | 35 / 35 / 26 | 37.2 / 37 / 26 |
 | Compose BOM | 2024.12.01 | 2026.12.00 (Compose 1.13.1, Material3 1.5.0) |
 | Navigation Compose | 2.8.5 | 2.10.2 |
 | Lifecycle | 2.8.7 | 2.11.1 |
@@ -68,7 +68,7 @@ Read on Google's and JetBrains' pages on Dec 8, 2026 (RS 2). Pin them in `gradle
 | kotlinx-serialization-json | 1.7.3 | 1.13.0 |
 | Media3 (exoplayer, session) | none | 1.11.1. Take 1.12.0 only if it is stable when step 5 starts; it was at rc01 on Dec 8 |
 
-Why AGP 9.4.1 and not 9.5.3, the newest: Kotlin's compatibility table lists Kotlin 2.5.0 as supported with AGP up to 9.4.1 and Gradle up to 9.8.1, and not AGP 9.5 yet (RS 2). AGP 9.4.1 compiles against API 37 and 37.2. Move to 9.5 when Kotlin's table covers it.
+The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table doesn't list AGP 9.5 or Gradle 9.9 yet (RS 2); the build, unit tests, lint and a release build pass with them on JDK 17 and 25, with no compatibility warnings (step 1, Dec 8). The app compiles against 37.2, Android 17's December update, because Compose 1.13.1 needs 37.1 or later. That changes no runtime behavior; the target stays 37.
 
 ### 4.2 Build changes
 
@@ -94,8 +94,9 @@ Why AGP 9.4.1 and not 9.5.3, the newest: Kotlin's compatibility table lists Kotl
 2. **Predictive back** is on by default. Nothing may rely on `onBackPressed` (RS 3).
 3. **Any window size.** At target 37 the app must work resizable on large screens, with no orientation lock (RS 3). From April 2027 Play also requires foldable quality: fill the display and keep state, playback included, across rotation, fold and resize (RS 3).
 4. **Background audio on Android 17** needs a foreground service started from a user action while the app is visible. Media3's `MediaSessionService` covers it (RS 3, RS 4).
-5. **16 KB pages** are required for updates from Feb 1, 2027. With DataStore gone, the one native library left should be Compose's. Check every release build (section 12).
-6. **Size.** Play's base limit is 500 MB. The APK is about 141 MB. No Play Asset Delivery, whose library F-Droid can't take (RS 3).
+5. **Low-memory phones (found in step 1, Dec 8).** On the Android 8 emulator, whose apps get a 48 MB heap, the app crashes at launch with OutOfMemoryError reading the 36 MB file into one string. The released 1.0.0 (F-Droid, GitHub) crashes the same way. Section 5 fixes it; 5.7's pass mark runs on that emulator.
+6. **16 KB pages** are required for updates from Feb 1, 2027. With DataStore gone, the one native library left should be Compose's. Check every release build (section 12).
+7. **Size.** Play's base limit is 500 MB. The APK is about 141 MB. No Play Asset Delivery, whose library F-Droid can't take (RS 3).
 
 ### 4.5 F-Droid and tags
 

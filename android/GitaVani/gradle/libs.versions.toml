@@ -1,6 +1,6 @@
 [versions]
-# Toolchain (docs/android-1.2-spec.md 4.1): the newest set Kotlin's compatibility table lists as supported.
-agp = "9.4.1"
+# Toolchain (docs/android-1.2-spec.md 4.1): the latest stable of each (Nikhil, Dec 8, 2026).
+agp = "9.5.3"
 kotlin = "2.5.0"
 core = "1.19.1"
 lifecycle = "2.11.1"
