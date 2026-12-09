@@ -78,7 +78,7 @@ The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table do
 4. **Test-only AndroidX libraries (SR 32):** `compose-ui-test-junit4` (with `ui-test-manifest` in debug), `ui-test-junit4-accessibility`, `androidx.test:runner`, `androidx.test.ext:junit`, `androidx.test.uiautomator`, `espresso-intents`. None ships in the app.
 5. **Media3's futures (SR 30).** `MediaController.Builder.buildAsync()` returns a Guava future. Await it with `addListener` on the main executor. No new library. Guava comes in with Media3 (Apache-2.0); CLAUDE.md and the Android docs say so.
 6. An adaptive launcher icon with a monochrome layer for Android 13 themed icons (CR 21). Same artwork.
-7. **Debug-only test hooks (SR 32).** Intent extras in debug builds that mirror the iOS launch arguments (PT 0) the tests and the sweep need: open a chapter, open a verse or a route, type a search, start playback, pick a theme, run Continue Reading, fill Favorites. Release builds ignore them.
+7. **Debug-only test hooks (SR 32).** Intent extras in debug builds that mirror the iOS launch arguments (PT 0) the tests and the sweep need: open a chapter (with Continue Reading's verse and open flag), open a verse or a route, start playback, pick a theme, fill Favorites. Release builds ignore them. A search hook wasn't needed: the UI tests type into the field.
 8. Version: `versionName = "1.2.0"`, `versionCode = 3`. Add `fastlane/metadata/android/en-US/changelogs/3.txt`.
 
 ### 4.3 CI
@@ -120,10 +120,10 @@ Two workflows (step 1):
    - `chant_data.json` and `word_times.json`, copied unchanged. Android gets word timings for the first time.
 4. **Its own checks**, which fail the build: 18 chapters, 701 verses, the same number of commentaries out as in, and no `\u09` escapes in the output. It prints the output sizes.
 5. **Loading (SR 14).**
-   - At startup, off the main thread: `gita_core.json`, then `chant_data.json`, optional, as on iOS (PT 0). `word_times.json` is in the assets from step 2 and loads in step 8, when word follow uses it.
+   - At startup, off the main thread: `gita_core.json`, then `chant_data.json`, optional, as on iOS (PT 0). `word_times.json` loads at startup with them, also optional (built in step 8).
    - The core model's `Verse` drops `commentaries`. A separate commentary model reads the chapter files.
    - A chapter's commentaries load on `Dispatchers.IO` the first time a verse in that chapter shows. Meanwhile the commentary section keeps a fixed-height placeholder. If the file fails, it shows PT 1.4's "No commentary available for this language."
-   - At most three chapters stay cached (`LruCache`), cleared in `onTrimMemory`.
+   - The cache (`LruCache`) is sized in bytes, a sixth of the heap limit and at most 16 MB, about one chapter on a 48 MB heap, and is cleared in `onTrimMemory` (changed by the steps 1 and 2 breaker pass).
    - Nothing else reads commentaries: search, share, Favorites, word follow and Learn don't (SR 14 checked).
 6. **A crash guard.** If loading still runs out of memory, show the error screen instead of crashing (CR 11).
 7. **Proof (SR 33).** Before and after, on an API 26 emulator with `hw.ramSize=1024` and a small `vm.heapSize`, and on the Pixel 8a:

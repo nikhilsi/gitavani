@@ -57,7 +57,10 @@ import com.nikhilsi.gitavani.state.AppSettings
 import com.nikhilsi.gitavani.state.ReadingProgress
 import com.nikhilsi.gitavani.theme.AppTheme
 import com.nikhilsi.gitavani.ui.common.ResumeReadingBanner
+import androidx.compose.runtime.produceState
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,14 +124,15 @@ fun ChapterListScreen(
     }
 
     val isSearching = debouncedText.trim().length >= 2
-    val searchResults = remember(debouncedText, isSearching) {
-        if (!isSearching) emptyList()
-        else {
+    // Every verse's Sanskrit, Roman letters and all 12 translations (PT 2.3), off the main thread (spec 7.3): a few MB
+    // of text on each new query would stall a slow phone.
+    val searchResults by produceState(emptyList<Verse>(), debouncedText, isSearching) {
+        value = if (!isSearching) emptyList() else withContext(Dispatchers.Default) {
             val query = debouncedText.trim().lowercase()
             dataService.verses.filter { verse ->
                 verse.slok.lowercase().contains(query) ||
-                verse.transliteration.lowercase().contains(query) ||
-                verse.translations.any { it.text.lowercase().contains(query) }
+                    verse.transliteration.lowercase().contains(query) ||
+                    verse.translations.any { it.text.lowercase().contains(query) }
             }
         }
     }

@@ -1,243 +1,223 @@
 # GitaVani Android
 
-(Toolchain and data facts updated Dec 8, 2026 for Android 1.2, #739. The full rewrite of this doc is step 12 of docs/android-1.2-spec.md.)
+The Android app of GitaVani: a clean, ad-free Bhagavad Gita reader in Kotlin and Jetpack Compose. Version 1.2.0 (versionCode 3). It matches the iOS app feature for feature.
 
-Native Android version of GitaVani — a clean, ad-free Bhagavad Gita reader built with Kotlin and Jetpack Compose.
-
-## Requirements
-
-- Android Studio Panda Patch 1 (or newer)
-- JDK 21 (bundled with Android Studio)
-- Android SDK 35
-- Android emulator or physical device (API 26+)
-
-## Getting Started
-
-### 1. Open in Android Studio
-
-1. Open Android Studio
-2. **File > Open** and select `android/GitaVani/`
-3. Wait for Gradle sync to complete (1-2 minutes first time)
-
-### 2. Run on Emulator
-
-1. Select a device from the device dropdown (e.g. "Medium Phone API 36.1")
-2. Click the green **Run** button (or `Ctrl+R`)
-3. The verse data loads in about a second (the build splits it from the repo's data/ folder; see Architecture)
-
-### 3. Build from Terminal
-
-```bash
-cd android/GitaVani
-export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-
-# Build debug APK
-./gradlew assembleDebug
-
-# Install on connected device/emulator
-~/Library/Android/sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
-
-# Build release AAB (requires signing config)
-./gradlew bundleRelease
-```
-
-## Tech Stack
-
-| Component | Technology |
-|-----------|-----------|
-| Language | Kotlin 2.5.0 |
-| UI Framework | Jetpack Compose (Material 3) |
-| Min SDK | API 26 (Android 8.0, covers 95%+ devices) |
-| Target SDK | 37 (compiled against 37.2) |
-| JSON Parsing | kotlinx.serialization 1.13.0 |
-| Navigation | Navigation Compose 2.10.2 |
-| State Management | StateFlow + SharedPreferences |
-| Audio | Media3 ExoPlayer (1.11.1) |
-| Build System | Gradle 9.9.3 + AGP 9.5.3 (built-in Kotlin) |
-| Compose BOM | 2026.12.00 |
-
-**Zero third-party dependencies.** Everything is first-party Jetpack / kotlinx.
-
-## Project Structure
-
-```
-app/src/main/
-├── java/com/nikhilsi/gitavani/
-│   ├── GitaVaniApp.kt                  # Application class
-│   ├── MainActivity.kt                 # Single Activity, edge-to-edge, onboarding gate
-│   │
-│   ├── model/                          # Data models (@Serializable)
-│   │   ├── Chapter.kt                  # Chapter with localized name, summary, meaning
-│   │   ├── Verse.kt                    # Verse with slok, transliteration, translations, commentaries
-│   │   ├── Translation.kt              # Translation + Commentary data classes
-│   │   ├── Language.kt                 # Enum: HINDI, ENGLISH, SANSKRIT
-│   │   ├── LocalizedText.kt            # Hindi/English text pair with forLanguage()
-│   │   └── GitaData.kt                 # Top-level wrapper (metadata + chapters + verses)
-│   │
-│   ├── data/
-│   │   └── GitaDataService.kt          # Loads JSON from assets on Dispatchers.IO
-│   │                                    # Builds O(1) lookup maps: verseById, versesByChapter
-│   │
-│   ├── audio/
-│   │   ├── VersePlayer.kt              # Media3 ExoPlayer: the verse screen's Play and Learn's reciter
-│   │   ├── PlaybackService.kt          # Media3 session service: the chapter player, lock screen and notification
-│   │   └── ChapterPlayerConnection.kt # the screens' MediaController, connected while the app is started
-│   │
-│   ├── state/
-│   │   ├── AppSettings.kt              # SharedPreferences-backed settings with StateFlow
-│   │   │                                # (theme, fontSize, language, transliteration, favorites,
-│   │   │                                #  preferred authors, onboarding flag)
-│   │   └── ReadingProgress.kt          # Last-read chapter/verse tracking
-│   │
-│   ├── theme/
-│   │   ├── AppTheme.kt                 # 4 themes: Sattva, Parchment, Dusk, Lotus
-│   │   │                                # (exact same hex values as iOS)
-│   │   └── Theme.kt                    # GitaVaniTheme composable + LocalAppTheme
-│   │
-│   ├── viewmodel/
-│   │   └── GitaViewModel.kt            # AndroidViewModel holding all services
-│   │
-│   └── ui/
-│       ├── navigation/
-│       │   └── NavGraph.kt             # 7 routes: chapters, verses, settings, help, about, favorites
-│       │
-│       ├── chapters/
-│       │   ├── ChapterListScreen.kt    # Home: book cover header, search, resume banner, chapter list
-│       │   ├── ChapterDetailScreen.kt  # Summary card (expand/collapse), chapter search, verse list
-│       │   └── ChapterRowItem.kt       # Chapter number, transliteration, Hindi name, verse count
-│       │
-│       ├── verses/
-│       │   ├── VerseDetailScreen.kt    # HorizontalPager for swipe, prev/next buttons, reading progress
-│       │   ├── ShlokSection.kt         # Sanskrit Devanagari text + optional transliteration
-│       │   ├── TranslationSection.kt   # English/Hindi toggle, author picker chips, translation text
-│       │   ├── CommentarySection.kt    # 3-language toggle, author picker, 1500-char truncation
-│       │   └── ActionBar.kt            # Play, Romanize, Save, Share — 4 icon buttons
-│       │
-│       ├── settings/
-│       │   ├── SettingsScreen.kt       # Theme picker (2x2 grid), font slider, language, transliteration
-│       │   └── AboutScreen.kt          # Version, credits, data source, license, privacy, links
-│       │
-│       ├── favorites/
-│       │   └── FavoritesScreen.kt      # Sort toggle (Recent/Chapter), verse list with heart remove
-│       │
-│       ├── onboarding/
-│       │   └── OnboardingScreen.kt     # 4-page HorizontalPager, page dots, Next/Skip/Get Started
-│       │
-│       └── common/
-│           ├── HelpScreen.kt           # 10-item feature guide with Material icons
-│           └── ResumeReadingBanner.kt   # "Continue Reading" card on home screen
-│
-├── assets/                              # audio/ only in git; the build adds the verse data (below)
-│   └── audio/                           # 701 MP3 files (126 MB total, 96kbps each)
-│       ├── BG1.1.mp3
-│       ├── BG1.2.mp3
-│       └── ... (701 files)
-│
-└── res/
-    ├── values/
-    │   ├── strings.xml                  # App name
-    │   └── themes.xml                   # Base theme (transparent status/nav bars)
-    ├── drawable/
-    │   ├── ic_launcher_foreground.xml   # Adaptive icon: white book on saffron
-    │   └── ic_launcher_background.xml   # Saffron solid color
-    └── mipmap-*/
-        └── ic_launcher.png              # Legacy icons for pre-API 26
-```
+- How the code works: [docs/android-architecture.md](../../docs/android-architecture.md)
+- The 1.2 spec, cited below as "spec N": [docs/android-1.2-spec.md](../../docs/android-1.2-spec.md)
+- Repo rules: [CLAUDE.md](../../CLAUDE.md)
 
 ## Features
 
-All features match the iOS version:
+- **Reading:** all 701 verses of the 18 chapters in Sanskrit. Roman letters (transliteration) on or off.
+- **Reading view:** a chapter shows every verse top to bottom with one translation. A menu picks one of 6 English or 2 Hindi translators.
+- **Listen to a chapter:** a player bar with speed from 0.25x to 2x, Previous, Play, Next and Follow. The recited verse is highlighted. Its words light up as they're chanted. It keeps playing when the phone locks. Android's media controls show on the lock screen.
+- **Verse screen:** swipe through all 701 verses across chapters. Play, Romanize, Save, Share and Learn. Word by word meanings for 693 verses. Translations from 11 translators (9 English, 3 Hindi). 11,189 commentaries from 17 authors in Hindi, English and Sanskrit.
+- **Learn (Abhyāsa):** chant a verse line by line. GitaVani marks each word Right or Slipped. Needs Android 13 or later and Google's on-device Hindi speech model. Audio stays on the phone.
+- **Search:** Home searches every verse. A chapter's search looks only at what's shown.
+- **Favorites:** sorted Recent or Chapter Order.
+- **Continue Reading:** returns to the screen the reader was on, the chapter or the verse.
+- **Share:** an image card in the current theme.
+- **Themes and type:** Sattva, Parchment, Dusk and Lotus. Font size 14 to 28 sp.
+- **Offline:** no internet permission. Everything ships in the app.
 
-- **Reading**: All 701 verses across 18 chapters in Sanskrit Devanagari
-- **Audio**: Sanskrit verse recitation for every verse (play/pause, auto-stop on navigation)
-- **Transliteration**: Romanized Sanskrit text (toggleable)
-- **Translations**: Hindi (3 authors) and English (9 authors) with per-verse author picker
-- **Commentaries**: 11,000+ commentaries from 17 scholars in English, Hindi, and Sanskrit
-- **Search**: Global search from home screen, chapter-scoped search from chapter detail (300ms debounce)
-- **Favorites**: Heart icon to save verses, favorites screen with Recent/Chapter Order sort
-- **Share**: Share verse text (Sanskrit + translation) via Android share sheet
-- **4 Themes**: Sattva (white/teal), Parchment (cream/amber), Dusk (dark/gold), Lotus (saffron/orange)
-- **Font Size**: Adjustable 14-28pt with live preview
-- **Resume Reading**: Auto-bookmarks current verse, "Continue Reading" banner on home
-- **Navigation**: Swipe between verses (HorizontalPager) + Previous/Next buttons (cross-chapter)
-- **Onboarding**: 4-page walkthrough on first launch
-- **Help**: Feature guide accessible from home screen
-- **Settings**: Theme picker, font size, default language, transliteration toggle
-- **About**: Credits, data source, license (LGPL-3.0), privacy policy, support links
-- **Offline**: Everything bundled locally — works without internet
+## Tech stack
 
-## Architecture
+| Piece | Version |
+|---|---|
+| Language | Kotlin 2.5.0 |
+| UI | Jetpack Compose, Material 3 (BOM 2026.12.00) |
+| SDK | min 26 (Android 8.0), target 37, compile 37.2 |
+| JSON | kotlinx.serialization 1.13.0 |
+| Navigation | Navigation Compose 2.10.2 |
+| State | StateFlow and SharedPreferences |
+| Audio | Media3 1.11.1 (ExoPlayer, MediaSession) |
+| Build | Gradle 9.9.3, AGP 9.5.3 (built-in Kotlin), Java 17 bytecode |
+
+The app declares AndroidX libraries and kotlinx.serialization only. Media3 brings in Guava (Apache-2.0). Every library is open source, as F-Droid requires. The full table: [docs/android-architecture.md](../../docs/android-architecture.md#toolchain).
+
+## Requirements
+
+- **JDK 17.** Homebrew's `openjdk@17` is what CI and the test scripts use. Android Studio's bundled JDK 25 builds the project too (spec 4.2.2).
+- **Android SDK platform 37.2** (Android 17 QPR2), the compileSdk. Install it with Android Studio's SDK Manager.
+- **Android Studio,** a version that supports AGP 9.5.3, to open and run the project from the IDE.
+- **The whole repo.** The build reads `data/` two folders above `android/GitaVani`.
+- **An emulator or a device** on Android 8.0 (API 26) or later. Learn needs Android 13.
+- **Python 3,** for `scripts/check_theme_contrast.py`.
+
+## Getting started
+
+### Android Studio
+
+1. File > Open, then select `android/GitaVani/`.
+2. Wait for the Gradle sync.
+3. Pick an emulator or a device, then Run.
+
+The debug build installs as "GitaVani (test)" (`com.nikhilsi.gitavani.debug`), next to a store copy. The build splits the verse data from `data/` (task `splitGitaData`) and logs the sizes.
+
+### Terminal
+
+```bash
+cd android/GitaVani
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+# Or Android Studio's JDK 25:
+# export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+
+./gradlew assembleDebug          # debug APK
+~/Library/Android/sdk/platform-tools/adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+./gradlew testDebugUnitTest      # unit tests
+./gradlew lintDebug              # lint
+./gradlew :app:splitGitaData     # only the data split, into app/build/generated/assets/splitGitaData/
+
+./gradlew assembleRelease        # release APK: signed with keystore.properties, unsigned without
+./gradlew bundleRelease          # release AAB for Google Play: needs keystore.properties to be signed
+```
+
+With a phone and an emulator both connected, give adb a device: `adb -s emulator-5580 install ...`.
+
+## Project layout
 
 ```
-data/gita_data.json (repo root, 36 MB)
-    │  split at build time by buildSrc/SplitGitaData.kt into assets:
-    │  gita_core.json (5 MB, no commentaries) + commentary/1.json to 18.json
-    │  gita_core.json read as a stream on Dispatchers.IO; a chapter's commentaries load when one of its verses opens
-    ▼
-GitaDataService (chapters, verses, O(1) lookups)
-    │
-    ▼
-GitaViewModel (AndroidViewModel)
-    │  holds: dataService, settings, readingProgress, versePlayer
-    │  exposes: currentTheme, isLoading, loadError via StateFlow
-    ▼
-NavGraph (Navigation Compose)
-    │  7 routes → 10 Compose screens
-    ▼
-UI (Jetpack Compose + Material 3)
-    │  each screen collects StateFlow as Compose state
-    ▼
-User sees themed, reactive UI
+android/GitaVani/
+├── app/
+│   ├── build.gradle.kts            # version, signing, debug suffix, the data split wiring
+│   └── src/
+│       ├── main/                   # the app: java/com/nikhilsi/gitavani, assets/audio, res
+│       ├── debug/                  # Learn's listener self test, debug builds only
+│       ├── test/                   # JVM unit tests
+│       └── androidTest/            # UI tests
+├── buildSrc/                       # SplitGitaData, the data split task
+├── gradle/libs.versions.toml       # version catalog
+└── keystore/, keystore.properties  # release signing: gitignored, optional
 ```
 
-## Navigation Routes
+Every source file and what it does: [docs/android-architecture.md](../../docs/android-architecture.md#project-structure).
 
-| Route | Screen | Description |
-|-------|--------|-------------|
-| `chapter_list` | ChapterListScreen | Home: header, search, resume banner, 18 chapters |
-| `chapter_detail/{n}` | ChapterDetailScreen | Summary, search, verse list for chapter n |
-| `verse_detail/{id}` | VerseDetailScreen | Reading screen with swipe (e.g. `BG2.47`) |
-| `settings` | SettingsScreen | Theme, font, language, transliteration |
-| `about` | AboutScreen | Credits, license, privacy |
-| `help` | HelpScreen | Feature guide |
-| `favorites` | FavoritesScreen | Saved verses with sort |
+## Testing
 
-## iOS Parity
+### Unit tests
 
-This app is a direct port from the iOS version with these mappings:
+```bash
+./gradlew testDebugUnitTest
+```
 
-| iOS (SwiftUI) | Android (Compose) |
-|---------------|-------------------|
-| `@Observable` | `StateFlow` + `ViewModel` |
-| `UserDefaults` | `SharedPreferences` |
-| `NavigationStack` | `Navigation Compose` |
-| `AVAudioPlayer` | Media3 `ExoPlayer` |
-| `DragGesture` | `HorizontalPager` |
-| `.searchable()` | `SearchBar` composable |
-| `UIActivityViewController` | `Intent.ACTION_SEND` |
-| `@ScaledMetric` | `sp` units (system scaling) |
-| `Bundle.main.url(forResource:)` | `assets/` + `AssetManager` |
+- `ReadingLogicTest` (28 tests): the reading rules. The same cases as iOS's `ios/ReadingLogicTests`, run against the repo's `data/` files.
+- `ChantScorerFixtureTest` (4 tests): Learn's scorer against `scripts/data/scorer_fixtures.json`, the cases the Python, Swift and Kotlin scorers share.
 
-## APK Size
+CI runs both on pushes to `main` that touch the app or the data. The release workflow runs them too.
 
-| Component | Size |
-|-----------|------|
-| Code + resources | ~6 MB |
-| Verse data (gita_core.json 5 MB, commentaries 31 MB, chant and word timings 1.2 MB) | 37 MB |
-| Audio (701 MP3s) | 126 MB |
-| **Total debug APK** | **~153 MB** |
+### UI tests: on the test emulator only
 
-For Play Store distribution, audio files will use Play Asset Delivery (install-time asset pack) to stay within the 150 MB AAB limit.
+The UI tests clear the debug app's saved settings and drive it. The sweep also changes the system font scale. Run them on the test emulator, never on a phone someone uses. The scripts talk only to `emulator-5580`, the port `scripts/emulator.sh` starts.
 
-## Known Limitations
+```bash
+scripts/emulator.sh start gv-api37-pixel8a    # boots it with no window, waits until Android is up
+scripts/android-ui-tests.sh                   # every UI test
+scripts/android-ui-tests.sh SearchTest        # one class
+scripts/emulator.sh stop
+```
 
-- JSON parsing takes ~60s on emulator (fast on real devices)
-- Share is text-only (iOS has themed image card — planned for Android)
-- No Play Store listing yet (needs $25 developer account + signed release build)
+- `emulator.sh start <avd> [--window]` keeps a PID file and a log under `$TMPDIR/gitavani-emulator`. `emulator.sh status` reports. The AVDs the script names (Dec 2026): `gv-api37-pixel8a` (Android 17), `gv-api26-pixel2` (Android 8), `gv-api37-tablet` (Pixel Tablet), `gv-api37-fold` (Pixel 10 Pro Fold).
+- `android-ui-tests.sh` uninstalls the debug app first. It runs `connectedDebugAndroidTest` and judges the run by the result files, because AGP 9.5.3 once reported success after running nothing. It exits 1 unless at least one test ran and none failed. Gradle's log goes to `$TMPDIR/gitavani-ui-tests.log`.
+
+| Class | Tests | What it checks |
+|---|---|---|
+| ShellTest | 3 | Onboarding, "Verse not found", the hooks not running again after rotation |
+| SearchTest | 5 | Home's and a chapter's search: focus, Back, leaving and coming back |
+| ReadingViewTest | 7 | The translation menu, Play from This Verse, saving the place, Continue Reading to both screens |
+| ChapterSearchTest | 5 | A chapter's search and its return rules |
+| ChapterPlayerTest | 10 | Play, Pause, Next, Previous, speed, Follow, leaving, search, rotation |
+| VerseScreenTest | 6 | The verse player and the leaving rule, rotation, per-verse state, share |
+| FavoritesSettingsTest | 3 | Favorites' sort and remove, Settings |
+| AccessibilityTest | 12 | Google's accessibility checks on every main screen in Sattva and Dusk. Skipped below Android 14 |
+| SweepTest | 1 | The screenshot sweep. Skipped unless `android-sweep.sh` runs it |
+
+`TestApp.reset()` stops the chapter player and clears both preference files and the reading place. The tests call it before they launch the app with debug hook extras. Each test starts from a known state.
+
+### Screenshot sweep
+
+```bash
+scripts/android-sweep.sh <folder> [scales]    # scales default to 1.0,1.3,2.0
+```
+
+It photographs the 9 main screens in the 4 themes at each font scale, as `<scale>-<theme>-<screen>.png` in the folder. With ImageMagick (`magick`) installed it adds a contact sheet per scale. Look through every image for clipped text and overlap. It sets the font scale back to 1.0 at the end.
+
+### Theme contrast
+
+```bash
+python3 scripts/check_theme_contrast.py
+```
+
+It fails if the iOS and Android theme colors differ, if a window or splash background isn't its theme's background, or if a color pair drops below its contrast target. Run it after any color change. CI doesn't run it.
+
+### Debug test hooks
+
+Debug builds take intent extras that open a screen, pick a theme, fill Favorites or start playback. For example:
+
+```bash
+adb -s emulator-5580 shell am start -n com.nikhilsi.gitavani.debug/com.nikhilsi.gitavani.MainActivity \
+  --es theme dusk --ei openChapter 2 --ez play true
+```
+
+The full list: [docs/android-architecture.md](../../docs/android-architecture.md#debug-test-hooks). Release builds ignore them.
+
+## CI
+
+| Workflow | When | What |
+|---|---|---|
+| Android Check (`.github/workflows/android-check.yml`) | Every push to `main` that touches `android/`, `data/` or the workflow. Also by hand | Unit tests and lint. Then `assembleRelease` with no keystore, from `android/GitaVani/app`, the folder F-Droid builds in |
+| Android Release (`.github/workflows/release.yml`) | A tag `vX.Y.Z` | Checks the tag matches `versionName`. Decodes the keystore, runs unit tests and lint, builds the signed APK and AAB, publishes a GitHub Release |
+
+Both run on Ubuntu with JDK 17 (Temurin) and Gradle's cache. The UI tests don't run in CI.
+
+## Signing
+
+- `keystore/gitavani-release.jks` and `keystore.properties` hold the release key. Both are gitignored. Keep the passwords in a password manager.
+- `keystore.properties` has `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. `storeFile` is relative to `app/`.
+- `app/build.gradle.kts` creates the release signing config only when `keystore.properties` exists. Without it the release build is unsigned. That's how F-Droid and the CI check build.
+- The release workflow writes both files from the GitHub secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
+- On Google Play this key is the upload key. Play App Signing holds the app signing key ([docs/play_store_prep.md](../../docs/play_store_prep.md)).
+
+## Releasing
+
+1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` at the repo root. F-Droid shows it as the release notes.
+3. Run the unit tests and the UI tests on the test emulator. Run the contrast check if colors changed.
+4. Commit and push to `main`. Wait for Android Check to pass.
+5. Tag the exact versionName and push the tag:
+   ```bash
+   git tag v1.2.0 && git push origin v1.2.0
+   ```
+   The release workflow runs only on `vX.Y.Z` tags. It stops if the tag doesn't match versionName. iOS releases don't use `v` tags.
+6. The workflow publishes `GitaVani-<version>.apk` and `GitaVani-<version>.aab` to GitHub Releases. GitHub generates the notes.
+7. F-Droid picks up the tag. It builds from source and signs with its own key.
+8. Google Play: upload the AAB in Play Console. GitaVani moves to the OmSpark LLC organization account by app transfer (decided Dec 8, 2026). Accounts: the CenterEye card app-store-accounts. Store details: [docs/play_store_prep.md](../../docs/play_store_prep.md).
+
+## Distribution
+
+| Channel | How | Updates |
+|---|---|---|
+| GitHub Releases | The release workflow, on a `vX.Y.Z` tag | Each tag |
+| F-Droid | Live since Apr 27, 2026. Its recipe builds `android/GitaVani/app` from source and reads tags (spec 4.5.1) | Each new tag, on F-Droid's build schedule |
+| Google Play | The AAB, uploaded by hand in Play Console | By hand |
+
+F-Droid's listing comes from `fastlane/metadata/android/en-US/`: title, short and full descriptions, a changelog per versionCode, the icon, the feature graphic and the phone, 7-inch and 10-inch screenshots.
+
+## Size
+
+| Part | Size |
+|---|---|
+| Audio: 701 MP3s in `assets/audio` | 131 MB |
+| `gita_core.json` | 5.1 MB |
+| `commentary/1.json` to `18.json` | 31.1 MB |
+| `chant_data.json` and `word_times.json` | 1.2 MB |
+| Release APK (the Dec 8, 2026 build) | 142 MB |
+
+MB here means 1,000,000 bytes. Play's base limit is 500 MB (spec 4.4.7). No Play Asset Delivery is needed. F-Droid couldn't take its library.
 
 ## License
 
-- **App Code**: MIT License
-- **Verse Data**: LGPL-3.0 (sourced from [Vedic Scriptures project](https://github.com/vedicscriptures/bhagavad-gita))
-- **Sanskrit Shlokas**: Public domain (ancient religious text)
-- **Audio**: Sourced from shlokam.org
+- **App code:** MIT.
+- **Verse data:** LGPL-3.0, from the Vedic Scriptures Bhagavad Gita API (via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database)).
+- **Sanskrit shlokas:** public domain.
+- **Audio:** verse recordings from shlokam.org.
