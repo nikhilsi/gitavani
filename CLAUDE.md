@@ -114,6 +114,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
 - **docs/submission_prep.md** - App Store (iOS) submission checklist and code review
 - **docs/play_store_prep.md** - Play Store (Android) submission checklist and configuration
 - **docs/android-playbook.md** - Android distribution guide (GitHub Releases, F-Droid, Play Store)
+- **docs/testing/test-plan.md** - Every feature on iOS and Android, and how each is tested (update it with every feature)
 
 **Code:**
 - **scripts/** - Data pipeline (Python)
