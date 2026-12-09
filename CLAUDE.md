@@ -91,7 +91,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
 ## 🗄️ Data Source
 
 - **API**: Vedic Scriptures Bhagavad Gita API (`https://vedicscriptures.github.io/bhagavad-gita/`)
-- **Data License**: LGPL-3.0 (via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database))
+- **Data License**: LGPL-3.0 (via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database)). The author, Pt. Prashant Tripathi, also maintains vedicscriptures/bhagavad-gita, which GitHub lists as GPL-3.0. The apps use the Kaggle LGPL-3.0 grant, the more open one (Nikhil, Dec 8, 2026: "which ever is more open"); checked Dec 8 through Kaggle's API.
 - **App License**: MIT
 - **Data pipeline**: `scripts/fetch_gita_data.py` (API)
 - **Validation**: `scripts/validate_gita_data.py` — 8-section data validation

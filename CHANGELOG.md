@@ -48,6 +48,7 @@
   - iOS Settings: VoiceOver had no name for the Transliteration switch or the Font Size slider. The switch now reads its title and description once, the slider reads its size in points, and the two "A" marks beside it are skipped.
   - iOS and Android: onboarding and About said translations come from 12 scholars. The data has 11 translators (12 translator and language pairs). They say 11 now, like the store text and README.
   - Home search matched the text with its spaces, so a trailing space ("dharma ") found 21 verses instead of 43. iOS and Android now ignore spaces at either end, and Android's chapter search too.
+  - iOS: the commentary language is saved only when the reader taps one. It was also saved when the screen picked it, so with the app in Hindi, opening a verse saved Hindi, and commentary stayed Hindi after the app switched to English. Found by the Android step 4 breaker pass; Nikhil agreed the fix Dec 8. Ships in the next iOS build.
   - iOS Learn: two quick Try Again taps could start two checks and leave a calibration running after the lesson closed. The second tap is ignored now, and a new calibration cancels any old one.
   - Docs: the Learn spec's states, buttons, tips and data shape, and the architecture doc's status, screen diagrams and iPad font default, now match the code.
 

@@ -125,7 +125,6 @@ struct CommentaryView: View {
             .onChange(of: selectedLanguage) { _, _ in
                 isExpanded = false
                 pickPreferredAuthor()
-                settings.preferredCommentaryLanguage = selectedLanguage.rawValue
             }
             .onChange(of: selectedAuthor) { _, _ in
                 isExpanded = false
@@ -144,6 +143,9 @@ struct CommentaryView: View {
             withAnimation(.easeInOut(duration: 0.2)) {
                 selectedLanguage = language
             }
+            // Saved on a tap only (Dec 8, 2026). It was saved on every change, so the language picked for the
+            // reader when the screen opened stuck: Hindi commentary stayed after the app switched to English.
+            settings.preferredCommentaryLanguage = language.rawValue
         } label: {
             Text(label)
                 .font(.subheadline)

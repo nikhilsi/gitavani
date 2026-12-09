@@ -6,7 +6,7 @@
 
 The reviewer was an independent agent that hadn't seen the author's reasoning. It read every changed file in full, with callers and the iOS counterparts. It checked the library behavior it relied on in the Gradle cache's bytecode (foundation 1.13.1, activity 1.13.0, navigation-compose 2.10.2, material3 1.5.0) and ran the unit tests and lint, which passed. It touched no device. The answers were checked on the Android 8 and Android 17 emulators.
 
-**Count:** 3 medium, 10 low. 10 fixed, 1 not reproduced, 2 recorded as differences from iOS, one of them a question for Nikhil.
+**Count:** 3 medium, 10 low. 11 fixed (one on iOS), 1 not reproduced, 1 recorded as a difference from iOS.
 
 ## Findings and answers
 
@@ -43,8 +43,8 @@ An upload or a nearby share could still be reading an earlier card. Only cards o
 **11. Onboarding uses the app's theme, not the system's (low, parity). Recorded.**
 iOS uses the system colors, so its onboarding is dark in dark mode. Following the system on Android would also mean the window, the bars and the first-launch splash, for one screen seen once. Recorded in spec 13.12.
 
-**12. iOS saves a commentary language it picked itself (low, parity). Recorded, with a question.**
-iOS's `onChange(of: selectedLanguage)` also fires when the screen sets the starting language, so with the app in Hindi, opening a verse saves Hindi, and commentary stays Hindi after the app switches to English. Android saves only on a tap. Recorded in spec 13.13. Spec 16.3 asks Nikhil, proposing to fix iOS in its next build.
+**12. iOS saves a commentary language it picked itself (low, parity). Fixed on iOS (Nikhil agreed, Dec 8).**
+iOS's `onChange(of: selectedLanguage)` also fires when the screen sets the starting language, so with the app in Hindi, opening a verse saves Hindi, and commentary stays Hindi after the app switches to English. Android saves only on a tap. Nikhil agreed to fix iOS: it now saves the language only on a tap, as Android does (spec 16.3). It ships in iOS's next build.
 
 **13. The contrast script didn't check the window colors (low, maintenance). Fixed.**
 scripts/check_theme_contrast.py now also reads every `windowBackground` and `windowSplashScreenBackground` in res/values*/themes.xml and fails if one isn't its theme's background. It finds all 12. With a wrong Parchment splash color planted it failed, then passed once the file was restored.
