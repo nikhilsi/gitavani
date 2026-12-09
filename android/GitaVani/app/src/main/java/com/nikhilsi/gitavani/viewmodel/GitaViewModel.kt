@@ -1,6 +1,8 @@
 package com.nikhilsi.gitavani.viewmodel
 
 import android.app.Application
+import android.content.ComponentCallbacks2
+import android.content.res.Configuration
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.nikhilsi.gitavani.audio.AudioService
@@ -34,7 +36,18 @@ class GitaViewModel(application: Application) : AndroidViewModel(application) {
         .map { AppTheme.named(it) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, AppTheme.Sattva)
 
+    /** Gives the cached commentaries back when the system runs short of memory (spec 5.5). */
+    private val memoryCallbacks = object : ComponentCallbacks2 {
+        override fun onTrimMemory(level: Int) {
+            if (level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) dataService.releaseCommentaries()
+        }
+        override fun onConfigurationChanged(newConfig: Configuration) {}
+        @Deprecated("Deprecated in Java")
+        override fun onLowMemory() = dataService.releaseCommentaries()
+    }
+
     init {
+        application.registerComponentCallbacks(memoryCallbacks)
         viewModelScope.launch {
             dataService.loadData(application)
             if (dataService.isLoaded) {
@@ -48,6 +61,7 @@ class GitaViewModel(application: Application) : AndroidViewModel(application) {
 
     override fun onCleared() {
         super.onCleared()
+        getApplication<Application>().unregisterComponentCallbacks(memoryCallbacks)
         audioService.stop()
     }
 }

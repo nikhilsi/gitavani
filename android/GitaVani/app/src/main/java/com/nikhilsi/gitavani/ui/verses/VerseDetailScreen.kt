@@ -1,6 +1,8 @@
 package com.nikhilsi.gitavani.ui.verses
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -28,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
@@ -39,6 +42,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import androidx.compose.ui.platform.LocalContext
 import com.nikhilsi.gitavani.audio.AudioService
+import com.nikhilsi.gitavani.data.CommentaryState
 import com.nikhilsi.gitavani.data.GitaDataService
 import com.nikhilsi.gitavani.model.Verse
 import com.nikhilsi.gitavani.model.VerseWords
@@ -162,8 +166,13 @@ fun VerseDetailScreen(
             key = { allVerses[it].id }
         ) { page ->
             val verse = allVerses[page]
+            // The chapter's commentaries load off the main thread the first time one of its verses shows.
+            val commentaryState by produceState<CommentaryState>(CommentaryState.Loading, verse.id) {
+                value = dataService.commentaries(verse)
+            }
             VerseContent(
                 verse = verse,
+                commentaryState = commentaryState,
                 theme = theme,
                 fontSize = fontSize,
                 showTransliteration = showTransliteration,
@@ -234,6 +243,7 @@ fun VerseDetailScreen(
 @Composable
 private fun VerseContent(
     verse: Verse,
+    commentaryState: CommentaryState,
     theme: AppTheme,
     fontSize: Float,
     showTransliteration: Boolean,
@@ -302,12 +312,21 @@ private fun VerseContent(
         HorizontalDivider(color = theme.secondaryTextColor.copy(alpha = 0.3f))
 
         // Commentary
-        CommentarySection(
-            commentaries = verse.commentaries,
-            theme = theme,
-            fontSize = fontSize,
-            settings = settings
-        )
+        when (commentaryState) {
+            // A fixed height while loading, so the page doesn't jump when it arrives.
+            CommentaryState.Loading -> Box(Modifier.fillMaxWidth().height(160.dp))
+            CommentaryState.Failed -> Text(
+                "No commentary available for this language.",
+                color = theme.secondaryTextColor,
+                fontSize = fontSize.sp
+            )
+            is CommentaryState.Ready -> CommentarySection(
+                commentaries = commentaryState.commentaries,
+                theme = theme,
+                fontSize = fontSize,
+                settings = settings
+            )
+        }
     }
 }
 

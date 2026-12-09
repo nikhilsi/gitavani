@@ -131,6 +131,16 @@ The latest stable of each (Nikhil, Dec 8, 2026). Kotlin's compatibility table do
    - the Java heap after loading, from `dumpsys meminfo`;
    - pass mark: the new build loads and opens chapter 18's commentary on the small emulator without running out of memory.
    Record the numbers in this doc.
+
+   **Results (Dec 8, 2026, debug builds; the medians of the clean runs):**
+
+   | | Before the split | After |
+   |---|---|---|
+   | Pixel 8a, Android 17: process start to data loaded | about 2.15 s | about 1.6 s |
+   | Pixel 8a: Java heap after loading | 79 MB | 30 MB |
+   | Android 8 emulator, 48 MB per-app heap | crashes at launch (OutOfMemoryError), as the released 1.0.0 does | data ready in about 160 ms; 14 to 20 MB of Java heap; verse 18.66 opens with its commentary (chapter 18's 3.8 MB file) |
+
+   The split build writes a 5.10 MB core file and 31.07 MB of commentaries in 18 files, with all 701 verses and 11,189 commentaries.
 8. **The data scripts (SR 13).** `scripts/build_word_timings.py`, `build_chant_data.py` and `validate_gita_data.py` stop writing or checking an Android asset copy; they keep `data/` and the iOS copy. CLAUDE.md's project tree changes to match.
 
 ## 6. Audio: rebuilt on Media3

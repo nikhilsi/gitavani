@@ -691,8 +691,8 @@ def main():
     issues = []
     chant_file = os.path.join(os.path.dirname(DATA_FILE), "chant_data.json")
     root = os.path.join(os.path.dirname(DATA_FILE), "..")
-    copies = [os.path.join(root, "ios", "GitaVani", "GitaVani", "Resources", "chant_data.json"),
-              os.path.join(root, "android", "GitaVani", "app", "src", "main", "assets", "chant_data.json")]
+    # Only iOS keeps a copy; Android's build reads data/ directly (docs/android-1.2-spec.md 5).
+    copies = [os.path.join(root, "ios", "GitaVani", "GitaVani", "Resources", "chant_data.json")]
     if not os.path.exists(chant_file):
         issues.append("data/chant_data.json missing: run scripts/build_chant_data.py")
     else:

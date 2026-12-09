@@ -176,7 +176,7 @@ GitaVani/
 │       │   ├── theme/          # AppTheme, MaterialTheme wrapper
 │       │   ├── ui/             # Compose screens
 │       │   └── viewmodel/      # GitaViewModel
-│       ├── app/src/main/assets/ # gita_data.json + audio/
+│       ├── app/src/main/assets/ # audio/ only. The verse data is split from data/ at build time (buildSrc/SplitGitaData.kt)
 │       └── gradle/             # Build config
 ├── .github/workflows/   # CI/CD
 │   └── release.yml      # Android release on v* tag push

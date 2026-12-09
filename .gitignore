@@ -16,6 +16,10 @@ xcuserdata/
 android/GitaVani/build/
 android/GitaVani/app/build/
 android/GitaVani/.gradle/
+android/GitaVani/.kotlin/
+android/GitaVani/buildSrc/build/
+android/GitaVani/buildSrc/.gradle/
+android/GitaVani/buildSrc/.kotlin/
 android/GitaVani/local.properties
 android/GitaVani/keystore.properties
 android/GitaVani/keystore/

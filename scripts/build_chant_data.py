@@ -38,9 +38,9 @@ OUT = os.path.join(ROOT, "data", "chant_data.json")
 OVERRIDES = os.path.join(ROOT, "scripts", "data", "chant_overrides.json")
 GLOSS_FIXES = os.path.join(ROOT, "scripts", "data", "sivananda_gloss_fixes.json")
 TIMINGS = os.path.join(ROOT, "scripts", "data", "line_timings.json")   # from build_line_timings.py
+# The iOS app keeps a copy. Android's build reads data/chant_data.json itself (docs/android-1.2-spec.md 5).
 APP_COPIES = [
     os.path.join(ROOT, "ios", "GitaVani", "GitaVani", "Resources", "chant_data.json"),
-    os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "assets", "chant_data.json"),
 ]
 
 # Check limits. A verse must pass all of them to be shown.

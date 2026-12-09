@@ -82,6 +82,21 @@ kotlin {
     }
 }
 
+// The verse data comes from the repo's data/ folder, split at build time (docs/android-1.2-spec.md 5).
+// The Gradle root is android/GitaVani, so data/ is two folders up. F-Droid's clone includes it.
+val splitGitaData = tasks.register<SplitGitaData>("splitGitaData") {
+    val data = rootProject.layout.projectDirectory.dir("../../data")
+    gitaData.set(data.file("gita_data.json"))
+    chantData.set(data.file("chant_data.json"))
+    wordTimes.set(data.file("word_times.json"))
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(splitGitaData, SplitGitaData::outputDir)
+    }
+}
+
 dependencies {
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime.ktx)

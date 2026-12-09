@@ -9,6 +9,7 @@ data class Verse(
     val verse: Int,
     val slok: String,
     val transliteration: String,
-    val translations: List<Translation>,
-    val commentaries: List<Commentary>
+    val translations: List<Translation>
 )
+// Commentaries load one chapter at a time, apart from the verses (GitaDataService.commentaries).
+
