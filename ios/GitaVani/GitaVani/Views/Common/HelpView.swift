@@ -102,6 +102,7 @@ struct HelpView: View {
                             .font(.title3)
                             .foregroundStyle(theme.accentColor)
                             .frame(width: 32, alignment: .center)
+                            .accessibilityHidden(true)      // decoration: VoiceOver read the symbol names ("book.pages")
 
                         VStack(alignment: .leading, spacing: 4) {
                             Text(item.title)

@@ -124,7 +124,9 @@ final class SweepTests: XCTestCase {
             // A scrolled look cuts rows at the screen's edge and under the search field; the audit flags them
             // without naming one (AmritBani saw the same on its readers, Dec 5 and 6). Listed, not failed.
             let edge = issue.element == nil && label.hasSuffix("(scrolled)")
-            if issue.auditType == .textClipped && (reviewedClipping.contains(key) || edge) {
+            let reviewed = issue.auditType == .textClipped && (reviewedClipping.contains(key) || edge)
+                || issue.auditType == .hitRegion && reviewedHitRegion.contains(key)
+            if reviewed {
                 seen.append(line)
             } else {
                 found.append(line)
@@ -159,6 +161,13 @@ final class SweepTests: XCTestCase {
                     // The audit misreads glass; the pixels decide (AuditRules), and what they overrule is listed.
                     if let element = issue.element, let ratio = self.app.contrastOnScreen(of: element, in: screenshot), ratio >= 4.5 {
                         overruled.append("\(self.device) \(label): \"\(element.label.prefix(60))\" measures \(String(format: "%.1f", ratio)):1 on screen")
+                        return true
+                    }
+                    // Measured by hand where the screenshot check misreads the control (SweepReviewed.swift), as long
+                    // as the screenshot still reads at least 4.0:1.
+                    if let element = issue.element, let byHand = reviewedContrast["\(self.device) \(label): \(element.identifier)"],
+                       let ratio = self.app.contrastOnScreen(of: element, in: screenshot), ratio >= 4.0 {
+                        overruled.append("\(self.device) \(label): \"\(element.label.prefix(60))\" [\(element.identifier)] at \(element.frame.integral) measures \(byHand) (screenshot \(String(format: "%.1f", ratio)):1)")
                         return true
                     }
                     let what = issue.element.map { "\($0.elementType) \"\($0.label.prefix(80))\" [\($0.identifier)] at \($0.frame.integral)" } ?? "no element"

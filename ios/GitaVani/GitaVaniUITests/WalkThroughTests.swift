@@ -203,4 +203,22 @@ final class WalkThroughTests: XCTestCase {
         XCTAssertTrue(transliteration.exists, "the transliteration switch is named")
         XCTAssertTrue(app.sliders["Font Size"].exists, "the font size slider is named")
     }
+
+    /// A quick double tap on Continue Reading opens the screens once, so two Backs reach Home. On Android it
+    /// stacked the chapter twice (found Dec 9); the ios-testing card checks a bug in every app the same day.
+    func testDoubleTapOnContinueReadingOpensOnce() throws {
+        launch(["-lastReadChapter", "2", "-lastReadVerse", "30", "-lastReadScreen", "verse"])
+        XCTAssertTrue(onHome.waitForExistence(timeout: 20), "Home shows the chapters")
+        let banner = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Continue Reading'")).firstMatch
+        XCTAssertTrue(banner.waitForExistence(timeout: 5), "Continue Reading shows")
+        banner.doubleTap()
+        XCTAssertTrue(app.staticTexts["Chapter 2, Verse 30"].waitForExistence(timeout: 10), "the verse opened")
+        goBack()
+        XCTAssertTrue(app.navigationBars["Chapter 2"].waitForExistence(timeout: 10), "Back lands in the chapter")
+        goBack()
+        XCTAssertTrue(onHome.waitForExistence(timeout: 10), "a second Back reaches Home")
+        sleep(2)
+        keep("Home after a double tap on Continue Reading and two Backs")
+        XCTAssertTrue(onHome.isHittable, "Home stays in front: no second chapter opened the verse again")
+    }
 }

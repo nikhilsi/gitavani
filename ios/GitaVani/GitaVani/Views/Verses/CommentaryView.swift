@@ -156,6 +156,7 @@ struct CommentaryView: View {
                 .foregroundStyle(selectedLanguage == language ? theme.textOnAccentColor : theme.secondaryTextColor)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("commentary.language.\(language.rawValue)")   // for the UI tests (SweepReviewed.swift)
     }
 
     private func setupDefaults() {

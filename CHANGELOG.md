@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## [1.2.1] iOS and [1.2.0] Android - 2026-12-09
+## [1.2.1] iOS, submitted 2026-12-09, and [1.2.0] Android, released 2026-12-09
 
 iOS 1.2.1 is the readability release: the iOS entries below. Android 1.2.0 brings Android to parity with iOS 1.2 (#739): the Android entries below. Android 1.1 was never released, so Android 1.2.0 also carries 1.1's Learn and Word by word.
 
@@ -85,6 +85,7 @@ iOS 1.2.1 is the readability release: the iOS entries below. Android 1.2.0 bring
   - Home search matched the text with its spaces, so a trailing space ("dharma ") found 21 verses instead of 43. iOS and Android now ignore spaces at either end, and Android's chapter search too.
   - iOS: the commentary language is saved only when the reader taps one. It was also saved when the screen picked it, so with the app in Hindi, opening a verse saved Hindi, and commentary stayed Hindi after the app switched to English. Found by the Android step 4 breaker pass; Nikhil agreed the fix Dec 8. Ships in the next iOS build.
   - iOS Learn: two quick Try Again taps could start two checks and leave a calibration running after the lesson closed. The second tap is ignored now, and a new calibration cancels any old one.
+  - iOS Help: VoiceOver read each item's icon by its symbol name ("book.pages"). The icons are hidden from VoiceOver now, as on Android (Dec 9, from the iPad sweep).
   - Docs: the Learn spec's states, buttons, tips and data shape, and the architecture doc's status, screen diagrams and iPad font default, now match the code.
 
 ### Changed

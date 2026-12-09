@@ -88,6 +88,7 @@ struct TranslationView: View {
                 .foregroundStyle(selectedLanguage == language ? theme.textOnAccentColor : theme.secondaryTextColor)
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("translation.language.\(language.rawValue)")   // for the UI tests (SweepReviewed.swift)
     }
 
     private func setupDefaults() {
