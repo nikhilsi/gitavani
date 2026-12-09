@@ -81,6 +81,9 @@ object TestApp {
     /** True while any app plays on the music stream: here, GitaVani's verse player. */
     val musicPlaying: Boolean get() = context.getSystemService(AudioManager::class.java).isMusicActive
 
+    /** A verse row in a chapter: it reads as one item, "Verse N. <translation>. ..." (PT 1.3). */
+    fun verseRow(n: Int) = hasContentDescription("Verse $n. ", substring = true)
+
     /** A top bar's button, as opposed to a search field that carries the same label. */
     fun button(label: String) = hasContentDescription(label) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 }

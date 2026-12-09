@@ -76,11 +76,11 @@ class SearchTest {
     @Test fun chapterSearchIconClearsTheFilter() {
         TestApp.reset()
         TestApp.launch("openChapter" to 2).use {
-            compose.waitForText("Verse 1")
+            compose.waitUntil(15_000) { compose.onAllNodes(TestApp.verseRow(1)).fetchSemanticsNodes().isNotEmpty() }
             openSearch("dhritarashtra")
-            compose.waitUntilGone("Verse 1")
+            compose.waitUntil(5_000) { compose.onAllNodes(TestApp.verseRow(1)).fetchSemanticsNodes().isEmpty() }
             compose.onNode(TestApp.button("Search")).performClick()
-            compose.waitForText("Verse 1")
+            compose.waitUntil(15_000) { compose.onAllNodes(TestApp.verseRow(1)).fetchSemanticsNodes().isNotEmpty() }
             noField()
         }
     }
@@ -88,7 +88,7 @@ class SearchTest {
     @Test fun chapterBackClosesSearchFirst() {
         TestApp.reset()
         TestApp.launch("openChapter" to 2).use {
-            compose.waitForText("Verse 1")
+            compose.waitUntil(15_000) { compose.onAllNodes(TestApp.verseRow(1)).fetchSemanticsNodes().isNotEmpty() }
             openSearch("arjuna")
             Espresso.closeSoftKeyboard()
             TestApp.device.pressBack()

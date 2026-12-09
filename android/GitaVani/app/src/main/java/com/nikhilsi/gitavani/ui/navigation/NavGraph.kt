@@ -26,7 +26,8 @@ import com.nikhilsi.gitavani.viewmodel.GitaViewModel
 
 object Routes {
     const val CHAPTER_LIST = "chapter_list"
-    const val CHAPTER_DETAIL = "chapter_detail/{chapterNumber}"
+    /** A chapter, optionally opened at a verse and with that verse's screen on top (Continue Reading, PT 0). */
+    const val CHAPTER_DETAIL = "chapter_detail/{chapterNumber}?verse={verse}&open={open}"
     const val VERSE_DETAIL = "verse_detail/{verseId}"
     const val SETTINGS = "settings"
     const val HELP = "help"
@@ -34,7 +35,8 @@ object Routes {
     const val FAVORITES = "favorites"
     const val LEARN = "learn/{verseId}"
 
-    fun chapterDetail(chapterNumber: Int) = "chapter_detail/$chapterNumber"
+    fun chapterDetail(chapterNumber: Int, verse: Int = 0, open: Boolean = false) =
+        "chapter_detail/$chapterNumber?verse=$verse&open=$open"
     fun verseDetail(verseId: String) = "verse_detail/$verseId"
     fun learn(verseId: String) = "learn/$verseId"
 }
@@ -89,13 +91,20 @@ fun GitaNavGraph(
 
         composable(
             route = Routes.CHAPTER_DETAIL,
-            arguments = listOf(navArgument("chapterNumber") { type = NavType.IntType })
+            arguments = listOf(
+                navArgument("chapterNumber") { type = NavType.IntType },
+                navArgument("verse") { type = NavType.IntType; defaultValue = 0 },
+                navArgument("open") { type = NavType.BoolType; defaultValue = false },
+            )
         ) { backStackEntry ->
             val chapterNumber = backStackEntry.arguments?.getInt("chapterNumber") ?: 1
             ChapterDetailScreen(
                 chapterNumber = chapterNumber,
+                initialVerse = backStackEntry.arguments?.getInt("verse") ?: 0,
+                openVerse = backStackEntry.arguments?.getBoolean("open") ?: false,
                 dataService = viewModel.dataService,
                 settings = viewModel.settings,
+                readingProgress = viewModel.readingProgress,
                 theme = theme,
                 onVerseClick = { navController.navigate(Routes.verseDetail(it)) },
                 onSettingsClick = { navController.navigate(Routes.SETTINGS) },

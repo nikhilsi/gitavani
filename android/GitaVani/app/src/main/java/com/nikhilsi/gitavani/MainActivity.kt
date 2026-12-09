@@ -128,6 +128,7 @@ class MainActivity : ComponentActivity() {
                         //     --es theme dusk                 the theme (read in onCreate, before the window)
                         //     --es favorites BG2.47,BG4.7     fills Favorites for this launch's tests
                         //     --ei openChapter 2              opens a chapter [--ez play true plays it]
+                        //       [--ei verse 30 [--ez open true]]  at a verse, with its screen on top (Continue Reading)
                         //     --es openVerse BG4.7            opens a verse [--ez openLesson true for Learn]
                         //     --es openRoute settings         settings, help, about or favorites
                         val hooks = pendingHooks
@@ -141,7 +142,9 @@ class MainActivity : ComponentActivity() {
                                 intent.getStringExtra("favorites")?.split(",")?.map { it.trim() }?.forEach { id ->
                                     if (id.isNotEmpty() && id !in viewModel.settings.favoriteVerseIds.value) viewModel.settings.toggleFavorite(id)
                                 }
-                                if (intent.hasExtra("openChapter")) navController.navigate(Routes.chapterDetail(intent.getIntExtra("openChapter", 1)))
+                                if (intent.hasExtra("openChapter")) navController.navigate(
+                                    Routes.chapterDetail(intent.getIntExtra("openChapter", 1), intent.getIntExtra("verse", 0), intent.getBooleanExtra("open", false))
+                                )
                                 intent.getStringExtra("openVerse")?.let { verse ->
                                     navController.navigate(Routes.verseDetail(verse))
                                     if (intent.getBooleanExtra("openLesson", false)) navController.navigate(Routes.learn(verse))

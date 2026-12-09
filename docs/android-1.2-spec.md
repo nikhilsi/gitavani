@@ -238,7 +238,7 @@ PT 1.3 entire. On Android:
 1. A `LazyColumn` with the header, then one row per verse.
 2. **Header:** title, subtitle, summary with Read more and Show less, and the translation menu: a dropdown with "English" and "Hindi" sections, the current one checked (PT 1.3).
 3. **Verse rows:** "Verse N" and a chevron, Sanskrit, Roman letters when on, one translation by the reading-view rule (PT 2.12), and the caption when the translator differs.
-4. **The current verse:** the highlight fill, the 4 dp bar at the start edge, and the lit word (6.4). Before the first Play, the starting verse (6.3) is current.
+4. **The current verse:** the highlight fill, the 4 dp bar at the start edge, and the lit word (6.4). Before the first Play, a start chosen with Previous or Next (6.3) is current, as iOS's paused load is; the top verse alone isn't highlighted, as on iOS.
 5. **Tap** opens the verse screen. **Long press** opens a menu with "Play from This Verse", also a TalkBack custom action. Hidden while searching.
 6. **Player bar** (PT 1.3): position text, the speed menu, Previous, Play or Pause, Next, Follow. Every control at least 48 dp.
 7. **Search:** a field always visible at the top, prompt "Search this chapter...".

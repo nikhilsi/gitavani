@@ -149,7 +149,7 @@ class ChapterPlayerTest {
             tap("Next verse")
             tap("Next verse")
             compose.waitForText("Verse 3 of 72")
-            compose.onNodeWithText("Verse 5").performClick()
+            compose.onNode(TestApp.verseRow(1)).performClick()     // on screen; the chosen start is verse 3
             compose.waitForLabel("Play audio")
             TestApp.device.pressBack()
             compose.waitForText("Verse 1 of 72")
