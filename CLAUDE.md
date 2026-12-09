@@ -53,7 +53,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
   SwiftUI Views (NavigationStack + NavigationPath)
         │
         ├── OnboardingView (first launch only)
-        ├── ChapterListView (Home — book cover + chapter list)
+        ├── ChapterListView (Home: book cover + chapter list)
         ├── ChapterDetailView (Reading view: every verse with its translation, listen and read along)
         ├── VerseDetailView (The verse screen: one verse, swipe between verses)
         ├── SettingsView (Themes, font, language)
@@ -94,7 +94,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
 - **Data License**: LGPL-3.0 (via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database)). The author, Pt. Prashant Tripathi, also maintains vedicscriptures/bhagavad-gita, which GitHub lists as GPL-3.0. The apps use the Kaggle LGPL-3.0 grant, the more open one (Nikhil, Dec 8, 2026: "which ever is more open"); checked Dec 8 through Kaggle's API.
 - **App License**: MIT
 - **Data pipeline**: `scripts/fetch_gita_data.py` (API)
-- **Validation**: `scripts/validate_gita_data.py` — 8-section data validation
+- **Validation**: `scripts/validate_gita_data.py` (8-section data validation)
 - **Re-run pipeline** if you need to add/remove translators or the API updates
 
 ---
@@ -194,28 +194,28 @@ GitaVani/
 ## 📂 Build Order (V1 Complete)
 
 1. ✅ Documentation & architecture
-2. ✅ Data pipeline — fetch, parse, and validate scripts
-3. ✅ Xcode project setup — iOS 17+, universal, bundled JSON
-4. ✅ Models — Chapter, Verse, Translation, Commentary, Language, LocalizedText, GitaData
-5. ✅ GitaDataService — load and parse JSON
-6. ✅ ThemeManager + AppSettings — 4 themes + persistent settings
-7. ✅ ChapterListView — home screen with book cover header
+2. ✅ Data pipeline: fetch, parse, and validate scripts
+3. ✅ Xcode project setup: iOS 17+, universal, bundled JSON
+4. ✅ Models: Chapter, Verse, Translation, Commentary, Language, LocalizedText, GitaData
+5. ✅ GitaDataService: load and parse JSON
+6. ✅ ThemeManager + AppSettings: 4 themes + persistent settings
+7. ✅ ChapterListView: home screen with book cover header
 8. ✅ ChapterDetailView: read-more summary + verse list (the reading view since 1.2)
-9. ✅ VerseDetailView — main reading screen
-10. ✅ Verse navigation — DragGesture + prev/next buttons (cross-chapter)
-11. ✅ Settings screen — theme, font size, language, transliteration
-12. ✅ Resume reading — auto-bookmark + home banner
-13. ✅ Polish — onboarding, help screen, app icon, themed nav bars
+9. ✅ VerseDetailView: main reading screen
+10. ✅ Verse navigation: DragGesture + prev/next buttons (cross-chapter)
+11. ✅ Settings screen: theme, font size, language, transliteration
+12. ✅ Resume reading: auto-bookmark + home banner
+13. ✅ Polish: onboarding, help screen, app icon, themed nav bars
 
 ---
 
 ## 🎨 Theming
 
 4 built-in themes:
-- **Sattva** — Clean, white, modern
-- **Parchment** — Warm cream, classic book feel
-- **Dusk** — Dark mode, gold accents
-- **Lotus** — Saffron tones, devotional
+- **Sattva**: Clean, white, modern
+- **Parchment**: Warm cream, classic book feel
+- **Dusk**: Dark mode, gold accents
+- **Lotus**: Saffron tones, devotional
 
 - **iOS**: Defined in `AppTheme.swift`, managed by `ThemeManager.swift`. Applied via UINavigationBarAppearance. Persisted via UserDefaults.
 - **Android**: Defined in `AppTheme.kt`, wrapped in `Theme.kt` (MaterialTheme). Applied via Compose theming + edge-to-edge status bar. Persisted via SharedPreferences.
@@ -226,10 +226,10 @@ GitaVani/
 
 - This app is a **gift for my wife**. Quality and polish matter.
 - She's using a **crappy app with colored backgrounds, hard-to-read fonts, and ads**. We're building the antidote.
-- The data source API is **static and free** — no API keys, no rate limits.
+- The data source API is **static and free**: no API keys, no rate limits.
 - **No external dependencies**. iOS: SwiftUI + Foundation + UIKit only. Android: Jetpack/AndroidX only. Media3 brings Google's Guava (Apache-2.0) along for its futures; nothing else is added for it.
 - **MIT license** on app code, **LGPL-3.0** on data source. Source code is public on GitHub.
-- **Do not optimize without discussing first** — always discuss architecture/approach before making changes.
+- **Do not optimize without discussing first**: always discuss architecture/approach before making changes.
 
 ### Android Build Commands
 ```bash
@@ -252,11 +252,11 @@ scripts/emulator.sh start gv-api37-pixel8a && scripts/android-ui-tests.sh
 ### Android Signing
 - Keystore and credentials are gitignored (`keystore/` and `keystore.properties`)
 - `build.gradle.kts` reads signing config from `keystore.properties`
-- Signing config is conditional — builds succeed without keystore (required for F-Droid)
+- Signing config is conditional: builds succeed without keystore (required for F-Droid)
 - Backup the keystore password in a password manager
 
 ### Android Distribution
-- **GitHub Releases**: Automated via `.github/workflows/release.yml` — push a `vX.Y.Z` tag matching versionName (for example `v1.2.0`) to test, build and publish; other tags don't release
+- **GitHub Releases**: Automated via `.github/workflows/release.yml`. Push a `vX.Y.Z` tag matching versionName (for example `v1.2.0`) to test, build and publish; other tags don't release
 - **F-Droid**: Live since Apr 27, 2026 (MR #34390 merged). New version tags are picked up automatically
 - **Play Store**: closed testing on Nikhil's personal account. GitaVani moves to the OmSpark LLC organization account by app transfer, then the personal account closes (decided Dec 8, 2026). Accounts and steps: the CenterEye card app-store-accounts
 - **Releasing updates**: Bump versionCode/versionName in `build.gradle.kts`, tag `vX.Y.Z` with the same versionName, push the tag

@@ -1,4 +1,4 @@
-# GitaVani — Play Store Submission Prep
+# GitaVani: Play Store Submission Prep
 
 > Android app submission checklist and configuration reference
 > Created: February 19, 2026
@@ -43,7 +43,7 @@
 | Privacy policy | https://gitavani.app/privacy |
 | App access | All functionality available without special access |
 | Ads | No ads |
-| Content rating | Everyone (IARC — Reference/Educational, no objectionable content) |
+| Content rating | Everyone (IARC: Reference/Educational, no objectionable content) |
 | Target audience | 18+ (avoids COPPA/child safety requirements) |
 | Data safety | No data collected (fully offline, SharedPreferences only) |
 | Government app | No |
@@ -78,18 +78,18 @@
 | 10-inch tablet (Pixel Tablet) | 2560x1600 | 4 | playstore/screenshots/tablet-10inch/ |
 
 Phone screenshots:
-1. Home screen — Sattva theme
-2. Verse reading (English) — Sattva theme
-3. Chapter detail — Parchment theme
-4. Verse reading (Hindi) — Lotus theme
-5. Settings — Dusk theme
-6. Favorites — Dusk theme
+1. Home screen, Sattva theme
+2. Verse reading (English), Sattva theme
+3. Chapter detail, Parchment theme
+4. Verse reading (Hindi), Lotus theme
+5. Settings, Dusk theme
+6. Favorites, Dusk theme
 
 Tablet screenshots (same sequence, 4 screens):
-1. Home screen — Sattva
-2. Verse reading — Sattva
-3. Chapter detail — Parchment
-4. Settings — Dusk
+1. Home screen, Sattva
+2. Verse reading, Sattva
+3. Chapter detail, Parchment
+4. Settings, Dusk
 
 ---
 
@@ -100,14 +100,14 @@ Tablet screenshots (same sequence, 4 screens):
 - **Key alias**: gitavani-release
 - **Algorithm**: RSA 2048-bit, 10,000-day validity (~2053)
 - **DN**: CN=Nikhil Singhal, O=GitaVani, C=US
-- **Play App Signing**: Enabled — Google manages the app signing key; our keystore is the upload key
+- **Play App Signing**: Enabled (Google manages the app signing key; our keystore is the upload key)
 - **Password**: Stored in keystore.properties. Back up in password manager.
 
 ---
 
 ## 5. Build Configuration
 
-- **AAB size**: 134 MB (under 150 MB limit — Play Asset Delivery not needed)
+- **AAB size**: 134 MB (under the 150 MB limit, so Play Asset Delivery isn't needed)
 - **R8 minification**: Enabled (isMinifyEnabled + isShrinkResources)
 - **ProGuard rules**: kotlinx.serialization model classes preserved
 - **Build command**: `./gradlew bundleRelease`
@@ -121,7 +121,7 @@ Tablet screenshots (same sequence, 4 screens):
 ## 6. Testing Tracks
 
 ### Internal Testing
-- Released: Feb 19, 2026 — version 1 (1.0.0)
+- Released: Feb 19, 2026 (version 1, 1.0.0)
 - Status: Available to internal testers
 - Testers: TBD (add via Testers tab)
 

@@ -10,4 +10,4 @@ DN: CN=Nikhil Singhal, O=GitaVani, C=US
 Play App Signing: Enabled (Google manages the app signing key;
   the upload key is our local keystore above)
 
-Password stored in keystore.properties — back up in password manager.
+Password stored in keystore.properties. Back up in password manager.

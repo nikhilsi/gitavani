@@ -1,14 +1,14 @@
-# GitaVani — Voice of the Gita
+# GitaVani: Voice of the Gita
 
 A clean, ad-free app for reading and studying the Bhagavad Gita. Available on iOS and Android. Sanskrit verse audio for all 701 verses, Sanskrit shlokas with Hindi and English translations from 11 scholars, commentaries from 17 scholars in 3 languages, search, favorites, and beautiful sharing.
 
 ## Why
 
-Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, and intrusive ads. GitaVani is built to be the antidote — a beautiful, distraction-free reading experience with multiple translations, customizable themes, and offline access.
+Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, and intrusive ads. GitaVani is built to be the antidote: a beautiful, distraction-free reading experience with multiple translations, customizable themes, and offline access.
 
 ## Features
 
-- Sanskrit verse audio — listen to all 701 verses chanted in Sanskrit
+- Sanskrit verse audio: listen to all 701 verses chanted in Sanskrit
 - All 18 chapters, 701 verses of the Bhagavad Gita
 - Original Sanskrit text in Devanagari
 - Romanized transliteration (on by default, toggleable)
@@ -16,7 +16,7 @@ Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, an
 - Learn (Abhyāsa): practice chanting a verse line by line. The phone listens on the device and marks each word, with one tip. Needs iOS 27 or Android 13, plus a one-time download of the platform's Hindi speech model.
 - Hindi translations from 3 authors
 - English translations from 9 authors
-- Per-verse author picker — switch translators on any verse
+- Per-verse author picker: switch translators on any verse
 - 11,000+ commentaries from 17 scholars in English, Hindi, and Sanskrit
 - Search across all verses (Sanskrit, transliteration, translations)
 - Save favorite verses with sort by recent or chapter order
@@ -42,7 +42,7 @@ Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, an
 |----------|-----------|
 | iOS | Swift / SwiftUI (iOS 17+) |
 | Android | Kotlin / Jetpack Compose (min API 26, Android 8.0+) |
-| Data | Bundled JSON — no backend, no API calls |
+| Data | Bundled JSON (no backend, no API calls) |
 | Data Source | [Vedic Scriptures Bhagavad Gita](https://github.com/vedicscriptures/bhagavad-gita) (LGPL-3.0 via [Kaggle](https://www.kaggle.com/datasets/ptprashanttripathi/bhagavad-gita-api-database)) |
 | Data Pipeline | Python scripts to fetch and validate data |
 
@@ -97,7 +97,7 @@ cd android/GitaVani && ./gradlew bundleRelease
 ## Download
 
 ### Android
-- **Direct APK**: Download from [GitHub Releases](https://github.com/nikhilsi/gitavani/releases) — install directly on any Android 8.0+ device
+- **Direct APK**: Download from [GitHub Releases](https://github.com/nikhilsi/gitavani/releases). Install directly on any Android 8.0+ device
 - **F-Droid**: [Get it on F-Droid](https://f-droid.org/packages/com.nikhilsi.gitavani/)
 - **Play Store**: Coming soon. Google needs 12 testers first (see below)
 
@@ -110,7 +110,7 @@ Google requires **12 testers** to opt in before an app can go to production on t
 
 1. [Join the closed test](https://play.google.com/apps/testing/com.nikhilsi.gitavani)
 2. Install the app from the Play Store link that appears
-3. That's it — you're helping an open-source, ad-free Gita app reach everyone
+3. That's it. You're helping an open-source, ad-free Gita app reach everyone
 
 No personal data collected. Takes 2 minutes. Thank you!
 

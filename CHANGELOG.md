@@ -174,7 +174,7 @@ Word by word and Learn, on iOS and Android ([docs/chant-coach-spec.md](docs/chan
 
 ## [Android 1.0.0] - 2026-03-07
 
-Native Android version — full feature parity with iOS. Distributed via GitHub Releases, F-Droid (pending review), and Google Play (pending closed testing).
+Native Android version: full feature parity with iOS. Distributed via GitHub Releases, F-Droid (pending review), and Google Play (pending closed testing).
 
 ### Added
 - Native Kotlin + Jetpack Compose app (min API 26, target API 35)
@@ -186,31 +186,31 @@ Native Android version — full feature parity with iOS. Distributed via GitHub 
 - Sanskrit text with transliteration toggle
 - Hindi/English translations with author picker (12 scholars)
 - Commentaries from 17 scholars in 3 languages with truncation
-- Audio playback — 701 Sanskrit verse recordings via MediaPlayer with lifecycle awareness
-- Search — global and chapter-scoped with 300ms debounce
-- Favorites — save/unsave with sort toggle (Recent/Chapter Order)
+- Audio playback: 701 Sanskrit verse recordings via MediaPlayer with lifecycle awareness
+- Search: global and chapter-scoped with 300ms debounce
+- Favorites: save/unsave with sort toggle (Recent/Chapter Order)
 - Share verse as themed image card (Sanskrit, transliteration, translation, branding) with text fallback
-- Settings — theme picker, font size slider (14-28pt), language toggle, transliteration switch
-- Onboarding — 4-page swipeable intro with Skip/Get Started
+- Settings: theme picker, font size slider (14-28pt), language toggle, transliteration switch
+- Onboarding: 4-page swipeable intro with Skip/Get Started
 - Help screen with feature guide
 - About screen with dynamic version via BuildConfig, credits, license, privacy, and external links
 - Edge-to-edge display with themed status bar
 - App icon matching iOS (lotus + open book on saffron gradient)
 - FileProvider for secure image sharing
 - Android architecture documentation (docs/android-architecture.md)
-- Release signing — keystore with conditional config (F-Droid compatible)
-- Signed release AAB — 134 MB (under 150 MB Play Store limit)
-- GitHub Actions workflow — automated APK + AAB builds on tag push
-- GitHub Releases — direct APK download for sideloading
-- F-Droid submission — metadata YAML + Fastlane structure in repo, [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) submitted (pending review)
-- Google Play Console — store listing, content declarations, screenshots, internal testing
+- Release signing: keystore with conditional config (F-Droid compatible)
+- Signed release AAB: 134 MB (under 150 MB Play Store limit)
+- GitHub Actions workflow: automated APK + AAB builds on tag push
+- GitHub Releases: direct APK download for sideloading
+- F-Droid submission: metadata YAML + Fastlane structure in repo, [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) submitted (pending review)
+- Google Play Console: store listing, content declarations, screenshots, internal testing
 - Play Store metadata and screenshots archived in playstore/ folder
 - Android distribution playbook (docs/android-playbook.md)
 - Play Store submission prep doc (docs/play_store_prep.md)
 
 ### Fixed
-- MediaPlayer leak when prepare()/start() throws — player now released on failure
-- AssetFileDescriptor double-close — replaced with Kotlin use{} block
+- MediaPlayer leak when prepare()/start() throws: player now released on failure
+- AssetFileDescriptor double-close: replaced with Kotlin use{} block
 - Audio pauses when app goes to background (lifecycle-aware via ProcessLifecycleOwner)
 - startActivity() calls wrapped in try/catch for safety
 - Language toggle buttons now fill equal width (was left-aligned)
@@ -226,15 +226,15 @@ Native Android version — full feature parity with iOS. Distributed via GitHub 
 V3: Sanskrit verse audio and App Store submission.
 
 ### Added
-- Sanskrit verse audio — 701 individual verse recordings bundled at 96kbps (126MB)
-- AudioService with AVAudioPlayer — play, pause, stop, auto-stop on finish
+- Sanskrit verse audio: 701 individual verse recordings bundled at 96kbps (126MB)
+- AudioService with AVAudioPlayer: play, pause, stop, auto-stop on finish
 - Action bar below Sanskrit text with Play, Romanize, Save, Share buttons
 - Audio stops on verse navigation (swipe, prev/next, back button)
 - Export compliance, content rights, app privacy, and pricing set via API
-- App Store submission — v1.0.0 (build 3) submitted for review
+- App Store submission: v1.0.0 (build 3) submitted for review
 
 ### Changed
-- VerseDetailView header simplified — action buttons moved below transliteration
+- VerseDetailView header simplified: action buttons moved below transliteration
 - App Store description and review notes updated with audio feature
 - Landing page (gitavani.app) updated with audio feature
 - Keywords updated to include "audio"
@@ -244,8 +244,8 @@ V3: Sanskrit verse audio and App Store submission.
 App Store submission and TestFlight distribution.
 
 ### Added
-- App Store Connect listing — metadata, screenshots, categories, age rating, review notes pushed via API
-- TestFlight beta distribution — "Family Testers" group with 3 testers
+- App Store Connect listing: metadata, screenshots, categories, age rating, review notes pushed via API
+- TestFlight beta distribution: "Family Testers" group with 3 testers
 - iPad default font size increased to 22pt (vs 18pt on iPhone)
 - Help screen updated with V2 features (commentaries, search, favorites, share)
 
@@ -257,7 +257,7 @@ App Store submission and TestFlight distribution.
 V2: Scholar commentaries, favorites, and persistence improvements.
 
 ### Added
-- Commentaries UI on verse reading screen — 11,189 commentaries from 17 scholars
+- Commentaries UI on verse reading screen: 11,189 commentaries from 17 scholars
 - Commentary language toggle (English, Hindi, Sanskrit) with author picker
 - Text truncation at 1,500 characters with Read more/Show less for long commentaries
 - Persistent language and author selections for both translations and commentaries
@@ -268,8 +268,8 @@ V2: Scholar commentaries, favorites, and persistence improvements.
 - Search: pull-down search bar on home screen (all verses) and chapter detail (chapter-scoped)
 - Search across Sanskrit, transliteration, and all translations with 300ms debounce
 - Smart match snippets showing context around the matched text
-- Dynamic Type support — respects system text size setting alongside custom font slider
-- Share verse — themed image card via iOS share sheet (Sanskrit, translation, branding)
+- Dynamic Type support: respects system text size setting alongside custom font slider
+- Share verse: themed image card via iOS share sheet (Sanskrit, translation, branding)
 - Share card renders at 3x resolution with current theme colors
 
 ### Fixed
@@ -357,7 +357,7 @@ V1 complete. All features built, tested on iPhone 15 Pro, docs updated.
 ### Added
 - Data pipeline: parse_gita_data.py (reads from local repo clone, no API calls)
 - Data validation: validate_gita_data.py (8-section comprehensive check)
-- Generated gita_data.json — 18 chapters, 701 verses, 8183 translations, 11189 commentaries
+- Generated gita_data.json: 18 chapters, 701 verses, 8183 translations, 11189 commentaries
 - .gitignore
 
 ### Changed

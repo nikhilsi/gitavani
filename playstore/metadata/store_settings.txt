@@ -1,6 +1,6 @@
 App name: GitaVani - Bhagavad Gita
 Package: com.nikhilsi.gitavani
-Default language: English (United States) — en-US
+Default language: English (United States), en-US
 App type: App (not Game)
 Pricing: Free
 Category: Books & Reference

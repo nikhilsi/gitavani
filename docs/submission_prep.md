@@ -1,4 +1,4 @@
-# GitaVani — App Store Submission Prep
+# GitaVani: App Store Submission Prep
 
 > Full code review and App Store readiness analysis
 > Created: February 11, 2026
@@ -31,7 +31,7 @@ The same author (Pt. Prashant Tripathi) published the data on Kaggle under LGPL-
 
 ### GPL vs App Store Context
 
-Historically, FSF argued Apple's App Store DRM terms conflict with GPL freedoms. In practice, dozens of GPL apps exist on the App Store (Signal, WordPress, Bitwarden, Telegram, Mastodon). Apple does not reject based on license — risk is only if a copyright holder files a complaint. With LGPL-3.0 (Kaggle source), this concern is largely eliminated.
+Historically, FSF argued Apple's App Store DRM terms conflict with GPL freedoms. In practice, dozens of GPL apps exist on the App Store (Signal, WordPress, Bitwarden, Telegram, Mastodon). Apple does not reject based on license. The only risk is a copyright holder filing a complaint. With LGPL-3.0 (Kaggle source), this concern is largely eliminated.
 
 ---
 
@@ -44,7 +44,7 @@ Historically, FSF argued Apple's App Store DRM terms conflict with GPL freedoms.
 
 ### 2.2 Linear Search Performance (NICE TO HAVE)
 **File**: `GitaDataService.swift:37-43`
-**Issue**: `verse(id:)` uses `verses.first { ... }` — O(n) over 701 verses, called on every swipe. Same for `verses(forChapter:)`.
+**Issue**: `verse(id:)` uses `verses.first { ... }`: O(n) over 701 verses, called on every swipe. Same for `verses(forChapter:)`.
 **Fix**: Build `[String: Verse]` and `[Int: [Verse]]` dictionaries at load time.
 
 ### 2.3 Print Statements in Production (MUST FIX)
@@ -74,7 +74,7 @@ Historically, FSF argued Apple's App Store DRM terms conflict with GPL freedoms.
 
 ---
 
-## 3. App Store Requirements — Missing Items
+## 3. App Store Requirements: Missing Items
 
 ### 3.1 Privacy Policy (REQUIRED)
 Apple requires a privacy policy URL for all apps, even zero-data-collection apps.
@@ -83,17 +83,17 @@ Apple requires a privacy policy URL for all apps, even zero-data-collection apps
 - Enter URL in App Store Connect
 
 ### 3.2 Privacy Manifest File (REQUIRED since 2024)
-App uses `UserDefaults` — Apple requires `PrivacyInfo.xcprivacy` declaring the reason.
+App uses `UserDefaults`. Apple requires `PrivacyInfo.xcprivacy` declaring the reason.
 
 ### 3.3 Accessibility (SHOULD FIX)
 No `.accessibilityLabel()` modifiers in codebase:
-- Transliteration toggle (book icon) — no label for VoiceOver
-- Theme picker color previews — no labels
+- Transliteration toggle (book icon): no label for VoiceOver
+- Theme picker color previews: no labels
 - Swipe navigation needs VoiceOver alternatives (prev/next buttons exist, good)
-- Sanskrit/Devanagari text — test with VoiceOver
+- Sanskrit/Devanagari text: test with VoiceOver
 
 ### 3.4 Dynamic Type (DONE)
-~~App has custom font size slider (14-28pt) but does NOT respond to system Dynamic Type setting.~~ Fixed — `@ScaledMetric` in ContentView feeds a scale factor into AppSettings. All views use `scaledFontSize` (base × Dynamic Type multiplier). Custom slider still controls base size, system accessibility setting multiplies on top.
+~~App has custom font size slider (14-28pt) but does NOT respond to system Dynamic Type setting.~~ Fixed: `@ScaledMetric` in ContentView feeds a scale factor into AppSettings. All views use `scaledFontSize` (base × Dynamic Type multiplier). Custom slider still controls base size, system accessibility setting multiplies on top.
 
 ### 3.5 iPad Layout Polish (SHOULD FIX)
 Already noted as "Basic (needs polish)". Apple reviewers test on iPad. Broken layout = rejection risk.
@@ -115,21 +115,21 @@ Need to verify all 4 themes meet WCAG 4.5:1 contrast ratio. Dusk (light on dark)
 
 | Item | Status |
 |------|--------|
-| Apple Developer Program ($99/year) | Done — enrolled and activated |
+| Apple Developer Program ($99/year) | Done: enrolled and activated |
 | App icon 1024x1024 | Done |
-| Privacy policy URL | Done — gitavani.app/privacy |
+| Privacy policy URL | Done: gitavani.app/privacy |
 | PrivacyInfo.xcprivacy | Done |
-| Screenshots (iPhone 6.9", iPad 13") | Done — 8 per device, uploaded via API |
-| App description (4000 chars max) | Done — pushed via App Store Connect API |
-| Keywords (100 chars max) | Done — pushed via API |
-| Support URL | Done — gitavani.app/support |
-| Age rating questionnaire | Done — 4+ (all categories None) |
+| Screenshots (iPhone 6.9", iPad 13") | Done: 8 per device, uploaded via API |
+| App description (4000 chars max) | Done: pushed via App Store Connect API |
+| Keywords (100 chars max) | Done: pushed via API |
+| Support URL | Done: gitavani.app/support |
+| Age rating questionnaire | Done: 4+ (all categories None) |
 | About/Credits screen | Done |
 | Accessibility labels | Done |
 | License files (MIT + LGPL attribution) | Done |
-| Build with latest Xcode SDK | Done — archived and uploaded v1.0.0 |
-| TestFlight distribution | Done — 3 testers in "Family Testers" group |
-| Encryption declaration | Done — no encryption |
+| Build with latest Xcode SDK | Done: archived and uploaded v1.0.0 |
+| TestFlight distribution | Done: 3 testers in "Family Testers" group |
+| Encryption declaration | Done: no encryption |
 
 ### Screenshot Requirements
 
@@ -161,10 +161,10 @@ bhagavad gita,sanskrit,hindu,scripture,verse,translation,hindi,english,spiritual
 **Notes for Review**: See `appstore/metadata/review_notes.txt` (kept in sync)
 
 ### Religious Content (Guideline 1.1.5)
-- Scripture text presented accurately — fine
-- Translations attributed to scholars — fine
-- No inflammatory commentary — fine
-- Many Bhagavad Gita apps already on App Store — category is accepted
+- Scripture text presented accurately: fine
+- Translations attributed to scholars: fine
+- No inflammatory commentary: fine
+- Many Bhagavad Gita apps already on App Store: category is accepted
 - Consider excluding China mainland (NRAA permit requirement for religious content)
 
 ---
@@ -172,21 +172,21 @@ bhagavad gita,sanskrit,hindu,scripture,verse,translation,hindi,english,spiritual
 ## 5. Fix Priority
 
 ### Must Fix (Blockers)
-1. ~~Background thread data loading~~ — Done
-2. ~~Privacy policy~~ — Done (gitavani.app/privacy). Link in app About screen still needed.
-3. ~~PrivacyInfo.xcprivacy manifest~~ — Done
-4. ~~About/Credits screen with attribution~~ — Done
-5. ~~Accessibility labels on key controls~~ — Done
-6. ~~Remove print statements~~ — Done
-7. ~~Error state for data load failure~~ — Done
-8. ~~License files (MIT + LGPL attribution)~~ — Done
+1. ~~Background thread data loading~~: Done
+2. ~~Privacy policy~~: Done (gitavani.app/privacy). Link in app About screen still needed.
+3. ~~PrivacyInfo.xcprivacy manifest~~: Done
+4. ~~About/Credits screen with attribution~~: Done
+5. ~~Accessibility labels on key controls~~: Done
+6. ~~Remove print statements~~: Done
+7. ~~Error state for data load failure~~: Done
+8. ~~License files (MIT + LGPL attribution)~~: Done
 
 ### Should Fix (Review Risk)
-9. iPad layout polish — **Remaining** (needs device testing)
-10. ~~Color contrast verification across themes~~ — Done (Lotus fixed)
-11. Test swipe gesture vs. back gesture conflict — **Needs device testing**
-12. ~~Verify TranslationView state on verse swipe~~ — Done (.id modifier)
+9. iPad layout polish: **Remaining** (needs device testing)
+10. ~~Color contrast verification across themes~~: Done (Lotus fixed)
+11. Test swipe gesture vs. back gesture conflict: **Needs device testing**
+12. ~~Verify TranslationView state on verse swipe~~: Done (.id modifier)
 
 ### Nice to Have (Quality)
-13. ~~Dictionary-based verse lookup~~ — Done
-14. ~~Dynamic Type system setting support~~ — Done (@ScaledMetric)
+13. ~~Dictionary-based verse lookup~~: Done
+14. ~~Dynamic Type system setting support~~: Done (@ScaledMetric)
