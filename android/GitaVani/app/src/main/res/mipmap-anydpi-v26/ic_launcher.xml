@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The adaptive launcher icon (CR 21). The artwork is one full square, the store icon, so it is the background
+     layer: drawn at the visible 72 of the 108 dp with its gradient extended into the bleed, it shows the same art
+     as iOS. The monochrome layer, cut from the cream lotus and book, is the Android 13 themed icon.
+     The folder keeps its v26 although minSdk is 26: lint suggests mipmap-anydpi, but aapt2 then moves an adaptive
+     icon to v26 by itself and finds no ic_launcher at link time. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@android:color/transparent" />
+    <monochrome android:drawable="@mipmap/ic_launcher_monochrome" />
+</adaptive-icon>
