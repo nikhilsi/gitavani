@@ -113,7 +113,7 @@ GitaDataService
     │  chapters, verses, verseById, versesByChapter
     ▼
 GitaViewModel (AndroidViewModel)
-    │  holds dataService, settings, readingProgress, audioService
+    │  holds dataService, settings, readingProgress, versePlayer
     ▼
 NavGraph → Compose Screens
     │  collect StateFlow values as Compose state

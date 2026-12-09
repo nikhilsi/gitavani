@@ -28,6 +28,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.ViewModelProvider
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +69,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         chapterPlayer.disconnect()
+        // The app going to the background pauses the verse player; a rotation also stops the activity but isn't that
+        // (spec 6.1.3). The process lifecycle would wait 700 ms, playing on without a foreground service.
+        if (!isChangingConfigurations) ViewModelProvider(this)[GitaViewModel::class.java].versePlayer.pause()
         super.onStop()
     }
 

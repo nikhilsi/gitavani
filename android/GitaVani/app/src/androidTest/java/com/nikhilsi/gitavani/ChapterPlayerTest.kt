@@ -8,8 +8,10 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.nikhilsi.gitavani.audio.ChapterPlayback
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,6 +138,33 @@ class ChapterPlayerTest {
             assertTrue("the chapter stopped on rotation", TestApp.musicPlaying)
             TestApp.device.pressBack()
             waitForMusic(false)
+        }
+    }
+
+    /** Leaving for a verse forgets where Previous and Next put the start (breaker steps 5-6, finding 5). */
+    @Test fun leavingForAVerseForgetsTheChosenStart() {
+        TestApp.reset()
+        TestApp.launch("openChapter" to 2).use {
+            openChapter2()
+            tap("Next verse")
+            tap("Next verse")
+            compose.waitForText("Verse 3 of 72")
+            compose.onNodeWithText("Verse 5").performClick()
+            compose.waitForLabel("Play audio")
+            TestApp.device.pressBack()
+            compose.waitForText("Verse 1 of 72")
+        }
+    }
+
+    /** Leaving a chapter forgets that it played to its end, as on iOS (breaker steps 5-6, finding 1). */
+    @Test fun leavingForgetsTheEndedChapter() {
+        TestApp.reset()
+        TestApp.launch("openChapter" to 2).use {
+            openChapter2()
+            ChapterPlayback.endedChapter.value = 2
+            TestApp.device.pressBack()
+            compose.waitForText("GitaVani")
+            compose.waitUntil(5_000) { ChapterPlayback.endedChapter.value == null }
         }
     }
 }

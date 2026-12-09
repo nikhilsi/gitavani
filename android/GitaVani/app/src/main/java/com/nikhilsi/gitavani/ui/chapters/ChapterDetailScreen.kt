@@ -90,7 +90,13 @@ fun ChapterDetailScreen(
     val follow by settings.followAlong.collectAsState()
     val verseIds = remember(verses) { verses.map { it.id } }
     val loadedHere = playerState.chapter == chapterNumber
+    // Where Previous and Next before Play put the start. Forgotten whenever the player would unload, as iOS's
+    // paused load is: leaving the chapter or opening its search.
     var chosenStart by rememberSaveable { mutableStateOf<Int?>(null) }
+    fun leave(go: () -> Unit) {
+        chosenStart = null
+        go()
+    }
     val topVerse by remember { derivedStateOf { listState.layoutInfo.visibleItemsInfo.firstOrNull()?.key as? String } }
     val startIndex = chosenStart ?: if (endedChapter == chapterNumber) 0 else ReadingLogic.startIndex(topVerse, verseIds)
     val current = if (loadedHere) playerState.index else startIndex
@@ -112,6 +118,7 @@ fun ChapterDetailScreen(
         searchActive = true
         focusSearch = true
         player.unload()          // opening search stops the chapter (PT 2.1.7)
+        chosenStart = null
     }
     LaunchedEffect(focusSearch) {
         if (focusSearch) {
@@ -127,12 +134,16 @@ fun ChapterDetailScreen(
         debouncedText = searchText
     }
 
-    // Follow: the recited verse scrolls to the top (PT 2.1.3). Item 0 is the chapter header.
-    LaunchedEffect(playerState.index, loadedHere, follow) {
-        if (loadedHere && follow && !searchActive) listState.animateScrollToItem(playerState.index + 1)
+    // Follow: when the recited verse changes, it scrolls to the top (PT 2.1.3). Only a change: reconnecting after a
+    // rotation or an unlock, or turning Follow on, leaves the reader's scrolling alone. Item 0 is the chapter header.
+    var followedIndex by rememberSaveable { mutableStateOf<Int?>(null) }
+    LaunchedEffect(playerState.index, loadedHere) {
+        if (!loadedHere || playerState.index == followedIndex) return@LaunchedEffect
+        followedIndex = playerState.index
+        if (follow && !searchActive) listState.animateScrollToItem(playerState.index + 1)
     }
     // The debug hook that opens a chapter and plays it (spec 4.2.7).
-    LaunchedEffect(playerState.connected) {
+    LaunchedEffect(playerState.connected, player.playWhenConnected) {
         if (playerState.connected && player.playWhenConnected) {
             player.playWhenConnected = false
             player.playPause(chapterNumber, verseIds, startIndex, speed)
@@ -181,14 +192,14 @@ fun ChapterDetailScreen(
                             tint = theme.accentColor
                         )
                     }
-                    IconButton(onClick = onFavoritesClick) {
+                    IconButton(onClick = { leave(onFavoritesClick) }) {
                         Icon(
                             imageVector = if (favoriteIds.isEmpty()) Icons.Default.FavoriteBorder else Icons.Default.Favorite,
                             contentDescription = "Favorites",
                             tint = theme.accentColor
                         )
                     }
-                    IconButton(onClick = onSettingsClick) {
+                    IconButton(onClick = { leave(onSettingsClick) }) {
                         Icon(
                             imageVector = Icons.Default.Settings,
                             contentDescription = "Settings",
@@ -334,7 +345,7 @@ fun ChapterDetailScreen(
                         theme = theme,
                         fontSize = fontSize,
                         modifier = Modifier
-                            .clickable { onVerseClick(verse.id) }
+                            .clickable { leave { onVerseClick(verse.id) } }
                             .padding(horizontal = 16.dp)
                     )
                     HorizontalDivider(

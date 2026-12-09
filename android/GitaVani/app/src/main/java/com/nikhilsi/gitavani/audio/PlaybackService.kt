@@ -78,7 +78,7 @@ class PlaybackService : MediaSessionService() {
         })
 
         setMediaNotificationProvider(
-            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.mipmap.ic_launcher_monochrome) }
+            DefaultMediaNotificationProvider.Builder(this).build().apply { setSmallIcon(R.drawable.ic_notification) }
         )
         // Tapping the notification brings the app back as it was, on the chapter screen. MainActivity is singleTop,
         // so this never makes a second copy of it.
@@ -107,24 +107,36 @@ class PlaybackService : MediaSessionService() {
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val ownScreens = controller.packageName == packageName && !session.isMediaNotificationController(controller)
             if (ownScreens) return MediaSession.ConnectionResult.AcceptedResultBuilder(session).build()
-            val commands = MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS.buildUpon()
-                .remove(Player.COMMAND_SEEK_IN_CURRENT_MEDIA_ITEM)
-                .remove(Player.COMMAND_SEEK_BACK)
-                .remove(Player.COMMAND_SEEK_FORWARD)
-                .build()
+            // The notification, the lock screen and other apps: play, pause, next, previous and stop, and what's
+            // playing. No seeking (the scrubber can't be dragged, as on iOS), no queue changes, repeat, shuffle or
+            // speed, which would break the chapter's end and the Previous rule.
+            val commands = Player.Commands.Builder().addAll(
+                Player.COMMAND_PLAY_PAUSE, Player.COMMAND_PREPARE, Player.COMMAND_STOP,
+                Player.COMMAND_SEEK_TO_NEXT, Player.COMMAND_SEEK_TO_NEXT_MEDIA_ITEM,
+                Player.COMMAND_SEEK_TO_PREVIOUS, Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM,
+                Player.COMMAND_GET_CURRENT_MEDIA_ITEM, Player.COMMAND_GET_TIMELINE, Player.COMMAND_GET_METADATA,
+                Player.COMMAND_GET_AUDIO_ATTRIBUTES, Player.COMMAND_RELEASE,
+            ).build()
             return MediaSession.ConnectionResult.AcceptedResultBuilder(session).setAvailablePlayerCommands(commands).build()
         }
 
-        /** Verse ids come in; the audio and the lock screen's titles are filled in here. */
+        /** Verse ids come in; the audio and the lock screen's titles are filled in here. Anything else is refused. */
         override fun onAddMediaItems(
             mediaSession: MediaSession,
             controller: MediaSession.ControllerInfo,
             mediaItems: MutableList<MediaItem>,
-        ): ListenableFuture<MutableList<MediaItem>> = Futures.immediateFuture(mediaItems.map(::verseItem).toMutableList())
+        ): ListenableFuture<MutableList<MediaItem>> {
+            val items = mediaItems.map { verseItem(it) ?: return Futures.immediateFailedFuture(IllegalArgumentException(it.mediaId)) }
+            return Futures.immediateFuture(items.toMutableList())
+        }
     }
 
-    private fun verseItem(item: MediaItem): MediaItem {
-        val (chapter, verse) = ChapterPlayback.place(item.mediaId) ?: return item
+    /** The verse ids that have a recording in the app ("BG2.47"). */
+    private val recorded: Set<String> by lazy { assets.list("audio").orEmpty().map { it.removeSuffix(".mp3") }.toSet() }
+
+    private fun verseItem(item: MediaItem): MediaItem? {
+        if (item.mediaId !in recorded) return null
+        val (chapter, verse) = ChapterPlayback.place(item.mediaId) ?: return null
         return item.buildUpon()
             .setUri("asset:///audio/${item.mediaId}.mp3")
             .setMediaMetadata(
@@ -148,6 +160,17 @@ class PlaybackService : MediaSessionService() {
  */
 @OptIn(UnstableApi::class)
 private class PreviousRule(player: ExoPlayer) : ForwardingSimpleBasePlayer(player) {
+    /**
+     * The same cutoff for controllers: the app's MediaController moves its own bar at once by this number before the
+     * service answers, and ExoPlayer's 3 seconds of media time would show the wrong verse for a moment.
+     */
+    override fun getState(): State {
+        val state = super.getState()
+        return state.buildUpon()
+            .setMaxSeekToPreviousPositionMs((2000 * state.playbackParameters.speed).toLong())
+            .build()
+    }
+
     override fun handleSeek(mediaItemIndex: Int, positionMs: Long, seekCommand: Int): ListenableFuture<*> {
         if (seekCommand == Player.COMMAND_SEEK_TO_PREVIOUS || seekCommand == Player.COMMAND_SEEK_TO_PREVIOUS_MEDIA_ITEM) {
             val inner = player

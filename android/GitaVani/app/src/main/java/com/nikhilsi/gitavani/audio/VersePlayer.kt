@@ -1,9 +1,6 @@
 package com.nikhilsi.gitavani.audio
 
 import android.content.Context
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -26,15 +23,13 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * Create it and call it on the main thread.
  */
-class VersePlayer(context: Context) : DefaultLifecycleObserver {
+class VersePlayer(context: Context) {
 
-    private val player: ExoPlayer = ExoPlayer.Builder(context.applicationContext)
-        .setAudioAttributes(
-            AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
-            /* handleAudioFocus = */ true,
-        )
-        .setHandleAudioBecomingNoisy(true)
-        .build()
+    private val app = context.applicationContext
+
+    /** Built on the first Play, as iOS makes its player on first use: opening the app doesn't need one. */
+    private val built = lazy { build() }
+    private val player: ExoPlayer get() = built.value
 
     private val _isPlaying = MutableStateFlow(false)
     /** True while the loaded verse plays or is about to: Play shows Pause. */
@@ -47,8 +42,14 @@ class VersePlayer(context: Context) : DefaultLifecycleObserver {
     /** Counts loads, so a stretch that ended knows whether the player still holds it. */
     private var load = 0
 
-    init {
-        player.addListener(object : Player.Listener {
+    private fun build(): ExoPlayer = ExoPlayer.Builder(app)
+        .setAudioAttributes(
+            AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MUSIC).build(),
+            /* handleAudioFocus = */ true,
+        )
+        .setHandleAudioBecomingNoisy(true)
+        .build()
+        .apply { addListener(object : Player.Listener {
             override fun onEvents(player: Player, events: Player.Events) {
                 _isPlaying.value = player.playWhenReady &&
                     (player.playbackState == Player.STATE_READY || player.playbackState == Player.STATE_BUFFERING)
@@ -61,11 +62,9 @@ class VersePlayer(context: Context) : DefaultLifecycleObserver {
             override fun onPlayerError(error: PlaybackException) = unload()
 
             override fun onPlaybackSuppressionReasonChanged(reason: Int) {
-                if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) player.pause()
+                if (reason == Player.PLAYBACK_SUPPRESSION_REASON_TRANSIENT_AUDIO_FOCUS_LOSS) pause()
             }
-        })
-        ProcessLifecycleOwner.get().lifecycle.addObserver(this)
-    }
+        }) }
 
     /** The verse screen's Play button for [verseId]. */
     fun play(verseId: String) {
@@ -76,7 +75,10 @@ class VersePlayer(context: Context) : DefaultLifecycleObserver {
         start(MediaItem.fromUri(uri(verseId)), verseId, headphonesPause = true)
     }
 
-    fun pause() = player.pause()
+    /** Also called when the app goes to the background: MainActivity's onStop, not for a rotation (spec 6.1.3). */
+    fun pause() {
+        if (built.isInitialized()) player.pause()
+    }
 
     /** Stops and unloads whatever plays. */
     fun stop() = unload()
@@ -127,19 +129,17 @@ class VersePlayer(context: Context) : DefaultLifecycleObserver {
 
     private fun unload() {
         load++
-        player.stop()
-        player.clearMediaItems()
+        if (built.isInitialized()) {
+            player.stop()
+            player.clearMediaItems()
+        }
         _currentVerseId.value = null
         _isPlaying.value = false
     }
 
-    /** The app went to the background (spec 6.1.3). The process lifecycle doesn't count a rotation as that. */
-    override fun onStop(owner: LifecycleOwner) = player.pause()
-
     fun release() {
-        ProcessLifecycleOwner.get().lifecycle.removeObserver(this)
         unload()
-        player.release()
+        if (built.isInitialized()) player.release()
     }
 
     private fun uri(verseId: String) = "asset:///audio/$verseId.mp3"

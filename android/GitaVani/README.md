@@ -178,7 +178,7 @@ GitaDataService (chapters, verses, O(1) lookups)
     │
     ▼
 GitaViewModel (AndroidViewModel)
-    │  holds: dataService, settings, readingProgress, audioService
+    │  holds: dataService, settings, readingProgress, versePlayer
     │  exposes: currentTheme, isLoading, loadError via StateFlow
     ▼
 NavGraph (Navigation Compose)

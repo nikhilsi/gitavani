@@ -171,7 +171,7 @@ GitaVani/
 │       ├── app/src/main/java/com/nikhilsi/gitavani/
 │       │   ├── model/          # Data models (kotlinx.serialization)
 │       │   ├── data/           # GitaDataService
-│       │   ├── audio/          # VersePlayer (Media3 ExoPlayer)
+│       │   ├── audio/          # VersePlayer, PlaybackService, ChapterPlayerConnection (Media3)
 │       │   ├── state/          # AppSettings, ReadingProgress
 │       │   ├── theme/          # AppTheme, MaterialTheme wrapper
 │       │   ├── ui/             # Compose screens

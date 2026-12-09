@@ -46,6 +46,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -82,11 +84,13 @@ fun PlayerBar(
     val color = theme.highlightBarColor
     val compact = LocalConfiguration.current.screenHeightDp < 480
     val positionText: @Composable () -> Unit = {
-        Text(position, fontSize = 12.sp, fontFamily = FontFamily.Monospace, color = theme.secondaryTextColor)
+        // Tabular digits, so the text doesn't shift as the verse number changes (spec 10.4).
+        Text(position, style = TextStyle(fontSize = 12.sp, fontFeatureSettings = "tnum"), color = theme.secondaryTextColor)
     }
 
     Column(
         Modifier
+            .testTag("player.bar")
             .fillMaxWidth()
             .background(theme.backgroundColor)
             .navigationBarsPadding()
@@ -139,9 +143,11 @@ private fun SpeedMenu(speed: Float, enabled: Boolean, color: androidx.compose.ui
         TextButton(
             onClick = { open = true },
             enabled = enabled,
+            // Plain semantics here: a clearing block on the button's modifier would also drop its click and disabled
+            // state, which sit inside it. The label's own text is cleared instead, so "Speed, 1 times" is read once.
             modifier = Modifier
                 .heightIn(min = 48.dp)
-                .clearAndSetSemantics {
+                .semantics {
                     role = Role.DropdownList
                     contentDescription = "Speed"
                     stateDescription = ReadingLogic.speedSpoken(speed)
@@ -149,6 +155,7 @@ private fun SpeedMenu(speed: Float, enabled: Boolean, color: androidx.compose.ui
         ) {
             Text(
                 ReadingLogic.speedLabel(speed),
+                modifier = Modifier.clearAndSetSemantics {},
                 fontSize = (15f * minOf(fontScale, 1.5f) / fontScale).sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = FontFamily.Monospace,
@@ -178,7 +185,7 @@ private fun SpeedMenu(speed: Float, enabled: Boolean, color: androidx.compose.ui
 private fun FollowToggle(follow: Boolean, color: androidx.compose.ui.graphics.Color, fontScale: Float, onFollow: (Boolean) -> Unit) {
     Column(
         Modifier
-            .heightIn(min = 48.dp)
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .toggleable(value = follow, role = Role.Switch, onValueChange = onFollow)
             .clearAndSetSemantics {
                 contentDescription = "Follow along"

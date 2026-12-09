@@ -2,6 +2,9 @@ package com.nikhilsi.gitavani.audio
 
 import android.content.ComponentName
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
@@ -36,8 +39,14 @@ class ChapterPlayerConnection(private val context: Context) {
     private var future: ListenableFuture<MediaController>? = null
     private var controller: MediaController? = null
 
-    /** Set by the debug hook that opens a chapter and plays it (spec 4.2.7). */
-    var playWhenConnected = false
+    /**
+     * Set by the debug hook that opens a chapter and plays it (spec 4.2.7). Compose state, so the chapter screen sees
+     * it whether it is set before or after the player connects.
+     */
+    var playWhenConnected by mutableStateOf(false)
+
+    /** An unload asked for before the controller connected, done once it does (breaker steps 5-6, finding 9). */
+    private var unloadOnConnect = false
 
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) = publish()
@@ -51,6 +60,10 @@ class ChapterPlayerConnection(private val context: Context) {
         pending.addListener({
             if (future !== pending) return@addListener
             controller = runCatching { pending.get() }.getOrNull()?.also { it.addListener(listener) }
+            if (unloadOnConnect) {
+                unloadOnConnect = false
+                unload()
+            }
             publish()
         }, ContextCompat.getMainExecutor(context))
     }
@@ -69,13 +82,13 @@ class ChapterPlayerConnection(private val context: Context) {
         if (_state.value.chapter == chapter) {
             if (c.playWhenReady) c.pause() else c.play()
         } else {
-            load(c, chapter, verseIds, startIndex, speed)
+            load(c, verseIds, startIndex, speed)
         }
     }
 
     /** Play from This Verse: loads at [index] and plays, whatever was loaded. */
-    fun playFrom(chapter: Int, verseIds: List<String>, index: Int, speed: Float) {
-        load(controller ?: return, chapter, verseIds, index, speed)
+    fun playFrom(verseIds: List<String>, index: Int, speed: Float) {
+        load(controller ?: return, verseIds, index, speed)
     }
 
     /** Next and Previous for the loaded chapter; moving keeps playing or paused (PT 2.1.2). */
@@ -85,16 +98,24 @@ class ChapterPlayerConnection(private val context: Context) {
     /** Applies at once, playing or not, with natural pitch. */
     fun setSpeed(speed: Float) { controller?.playbackParameters = PlaybackParameters(speed, 1f) }
 
-    /** Stops and empties the player, which also takes down the notification (spec 6.3.4). */
+    /**
+     * Stops and empties the player, which also takes down the notification (spec 6.3.4). It also forgets a chapter
+     * that ended, so a later visit starts where the reader is, as on iOS (ChapterPlayer.swift, breaker B6).
+     */
     fun unload() {
-        val c = controller ?: return
+        ChapterPlayback.endedChapter.value = null
+        val c = controller
+        if (c == null) {
+            unloadOnConnect = true
+            return
+        }
         if (c.mediaItemCount == 0) return
         c.stop()
         c.clearMediaItems()
     }
 
-    private fun load(c: MediaController, chapter: Int, verseIds: List<String>, index: Int, speed: Float) {
-        if (ChapterPlayback.endedChapter.value == chapter) ChapterPlayback.endedChapter.value = null
+    private fun load(c: MediaController, verseIds: List<String>, index: Int, speed: Float) {
+        ChapterPlayback.endedChapter.value = null
         // The saved speed is the one source: a service that outlived the screens may still hold an older one.
         c.playbackParameters = PlaybackParameters(speed, 1f)
         c.setMediaItems(verseIds.map { MediaItem.Builder().setMediaId(it).build() }, index, 0)
@@ -113,7 +134,9 @@ class ChapterPlayerConnection(private val context: Context) {
             chapter = ChapterPlayback.place(c.currentMediaItem?.mediaId)?.first,
             index = c.currentMediaItemIndex,
             count = c.mediaItemCount,
-            playing = c.playWhenReady && (c.playbackState == Player.STATE_READY || c.playbackState == Player.STATE_BUFFERING),
+            // Not while a call's ring or the assistant holds the audio for a moment: the bar shows Play then, as on iOS.
+            playing = c.playWhenReady && c.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE &&
+                (c.playbackState == Player.STATE_READY || c.playbackState == Player.STATE_BUFFERING),
             speed = c.playbackParameters.speed,
         )
     }
