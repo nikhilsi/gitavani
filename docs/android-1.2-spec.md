@@ -173,7 +173,7 @@ A `MediaSessionService` (`PlaybackService`) owns an ExoPlayer and a MediaSession
 
 **Who owns what (SR 8):**
 1. The app's `MediaController` lives in an activity-scoped holder. It connects in the activity's `onStart` and is released in `onStop`. The player bar's controls stay disabled until it connects.
-2. The service owns the state that must survive the screen going away: "this chapter played to its end", saving the reading place while a verse is loaded (a `Player.Listener` in the service writes `ReadingProgress`), and the speed (read from `playbackSpeed` when the player is made).
+2. The service owns the state that must survive the screen going away: "this chapter played to its end", saving the reading place while a verse is loaded (a `Player.Listener` in the service writes `ReadingProgress`). The speed is the app's: each load applies the saved `playbackSpeed` (changed in step 6).
 
 **Playback:**
 1. Before the first Play, nothing is in the player. Previous and Next before Play only move the UI's starting verse, which the reading view highlights. The first Play loads the chapter's verses as the playlist, one media item per verse, at that verse (SR 9). So no notification appears before anything plays, as on iOS, where the lock screen controls start on the first Play.
@@ -192,7 +192,7 @@ A `MediaSessionService` (`PlaybackService`) owns an ExoPlayer and a MediaSession
 6. **Interruptions** per PT 2.1.6. A call pauses the chapter, which resumes after it only if it was playing (ExoPlayer's default). Headphones out pause it.
 7. **Swiping the app away (SR 7)** stops playback: `onTaskRemoved` calls `pauseAllPlayersAndStopSelf()`. On iOS, swiping the app away stops audio too.
 8. **A long pause (SR 34).** After 10 minutes paused, Media3 takes the service out of the foreground and may stop it. When the reading view finds no loaded player, it treats the chapter as unloaded: the player bar shows the starting verse, as after any unload.
-9. **Manifest (SR 29).** Permissions `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. The service with `foregroundServiceType="mediaPlayback"` and only the `androidx.media3.session.MediaSessionService` intent filter. No `MediaButtonReceiver`: playback resumption isn't built. No notification permission: media notifications are exempt (RS 3).
+9. **Manifest (SR 29).** Permissions `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and `WAKE_LOCK` (the chapter player holds a local wake mode while it plays). Media3's `ACCESS_NETWORK_STATE` is removed in the manifest: the app plays only bundled files (final breaker). The service with `foregroundServiceType="mediaPlayback"` and only the `androidx.media3.session.MediaSessionService` intent filter. No `MediaButtonReceiver`: playback resumption isn't built. No notification permission: media notifications are exempt (RS 3).
 
 ### 6.4 Word follow
 
@@ -401,16 +401,20 @@ Found by the parity target. Fixed on `main` on Dec 8 (cf4250b) and shipping in t
 ## 15. Release
 
 1. **Developer verification, before the tag (SR 37).** Check in the verification console whether proving ownership of the GitHub and F-Droid keys needs Google's `adi-registration.properties` snippet in the app's assets. If it does, it goes into 1.2.0 before the tag. After the transfer, confirm com.nikhilsi.gitavani shows under the OmSpark account, then register Nikhil's own key and F-Droid's key.
-2. **GitHub Releases and F-Droid:** tag `v1.2.0` on `main`. The release workflow builds the APK and AAB. F-Droid picks up the tag; check its listing shows 1.2.0.
-3. **Google Play** (OmSpark account, after the transfer completes):
+2. **Before the tag (final breaker):**
+   - F-Droid's build server: confirm it can run Gradle 9.9.3 and install compile platform 37.2 (its buildserver image and recent fdroiddata builds). If not, ask on the F-Droid recipe before tagging.
+   - F-Droid's listing comes from the tagged commit: refresh fastlane's full_description.txt (it still says "New in 1.1") and the phone screenshots, both drafted for Nikhil's OK, and add changelogs/3.txt.
+   - Run the full UI suite on the test emulators and look through a fresh sweep.
+3. **GitHub Releases and F-Droid:** tag `v1.2.0` on `main`. The release workflow builds the APK and AAB. F-Droid picks up the tag; check its listing shows 1.2.0.
+4. **Google Play** (OmSpark account, after the transfer completes):
    - Check the account's production access as soon as the transfer completes (SR 39).
    - Internal testing, checked on the Pixel. Recreate testers; test groups didn't move.
    - App content: confirm the app's trader status, add the terms link, the foreground service declaration with a video of starting chapter playback, data safety (no data collected), content rating, target audience, ads (none).
    - Store listing: text and screenshots for 1.2, drafted for Nikhil's OK. Foldable screenshots come from the sweep.
    - Production on Nikhil's go.
-4. **A terms page** at gitavani.app/terms, drafted for Nikhil's OK.
-5. **Close the personal Play account** once the package shows under the OmSpark account in the verification console. Ask support to refund its fee.
-6. **The playbook:** a CenterEye card, readable from every area (Nikhil, Dec 8, 2026). It records each step this release took and what it taught. docs/android-playbook.md points to it.
+5. **A terms page** at gitavani.app/terms, drafted for Nikhil's OK.
+6. **Close the personal Play account** once the package shows under the OmSpark account in the verification console. Ask support to refund its fee.
+7. **The playbook:** a CenterEye card, readable from every area (Nikhil, Dec 8, 2026). It records each step this release took and what it taught. docs/android-playbook.md points to it.
 
 ## 16. Open questions for Nikhil
 

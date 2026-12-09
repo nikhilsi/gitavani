@@ -60,6 +60,9 @@ class PlaybackService : MediaSessionService() {
                 /* handleAudioFocus = */ true,
             )
             .setHandleAudioBecomingNoisy(true)
+            // A chapter plays on with the screen off: hold a CPU wake lock while it plays, as Media3 advises for local
+            // files in the background. Released when paused or stopped.
+            .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
         exo.addListener(object : Player.Listener {
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {

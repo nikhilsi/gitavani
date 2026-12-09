@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Learn: the learner's chant is recognized on the phone. Audio never leaves it. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -7,6 +8,9 @@
          notification permission. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Media3's ExoPlayer asks for network state; the app plays only bundled files, and About says it makes no network
+         calls (final breaker, 5). WAKE_LOCK stays: the chapter player keeps the CPU awake with the screen off. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <!-- Lets the app find the phone's speech recognition service (Android 11+ package visibility). -->
     <queries>

@@ -32,7 +32,7 @@ jobs:
 
       - name: Unit tests and lint
         working-directory: android/GitaVani
-        run: ./gradlew testDebugUnitTest lintDebug
+        run: ./gradlew testDebugUnitTest lintDebug assembleDebugAndroidTest
 
       - name: Release build without a keystore, from the folder F-Droid builds in
         working-directory: android/GitaVani/app

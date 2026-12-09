@@ -99,8 +99,6 @@ class ChantListener(private val context: Context) {
     private val _heardSoFar = MutableStateFlow("")
     /** What the recognizer has heard so far in the current take. */
     val heardSoFar: StateFlow<String> = _heardSoFar
-    private val _isPlayingTake = MutableStateFlow(false)
-    val isPlayingTake: StateFlow<Boolean> = _isPlayingTake
 
     private val main = ContextCompat.getMainExecutor(context)
     private val audioManager = context.getSystemService(AudioManager::class.java)
@@ -455,7 +453,6 @@ class ChantListener(private val context: Context) {
             .build()
         track.write(take.pcm, 0, take.pcm.size)
         player = track
-        _isPlayingTake.value = true
         track.play()
         while (player === track && track.playbackHeadPosition < take.pcm.size) delay(50)
         if (player === track) stopPlayback()
@@ -464,7 +461,6 @@ class ChantListener(private val context: Context) {
     fun stopPlayback() {
         player?.let { runCatching { it.stop() }; it.release() }
         player = null
-        _isPlayingTake.value = false
     }
 
     private class PcmBuffer {

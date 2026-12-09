@@ -50,7 +50,7 @@ class GitaDataService {
 
     /**
      * Cached chapters, sized in bytes against the app's own heap limit: a sixth of it, at most 16 MB. On a phone
-     * that gives apps 48 MB that holds about one chapter; on a Pixel, several.
+     * that gives apps 48 MB that is 8 MB, which holds the three largest chapters by this estimate (18, 2 and 3).
      */
     private val commentaryCache = object : LruCache<Int, Map<String, List<Commentary>>>(
         (Runtime.getRuntime().maxMemory() / 6).coerceAtMost(16L * 1024 * 1024).toInt()

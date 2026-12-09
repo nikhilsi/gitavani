@@ -37,7 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
@@ -82,7 +82,8 @@ fun PlayerBar(
     }
     val fontScale = LocalDensity.current.fontScale
     val color = theme.highlightBarColor
-    val compact = LocalConfiguration.current.screenHeightDp < 480
+    // One row in a window under 480 dp tall (spec 7.1.8), measured from the window itself.
+    val compact = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
     val positionText: @Composable () -> Unit = {
         // Tabular digits, so the text doesn't shift as the verse number changes (spec 10.4).
         Text(position, style = TextStyle(fontSize = 12.sp, fontFeatureSettings = "tnum"), color = theme.secondaryTextColor)

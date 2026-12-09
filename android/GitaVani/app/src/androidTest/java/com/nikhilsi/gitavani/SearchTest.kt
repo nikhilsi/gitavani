@@ -10,6 +10,10 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
+import org.junit.Assert.assertEquals
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -95,6 +99,30 @@ class SearchTest {
             compose.waitUntil(5_000) { compose.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isEmpty() }
             compose.onNodeWithContentDescription("Back").performClick()
             compose.waitForText("GitaVani")
+        }
+    }
+
+    /** Back from a result keeps Home's results where they were, with no "No results" on the way (final breaker, 1). */
+    @Test fun homeKeepsTheResultsScrollOnReturn() {
+        TestApp.reset()
+        TestApp.launch().use {
+            compose.waitForText("GitaVani")
+            openSearch("krishna")
+            compose.waitForText(" results", substring = true)
+            Espresso.closeSoftKeyboard()
+            val first = compose.onAllNodes(hasText(", Verse ", substring = true)).fetchSemanticsNodes()
+                .first().config[androidx.compose.ui.semantics.SemanticsProperties.Text].first().text
+            repeat(4) { compose.onRoot().performTouchInput { swipeUp(startY = centerY + height * 0.3f, endY = centerY - height * 0.3f) } }
+            compose.waitUntil(5_000) { compose.onAllNodes(hasText(first)).fetchSemanticsNodes().isEmpty() }
+            compose.onAllNodes(hasText(", Verse ", substring = true))[0].performClick()
+            compose.waitForLabel("Play audio")
+            TestApp.device.pressBack()
+            // Any result row: the "N results" line is the first item, scrolled out of view when the place is kept.
+            compose.waitUntil(15_000) { compose.onAllNodes(hasText(", Verse ", substring = true)).fetchSemanticsNodes().isNotEmpty() }
+            compose.waitForIdle()
+            Thread.sleep(500)
+            assertEquals("the results scrolled back to the top", 0, compose.onAllNodes(hasText(first)).fetchSemanticsNodes().size)
+            assertEquals(0, compose.onAllNodes(hasText("No results", substring = true)).fetchSemanticsNodes().size)
         }
     }
 }

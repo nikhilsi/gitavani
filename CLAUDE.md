@@ -176,7 +176,7 @@ GitaVani/
 │       │   ├── theme/          # AppTheme, MaterialTheme wrapper
 │       │   ├── ui/             # Compose screens
 │       │   └── viewmodel/      # GitaViewModel
-│       ├── app/src/main/assets/ # audio/ only. The verse data is split from data/ at build time (buildSrc/SplitGitaData.kt)
+│       ├── app/src/main/assets/ # audio/ and now_playing.png (the lock screen artwork). The verse data is split from data/ at build time (buildSrc/SplitGitaData.kt)
 │       └── gradle/             # Build config
 ├── .github/workflows/   # CI/CD
 │   ├── android-check.yml # Android tests, lint and an unsigned release build on pushes to main

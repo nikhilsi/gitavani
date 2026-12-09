@@ -121,6 +121,27 @@ class ReadingViewTest {
         }
     }
 
+    /** A double tap on Continue Reading opens the screens once: two Backs reach Home (final breaker, 3). */
+    @Test fun doubleTapOnContinueReadingOpensOnce() {
+        TestApp.reset()
+        com.nikhilsi.gitavani.state.ReadingProgress.get(TestApp.context).update(2, 30, "verse")
+        TestApp.launch().use {
+            compose.waitForText("Continue Reading")
+            compose.waitForIdle()
+            // Two real taps about 100 ms apart, through the system's input, as a quick double tap is.
+            val banner = TestApp.device.findObject(androidx.test.uiautomator.By.text("Continue Reading")).visibleCenter
+            TestApp.device.click(banner.x, banner.y)
+            TestApp.device.click(banner.x, banner.y)
+            compose.waitForText("Chapter 2, Verse 30")
+            TestApp.device.pressBack()
+            compose.waitForText("Verse 30 of 72")
+            TestApp.device.pressBack()
+            compose.waitForText("Continue Reading")
+            compose.waitForIdle()
+            assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasText("Verse 30 of 72")).fetchSemanticsNodes().size)
+        }
+    }
+
     private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithEnabledPlay() =
         onAllNodes(androidx.compose.ui.test.hasContentDescription("Play") and androidx.compose.ui.test.isEnabled()).fetchSemanticsNodes()
 }

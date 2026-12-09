@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,14 +37,15 @@ fun ResumeReadingBanner(
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(theme.cardBackgroundColor)
-            .clickable(onClick = onTap)
+            .clickable(role = Role.Button, onClick = onTap)
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Icon(
             imageVector = Icons.AutoMirrored.Filled.MenuBook,
-            contentDescription = "Resume reading",
+            // No label of its own: TalkBack reads the banner's text, "Continue Reading" with the chapter and verse.
+            contentDescription = null,
             tint = theme.accentColor
         )
 

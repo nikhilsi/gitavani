@@ -109,7 +109,7 @@ It writes JSON with Groovy's `JsonGenerator` and `disableUnicodeEscaping()`. Gro
 3. It then reads `chant_data.json` and `word_times.json`. Both are optional. A failure or an OutOfMemoryError leaves them empty. The reader works without them.
 4. It sets the lists and lookup maps (`verseById`, `versesByChapter`, `chapterByNumber`) only once everything has loaded. A failure leaves nothing half done: it sets `loadError` instead. `MainActivity` then shows the error screen. An OutOfMemoryError gets the same screen instead of a crash (spec 5.6).
 5. A chapter's commentaries load the first time one of its verses shows. `commentaries(verse)` reads `commentary/<chapter>.json` on `Dispatchers.IO`. A `Mutex` lets one chapter file parse at a time. A page that asks meanwhile waits, then reads the cache.
-6. The cache is an `LruCache` sized in bytes: a sixth of the app's heap limit, at most 16 MB. On a 48 MB heap that holds about one chapter. `cachedCommentaries(verse)` lets a page show a cached chapter at once.
+6. The cache is an `LruCache` sized in bytes: a sixth of the app's heap limit, at most 16 MB. On a 48 MB heap that is 8 MB, which holds the three largest chapters by the code's own estimate. `cachedCommentaries(verse)` lets a page show a cached chapter at once.
 7. The verse screen holds a fixed 160 dp placeholder while a chapter loads. A failed load shows the commentary heading and its "no commentary" line. An OutOfMemoryError also empties the cache.
 8. `GitaViewModel` registers `ComponentCallbacks2`. It empties the cache from `TRIM_MEMORY_RUNNING_LOW` up and on `onLowMemory`.
 
@@ -238,7 +238,7 @@ Two players, as on iOS (spec 6). Both use audio usage media and content type mus
 - At the end of the chapter it unloads and sets `ChapterPlayback.endedChapter`. That chapter's next Play starts at verse 1.
 - Tapping the notification sends the launcher intent with `FLAG_ACTIVITY_SINGLE_TOP`. The notification's small icon is `ic_notification`.
 - Swiping the app away stops it (`onTaskRemoved` calls `pauseAllPlayersAndStopSelf()`), as on iOS.
-- Manifest: the permissions `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK`. The service has `foregroundServiceType="mediaPlayback"`. Media notifications need no notification permission.
+- Manifest: the permissions `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK` and `WAKE_LOCK` (the player holds a local wake mode while it plays). Media3's `ACCESS_NETWORK_STATE` is removed with `tools:node="remove"`: the app plays only bundled files. The service has `foregroundServiceType="mediaPlayback"`. Media notifications need no notification permission.
 
 **The Previous rule** (`PreviousRule`, a `ForwardingSimpleBasePlayer` around the ExoPlayer, spec 6.3.3):
 - Previous restarts the verse after more than 2 seconds of listening. Otherwise it plays the verse before. Verse 1 restarts itself (`ReadingLogic.previousIndex`).
@@ -344,7 +344,7 @@ They act once per launch: on a fresh launch and on each new intent (`onNewIntent
 ## Tests
 
 - **Unit tests** (JVM, `app/src/test`): `ReadingLogicTest` (28) and `ChantScorerFixtureTest` (4). CI runs them.
-- **UI tests** (`app/src/androidTest`): 53 tests in 10 classes. Compose tests launch the app through the debug hooks. `TestApp.reset()` gives each test a known start. They run only on the test emulator, through `scripts/android-ui-tests.sh`. The classes and commands are in the README.
+- **UI tests** (`app/src/androidTest`): 55 tests in 10 classes. Compose tests launch the app through the debug hooks. `TestApp.reset()` gives each test a known start. They run only on the test emulator, through `scripts/android-ui-tests.sh`. The classes and commands are in the README.
 - **The data task** checks its own output on every build.
 
 ## iOS to Android mapping

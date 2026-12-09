@@ -76,6 +76,15 @@ abstract class SplitGitaData : DefaultTask() {
         wordTimes.get().asFile.copyTo(File(out, "word_times.json"), overwrite = true)
 
         check(chapters.size == 18, "expected 18 chapters, found ${chapters.size}")
+        // Each verse files under a chapter 1 to 18, and each chapter has the verses its entry counts.
+        val versesPerChapter = verses.groupingBy { (it["chapter"] as Number).toInt() }.eachCount()
+        check(versesPerChapter.keys == (1..18).toSet(), "verses file under chapters ${versesPerChapter.keys.sorted()}")
+        chapters.forEach { c ->
+            val entry = c as Map<*, *>
+            val number = (entry["chapter_number"] as Number).toInt()
+            val counted = (entry["verses_count"] as Number).toInt()
+            check(versesPerChapter[number] == counted, "chapter $number counts $counted verses, has ${versesPerChapter[number]}")
+        }
         check(verses.size == 701, "expected 701 verses, found ${verses.size}")
         val ids = verses.map { it["id"] as String }
         check(ids.toSet().size == ids.size, "verse ids repeat: ${ids.groupBy { it }.filter { it.value.size > 1 }.keys}")

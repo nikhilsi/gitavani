@@ -123,10 +123,11 @@ scripts/emulator.sh stop
 | Class | Tests | What it checks |
 |---|---|---|
 | ShellTest | 3 | Onboarding, "Verse not found", the hooks not running again after rotation |
-| SearchTest | 5 | Home's and a chapter's search: focus, Back, leaving and coming back |
-| ReadingViewTest | 7 | The translation menu, Play from This Verse, saving the place, Continue Reading to both screens |
+| SearchTest | 6 | Home's and a chapter's search: focus, Back, leaving and coming back, the results' place on return |
+| ReadingViewTest | 8 | The translation menu, Play from This Verse, saving the place, Continue Reading to both screens, a double tap on it |
 | ChapterSearchTest | 5 | A chapter's search and its return rules |
 | ChapterPlayerTest | 10 | Play, Pause, Next, Previous, speed, Follow, leaving, search, rotation |
+| ReadingLogicDeviceTest | 1 | The Devanagari cut under Android's ICU (`logic` package) |
 | VerseScreenTest | 6 | The verse player and the leaving rule, rotation, per-verse state, share |
 | FavoritesSettingsTest | 3 | Favorites' sort and remove, Settings |
 | AccessibilityTest | 12 | Google's accessibility checks on every main screen in Sattva and Dusk. Skipped below Android 14 |
@@ -181,17 +182,18 @@ Both run on Ubuntu with JDK 17 (Temurin) and Gradle's cache. The UI tests don't 
 ## Releasing
 
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
-2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` at the repo root. F-Droid shows it as the release notes.
-3. Run the unit tests and the UI tests on the test emulator. Run the contrast check if colors changed.
-4. Commit and push to `main`. Wait for Android Check to pass.
-5. Tag the exact versionName and push the tag:
+2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` at the repo root. F-Droid shows it as the release notes. F-Droid's listing comes from the tagged commit, so refresh `full_description.txt` and the screenshots when features change.
+3. Check that F-Droid's build server can run this Gradle version and install the compile platform (spec 15).
+4. Run the unit tests and the UI tests on the test emulator. Run the contrast check if colors changed.
+5. Commit and push to `main`. Wait for Android Check to pass.
+6. Tag the exact versionName and push the tag:
    ```bash
    git tag v1.2.0 && git push origin v1.2.0
    ```
    The release workflow runs only on `vX.Y.Z` tags. It stops if the tag doesn't match versionName. iOS releases don't use `v` tags.
-6. The workflow publishes `GitaVani-<version>.apk` and `GitaVani-<version>.aab` to GitHub Releases. GitHub generates the notes.
-7. F-Droid picks up the tag. It builds from source and signs with its own key.
-8. Google Play: upload the AAB in Play Console. GitaVani moves to the OmSpark LLC organization account by app transfer (decided Dec 8, 2026). Accounts: the CenterEye card app-store-accounts. Store details: [docs/play_store_prep.md](../../docs/play_store_prep.md).
+7. The workflow publishes `GitaVani-<version>.apk` and `GitaVani-<version>.aab` to GitHub Releases. GitHub generates the notes.
+8. F-Droid picks up the tag. It builds from source and signs with its own key.
+9. Google Play: upload the AAB in Play Console. GitaVani moves to the OmSpark LLC organization account by app transfer (decided Dec 8, 2026). Accounts: the CenterEye card app-store-accounts. Store details: [docs/play_store_prep.md](../../docs/play_store_prep.md).
 
 ## Distribution
 

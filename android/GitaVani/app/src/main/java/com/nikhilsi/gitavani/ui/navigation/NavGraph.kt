@@ -71,6 +71,15 @@ fun GitaNavGraph(
         }
     }
 
+    // A second tap while a screen is still opening or closing does nothing: only the screen in front, settled, moves
+    // (final breaker, 3). Without it a double tap on Continue Reading stacked the chapter twice.
+    fun go(route: String) {
+        if (navController.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) navController.navigate(route)
+    }
+    fun back() {
+        if (navController.currentBackStackEntry?.lifecycle?.currentState == Lifecycle.State.RESUMED) navController.popBackStack()
+    }
+
     NavHost(
         navController = navController,
         startDestination = Routes.CHAPTER_LIST
@@ -81,12 +90,12 @@ fun GitaNavGraph(
                 settings = viewModel.settings,
                 readingProgress = viewModel.readingProgress,
                 theme = theme,
-                onChapterClick = { navController.navigate(Routes.chapterDetail(it)) },
-                onVerseClick = { navController.navigate(Routes.verseDetail(it)) },
-                onContinueReading = { chapter, verse, open -> navController.navigate(Routes.chapterDetail(chapter, verse, open)) },
-                onSettingsClick = { navController.navigate(Routes.SETTINGS) },
-                onHelpClick = { navController.navigate(Routes.HELP) },
-                onFavoritesClick = { navController.navigate(Routes.FAVORITES) }
+                onChapterClick = { go(Routes.chapterDetail(it)) },
+                onVerseClick = { go(Routes.verseDetail(it)) },
+                onContinueReading = { chapter, verse, open -> go(Routes.chapterDetail(chapter, verse, open)) },
+                onSettingsClick = { go(Routes.SETTINGS) },
+                onHelpClick = { go(Routes.HELP) },
+                onFavoritesClick = { go(Routes.FAVORITES) }
             )
         }
 
@@ -107,10 +116,10 @@ fun GitaNavGraph(
                 settings = viewModel.settings,
                 readingProgress = viewModel.readingProgress,
                 theme = theme,
-                onVerseClick = { navController.navigate(Routes.verseDetail(it)) },
-                onSettingsClick = { navController.navigate(Routes.SETTINGS) },
-                onFavoritesClick = { navController.navigate(Routes.FAVORITES) },
-                onBack = { navController.popBackStack() }
+                onVerseClick = { go(Routes.verseDetail(it)) },
+                onSettingsClick = { go(Routes.SETTINGS) },
+                onFavoritesClick = { go(Routes.FAVORITES) },
+                onBack = { back() }
             )
         }
 
@@ -131,9 +140,9 @@ fun GitaNavGraph(
                     // Ignore a second tap while the first one is still navigating.
                     if (backStackEntry.lifecycle.currentState == Lifecycle.State.RESUMED) navController.navigate(Routes.learn(it))
                 },
-                onSettingsClick = { navController.navigate(Routes.SETTINGS) },
+                onSettingsClick = { go(Routes.SETTINGS) },
                 // The destination observer above stops the audio: one rule for every way of leaving.
-                onBack = { navController.popBackStack() }
+                onBack = { back() }
             )
         }
 
@@ -165,8 +174,8 @@ fun GitaNavGraph(
                 dataService = viewModel.dataService,
                 settings = viewModel.settings,
                 theme = theme,
-                onVerseClick = { navController.navigate(Routes.verseDetail(it)) },
-                onBack = { navController.popBackStack() }
+                onVerseClick = { go(Routes.verseDetail(it)) },
+                onBack = { back() }
             )
         }
 
@@ -174,22 +183,22 @@ fun GitaNavGraph(
             SettingsScreen(
                 settings = viewModel.settings,
                 theme = theme,
-                onAboutClick = { navController.navigate(Routes.ABOUT) },
-                onBack = { navController.popBackStack() }
+                onAboutClick = { go(Routes.ABOUT) },
+                onBack = { back() }
             )
         }
 
         composable(Routes.ABOUT) {
             AboutScreen(
                 theme = theme,
-                onBack = { navController.popBackStack() }
+                onBack = { back() }
             )
         }
 
         composable(Routes.HELP) {
             HelpScreen(
                 theme = theme,
-                onBack = { navController.popBackStack() }
+                onBack = { back() }
             )
         }
     }

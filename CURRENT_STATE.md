@@ -4,7 +4,7 @@
 
 ## Status: iOS Live on the App Store / Android Live on F-Droid and GitHub (Google Play not public yet)
 
-All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. Android 1.1.0 is built and waits for Nikhil's go.
+All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. Android 1.2.0 (#739) is built and waits for Nikhil's OK on its text and his phone checks before the tag.
 
 ### 1.2: The Reading View and Listen Along (iOS)
 
@@ -123,7 +123,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Nikhil's check on iOS (Nov 10, verse 1.1): a clean take from memory marked Learned; a planted mistake was caught. Android: not tested by Nikhil (his call); it stands on the Pixel 8a checks
 - [x] Privacy page paragraph, App Store text and App Review note (Nov 10)
 - [x] Android store text (Play, F-Droid): Nikhil read it (Nov 11)
-- [ ] Android 16 target (compileSdk and targetSdk 36): Google Play takes only updates that target it since Aug 31, 2026. After ClearNews makes the same move
+- [x] Android target: 37 (Android 17) since Dec 8, 2026 (#739 step 1), past Play's Aug 31, 2026 floor of 36
 
 **Website (gitavani.app):**
 - [x] Domain purchased (gitavani.app on GoDaddy)
@@ -153,41 +153,37 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 ## Android App
 
-**Status**: Live on GitHub Releases and F-Droid (since Apr 27, 2026). Google Play not public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026)
+**Status**: 1.1 is live on GitHub Releases and F-Droid (F-Droid since Apr 27, 2026). Google Play isn't public: closed testing on Nikhil's personal account, which GitaVani leaves for the OmSpark LLC organization account (decided Dec 8, 2026).
 
-**1.2 in progress (#739, docs/android-1.2-spec.md):** step 1 (toolchain: Gradle 9.9.3, AGP 9.5.3, Kotlin 2.5.0, target Android 17, CI check) step 2 (the verse data split at build time; fixes a launch crash on low-memory phones) step 3 (the reading rules ported from iOS, with iOS's tests) and step 4 (the shell, the verse screen, share, Learn's hardening, the adaptive icon) step 5 (the verse player on Media3) step 6 (the chapter player: a media service, lock screen controls, the player bar) step 7 (the reading view), step 8 (word follow), step 9 (chapter search), step 10's Favorites, Settings and Home details, and step 11 (large screens, checked on tablet and foldable emulators) done Dec 8, 2026. Step 10's code is done, Continue Reading included; its Help, About and changelog text (docs/android-1.2-text-drafts.md) waits on Nikhil's OK.
+**1.2.0 (#739, docs/android-1.2-spec.md), built Dec 8, 2026:** steps 1 to 12 done, each with its tests and a breaker pass (docs/reviews/2026-12-08-android-*.md). It brings Android to parity with iOS 1.2: the reading view, listening to a chapter with lock screen controls, word follow, iOS's colors and rules, and a fix for a launch crash on phones with little memory. Waiting before the v1.2.0 tag:
+- Nikhil's OK on the Help, About and changelog text (docs/android-1.2-text-drafts.md), then building it.
+- Nikhil's checks on the Pixel: rotation during a Learn take, the themed icon, a Dusk cold start on Android 8 to 11, headphones out, Learn's reciter, and a hardening "muted" entry seen once.
+- Spec 15's release checks, F-Droid's build server among them.
 
-### What's Done (Android)
-- [x] Project setup — Kotlin + Jetpack Compose, min API 26 (Gradle 9.9.3, AGP 9.5.3, target 37 since Dec 8, 2026)
-- [x] Data loading — since Dec 8, 2026 a 5 MB core file read as a stream at launch; commentaries load per chapter (the build splits data/gita_data.json)
-- [x] Models — all 6 model classes ported with kotlinx.serialization
-- [x] Theme system — 4 themes with exact iOS color values, MaterialTheme wrapper
-- [x] Navigation — Navigation Compose with 7 routes
-- [x] Chapter list (Home) — book cover header, search icon, resume reading banner
-- [x] Chapter detail — summary card, search, verse list
-- [x] Verse detail — HorizontalPager swipe, Sanskrit, transliteration, translations, commentaries
-- [x] Audio playback: Media3 ExoPlayer since 1.2 (#739 step 5), 701 MP3s from assets. Play, pause and resume; pauses in the background, on a call and when headphones come out
-- [x] Search — global (home) and chapter-scoped with 300ms debounce
-- [x] Favorites — heart toggle, favorites screen with Recent/Chapter sort
-- [x] Share — themed image card (matching iOS) with text fallback via FileProvider
-- [x] Settings — theme picker (2x2 grid), font size slider, language toggle, transliteration switch
-- [x] About screen — dynamic version via BuildConfig, credits, license, privacy, external links
-- [x] Help screen — feature guide with Material icons
-- [x] Onboarding — 4-page HorizontalPager with Skip/Get Started
-- [x] Edge-to-edge display with themed status bar
-- [x] App icon — iOS lotus + open book design at all mipmap densities
-- [x] Code review — MediaPlayer leak fix, lifecycle awareness, try/catch safety, release minification
+### What's Done (Android 1.2.0)
+- [x] Toolchain: Kotlin 2.5.0 and Jetpack Compose (BOM 2026.12.00), Gradle 9.9.3, AGP 9.5.3, target and compile Android 17 (37.2), min API 26, Java 17 bytecode
+- [x] Data: the build splits data/gita_data.json into a 5 MB core file read as a stream at launch and 18 commentary files loaded per chapter; chant_data and word_times copied in. The app no longer crashes at launch on a 48 MB heap
+- [x] ReadingLogic: iOS's reading rules ported with iOS's tests (all 6,304 timed Sanskrit words light, 5,580 in the Roman letters)
+- [x] Themes: iOS's exact colors in all 4 themes; scripts/check_theme_contrast.py checks both apps and the Android window colors
+- [x] Shell: per-theme window and splash, onboarding, loading and error screens, insets on every screen, one rule for leaving a screen, debug test hooks
+- [x] Navigation: Navigation Compose with 8 routes; Continue Reading opens the chapter or the verse, whichever the reader was on
+- [x] Home: cover header, Continue Reading banner, the 18 chapters, search across all verses off the main thread
+- [x] Reading view: every verse with one translation, the translation menu, the current-verse highlight, Play from This Verse, place saving, re-anchoring, chapter search with its return rules
+- [x] Chapter player: a Media3 session service with lock screen and notification controls, iOS's Previous rule, speed from 0.25x to 2x, Follow, word follow
+- [x] Verse screen: the pager across all 701 verses, the verse player (Media3), iOS's translator rule, the action bar, word by word, commentary, share as an image card
+- [x] Learn (Android 13 and later): hardened against every failure path, iOS's wording
+- [x] Favorites, Settings, About, Help; TalkBack labels and states; 48 dp targets
+- [x] Large screens: checked on Pixel Tablet and Pixel 10 Pro Fold emulators
+- [x] Adaptive launcher icon with a themed-icon layer; a lotus notification icon
+- [x] Tests: unit tests (ReadingLogic, the scorer) and 55 UI tests in 10 classes, run on the test emulator only (scripts/android-ui-tests.sh); Google's accessibility checks; a screenshot sweep (scripts/android-sweep.sh)
+- [x] 16 KB pages: the release APK passes zipalign's check and runs on the 16 KB emulator
 
 ### Distribution Setup (Android)
-- [x] Release signing — keystore + keystore.properties (gitignored), conditional config for F-Droid
-- [x] GitHub Actions — automated APK + AAB builds on tag push (`.github/workflows/release.yml`)
-- [x] GitHub Releases — v1.0.0 APK available for direct download
-- [x] F-Droid: [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. v1.0.0 is live on F-Droid. Fastlane metadata in repo (`fastlane/metadata/android/`). Summary/description pulled from fastlane (not YAML).
-- [x] Play Store developer account ($25) — created
-- [x] Signed release build (AAB) — 134 MB, under 150 MB limit
-- [x] Play Console device + phone verification — done
-- [x] Play Store listing (description, screenshots, graphics) — done
-- [x] Internal testing release — v1.0.0 published Feb 19
+- [x] Release signing: keystore and keystore.properties (gitignored); builds without them for F-Droid
+- [x] GitHub Actions: Android Check on every push (unit tests, lint, the UI test build, an unsigned release build from F-Droid's folder); the release workflow builds and publishes on a vX.Y.Z tag that matches versionName
+- [x] GitHub Releases: v1.0.0 and 1.1 APKs
+- [x] F-Droid: [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. New tags are picked up on their own. The listing comes from fastlane/metadata/android/
+- [x] Play Store developer account, device and phone verification, listing, internal testing release (v1.0.0, Feb 19)
 - [x] Identity verification: no longer pending (checked Dec 8, 2026)
 - [x] Trader status: non-trader on the personal account (Dec 8, 2026)
 - [x] OmSpark LLC organization account created and verified (Dec 8, 2026, ID 5724558444795565032)
@@ -198,40 +194,17 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 | Feature | Status |
 |---------|--------|
-| Data loading | Done |
-| Chapter list (Home) | Done |
-| Chapter detail | Done |
-| Verse detail (Reading) | Done |
-| Sanskrit + transliteration | Done |
-| Hindi/English translations | Done |
-| Author picker | Done |
-| Commentaries (17 scholars) | Done |
-| 4 Themes | Done |
-| Font size control | Done |
-| Bookmark/resume | Done |
-| Swipe navigation | Done |
-| Prev/Next buttons | Done |
-| Settings screen | Done |
-| Audio playback | Done |
-| Search | Done |
-| Favorites | Done |
-| Share (image card) | Done |
-| Word by word | Done (1.1.0, in testing) |
-| Learn | Built (1.1.0, in device testing) |
-| Onboarding | Done |
-| Help screen | Done |
-| About screen | Done |
-| App icon | Done |
-| Edge-to-edge | Done |
-| Release signing | Done |
-| Release AAB (134 MB) | Done |
-| Play Store listing | Done |
-| Internal testing release | Done |
+| Reading view and chapter listening | Built (1.2.0) |
+| Word follow | Built (1.2.0) |
+| Verse screen, share, favorites, search | Built (1.2.0) |
+| Word by word and Learn | Live (1.1), hardened in 1.2.0 |
+| Onboarding, Help, About | Built; Help and About text waits on Nikhil's OK |
+| Release build | 1.2.0 release APK, 142 MB |
 | GitHub Actions CI/CD | Done |
-| GitHub Releases (APK) | Done |
-| F-Droid | Live (v1.0.0, Apr 27, 2026) |
-| Closed testing (12 testers) | Not started |
-| Production release | Blocked |
+| GitHub Releases (APK) | 1.1 live; 1.2.0 on tag |
+| F-Droid | Live (1.1); 1.2.0 on tag |
+| Play Store | Closed testing on the personal account; moving to OmSpark |
+| Production release | After the transfer |
 
 ---
 

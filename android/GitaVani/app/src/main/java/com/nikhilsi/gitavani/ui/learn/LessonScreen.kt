@@ -63,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
@@ -363,7 +364,8 @@ private fun PartsList(lesson: LessonState, theme: AppTheme, fontSize: Float) {
                 null -> ""
             }
             Row(
-                Modifier.semantics(mergeDescendants = true) { contentDescription = "${item.part.roman}, ${item.part.meaning}$name" },
+                // One TalkBack stop per word, as on iOS: clearing drops WordPartRow's own merged node (final breaker, 2).
+                Modifier.clearAndSetSemantics { contentDescription = "${item.part.roman}, ${item.part.meaning}$name" },
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 MarkSymbol(mark, theme, Modifier.padding(top = 4.dp))

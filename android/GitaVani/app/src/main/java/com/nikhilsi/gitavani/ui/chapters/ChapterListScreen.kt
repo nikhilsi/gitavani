@@ -126,7 +126,9 @@ fun ChapterListScreen(
     val isSearching = debouncedText.trim().length >= 2
     // Every verse's Sanskrit, Roman letters and all 12 translations (PT 2.3), off the main thread (spec 7.3): a few MB
     // of text on each new query would stall a slow phone.
-    val searchResults by produceState(emptyList<Verse>(), debouncedText, isSearching) {
+    // Null until worked out, so the way back from a result doesn't show "No results" for a moment or lose the
+    // list's place to an empty first layout (final breaker, 1).
+    val searchResults by produceState<List<Verse>?>(null, debouncedText, isSearching) {
         value = if (!isSearching) emptyList() else withContext(Dispatchers.Default) {
             val query = debouncedText.trim().lowercase()
             dataService.verses.filter { verse ->
@@ -218,7 +220,10 @@ fun ChapterListScreen(
             LazyColumn(modifier = Modifier.fillMaxSize()) {
                 if (isSearching) {
                     // Search results
-                    if (searchResults.isEmpty()) {
+                    val results = searchResults
+                    if (results == null) {
+                        // Still working it out: no rows yet.
+                    } else if (results.isEmpty()) {
                         item {
                             Column(
                                 modifier = Modifier
@@ -243,13 +248,13 @@ fun ChapterListScreen(
                     } else {
                         item {
                             Text(
-                                "${searchResults.size} result${if (searchResults.size == 1) "" else "s"}",
+                                "${results.size} result${if (results.size == 1) "" else "s"}",
                                 fontSize = 12.sp,
                                 color = theme.secondaryTextColor,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                             )
                         }
-                        items(searchResults, key = { it.id }) { verse ->
+                        items(results, key = { it.id }) { verse ->
                             SearchResultRow(
                                 verse = verse,
                                 query = debouncedText.trim(),
