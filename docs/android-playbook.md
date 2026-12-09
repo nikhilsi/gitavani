@@ -63,8 +63,8 @@ android/YourApp/
 
 ### Data Bundling: assets/ vs res/
 
-- **`assets/`** — Raw files accessed by filename at runtime. Use for JSON data, audio, anything you'd put in the iOS bundle. Accessed via `context.assets.open("data.json")`.
-- **`res/`** — Structured resources (icons, strings, themes). Use for app icon mipmaps, `strings.xml`, `themes.xml`.
+- **`assets/`**: raw files accessed by filename at runtime. Use for JSON data, audio, anything you'd put in the iOS bundle. Accessed via `context.assets.open("data.json")`.
+- **`res/`**: structured resources (icons, strings, themes). Use for app icon mipmaps, `strings.xml`, `themes.xml`.
 
 Rule of thumb: if you'd use `Bundle.main.url(forResource:)` on iOS, put it in `assets/`.
 
@@ -226,10 +226,10 @@ In Android Studio: **Tools > Device Manager > Create Virtual Device**
 
 ### Common Issues
 
-- **"JAVA_HOME is not set"** — Export JAVA_HOME (see above)
-- **Emulator won't start** — Kill stale processes: `pkill -f emulator`
-- **Multiple emulators** — Use `adb devices` to list, target with `-s emulator-XXXX`
-- **"INSTALL_FAILED_UPDATE_INCOMPATIBLE"** — Uninstall first: `adb uninstall com.yourname.yourapp`
+- **"JAVA_HOME is not set"**: export JAVA_HOME (see above)
+- **Emulator won't start**: kill stale processes: `pkill -f emulator`
+- **Multiple emulators**: list them with `adb devices`. Target one with `-s emulator-XXXX`
+- **"INSTALL_FAILED_UPDATE_INCOMPATIBLE"**: uninstall first: `adb uninstall com.yourname.yourapp`
 
 ---
 
@@ -377,14 +377,14 @@ CurrentVersion: 1.0.0
 CurrentVersionCode: 1
 ```
 
-**IMPORTANT — what NOT to put in the YAML:**
+**What not to put in the YAML:**
 - Do NOT add `Summary` or `Description` fields. F-Droid pulls these from your fastlane metadata (`fastlane/metadata/android/en-US/short_description.txt` and `full_description.txt`). Duplicating them in the YAML will get flagged in review.
 - Use a single, specific category from the [F-Droid categories list](https://f-droid.org/docs/Build_Metadata_Reference/#Categories) (e.g., `News`, `Reading`, `Navigation`, `Science & Education`). Don't use multiple generic categories.
 
-4. Submit a merge request — **use the "App Inclusion" template**:
+4. Submit a merge request with the "App Inclusion" template:
    - When creating/editing the MR, select the "App inclusion" description template from the dropdown
-   - It provides a checklist of requirements — check the boxes that apply
-   - Do NOT write a custom MR description with app summary/features — that info comes from fastlane metadata
+   - It provides a checklist of requirements. Check the boxes that apply
+   - Don't write a custom MR description with a summary or features. That comes from the fastlane metadata
    - Example MR description:
    ```
    - [x] The app complies with the inclusion criteria
@@ -396,7 +396,7 @@ CurrentVersionCode: 1
    ```
 5. Wait 2-4 weeks for review
 6. After merge, app appears in F-Droid within 24-48 hours
-7. Future updates are **automatic** — F-Droid detects new tags
+7. Future updates are automatic: F-Droid detects new tags
 
 **Note:** Pipeline failures on your fork are expected and can be ignored. The real CI only runs on the main fdroiddata project when reviewers trigger it.
 
@@ -415,8 +415,8 @@ signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("r
 ### Setup Sequence
 
 1. Create developer account ($25 one-time) at play.google.com/console
-2. **Device verification** — requires a physical Android phone (since 2024)
-3. **Identity verification** — 1-7 business days
+2. **Device verification**: needs a physical Android phone (since 2024)
+3. **Identity verification**: 1 to 7 business days
 4. Create app, complete content declarations, upload store listing
 5. Internal testing → Closed testing (12 testers!) → Production
 
@@ -448,10 +448,10 @@ signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("r
 
 Google requires 12 opted-in testers in a closed test before you can publish to production. Strategies:
 
-1. **Personal network** — family, friends, coworkers with Android phones
-2. **GitHub README callout** — ask your open-source community
-3. **Reddit** — r/AndroidDev, r/AppTesting, topic-specific subreddits
-4. **Ship via GitHub/F-Droid first** — recruit testers from existing users
+1. **Personal network**: family, friends, coworkers with Android phones
+2. **GitHub README callout**: ask your open-source community
+3. **Reddit**: r/AndroidDev, r/AppTesting, topic-specific subreddits
+4. **Ship via GitHub and F-Droid first**: recruit testers from existing users
 
 ### AAB Size Limits
 
@@ -478,7 +478,7 @@ git push origin main --tags
 
 - **GitHub**: Automatic release via Actions
 - **F-Droid**: Automatic detection of new tag (1-2 week build cycle)
-- **Play Store**: Manual — upload new AAB in Play Console
+- **Play Store**: manual. Upload the new AAB in Play Console
 
 ---
 
