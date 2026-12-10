@@ -1,8 +1,8 @@
 # Now: Current Priorities
 
-**Last Updated**: December 9, 2026
+**Last Updated**: December 10, 2026
 
-## Phase: Android 1.2.0 out, iOS 1.2.1 in review, Google Play next
+## Phase: Android 1.2.0 and iOS 1.2.1 out, Google Play next
 
 ### Decided
 
@@ -23,9 +23,9 @@
 
 ### In Flight
 
-- **iOS 1.2.1 (build 11) in App Store review**, submitted Dec 9, 11:09 AM PT. It releases on its own after approval. It ships #728's readability fixes, the keyboard fix, the commentary language fix and Help's icons. Checked: all UI tests on the iPhone 17 and iPad Pro 11 Simulators, and the sweeps plus two walk-throughs on Nikhil's iPhone 15 Pro. New App Store screenshots. Promise check: docs/reviews/2026-12-09-promise-check.md.
-- **Android 1.2.0** on GitHub Releases since Dec 9. F-Droid builds it from the v1.2.0 tag on its own (check its listing shows 1.2.0 in a few days).
-- **Google Play:** the app transfer to OmSpark was confirmed by Google support Dec 8 (2 business days, can't be expedited).
+- **iOS 1.2.1 (build 11) live on the App Store** since Dec 9, 9:21 PM PT (submitted 11:09 AM, in review at 8:54 PM). It ships #728's readability fixes, the keyboard fix, the commentary language fix and Help's icons. Checked: all UI tests on the iPhone 17 and iPad Pro 11 Simulators, and the sweeps plus two walk-throughs on Nikhil's iPhone 15 Pro. New App Store screenshots. Promise check: docs/reviews/2026-12-09-promise-check.md.
+- **Android 1.2.0** on GitHub Releases since Dec 9. F-Droid's checkupdates bot added the 1.2.0 build to the recipe on Dec 10 (commit 47c3ba4). It builds in F-Droid's next build cycle; the last one ran Dec 7 to 9. Check f-droid.org shows 1.2.0.
+- **Google Play:** the app transfer to OmSpark was confirmed by Google support Dec 8 (2 business days, can't be expedited). No completion notice yet on Dec 10, 6:45 AM PT.
 
 ### Next
 
@@ -39,8 +39,8 @@
 
 | Channel | Status | Notes |
 |---------|--------|-------|
-| iOS App Store | Live; 1.2.1 in review | v1.2 (build 10), live Dec 2, 2026. v1.2.1 (build 11) submitted Dec 9, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
-| F-Droid | Live | v1.0.0; v1.2.0 tagged Dec 9, 2026 and building. [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. Picks up new `v*` tags on its own |
+| iOS App Store | Live | v1.2.1 (build 11), live Dec 9, 2026. v1.2 (build 10), live Dec 2, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
+| F-Droid | Live | v1.0.0; v1.2.0 in the recipe since Dec 10, 2026, waiting for F-Droid's next build cycle. [MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390) merged Apr 27, 2026. Picks up new `v*` tags on its own |
 | GitHub Releases | Live | v1.2.0 APK + AAB since Dec 9, 2026, built by GitHub Actions on tag push |
 | Google Play | Not public | Closed testing on Nikhil's personal account since Feb 2026. Moving to the OmSpark LLC organization account, which has no 12 testers rule (Dec 8, 2026; see Before the Next Release) |
 

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## [1.2.1] iOS, submitted 2026-12-09, and [1.2.0] Android, released 2026-12-09
+## [1.2.1] iOS, live 2026-12-09, and [1.2.0] Android, released 2026-12-09
 
 iOS 1.2.1 is the readability release: the iOS entries below. Android 1.2.0 brings Android to parity with iOS 1.2 (#739): the Android entries below. Android 1.1 was never released, so Android 1.2.0 also carries 1.1's Learn and Word by word.
 
@@ -225,6 +225,10 @@ Native Android version: full feature parity with iOS. Distributed via GitHub Rel
 ## [iOS 1.0.0 on the App Store] - 2026-02-18
 
 - Apple approved v1.0.0 and it went live on the App Store (date from the public App Store listing)
+
+## Before the first release (Feb 10 to 14, 2026)
+
+The entries below are development milestones from before iOS 1.0.0. Their numbers aren't App Store or Play versions: the 1.1.0, 1.2.0 and 1.2.1 below are not the releases above with the same numbers.
 
 ## [1.3.0] - 2026-02-14
 

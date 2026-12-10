@@ -4,7 +4,7 @@
 
 ## Status: iOS Live on the App Store / Android Live on F-Droid and GitHub (Google Play not public yet)
 
-All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. iOS 1.2.1 (readability and fixes, build 11) went to App Store review Dec 9, 2026. Android 1.2.0 (#739) is out on GitHub Releases since Dec 9, 2026, and F-Droid builds it from the tag.
+All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. iOS 1.2.1 (readability and fixes, build 11) has been live on the App Store since Dec 9, 2026, 9:21 PM PT. Android 1.2.0 (#739) is out on GitHub Releases since Dec 9, 2026. F-Droid queued it Dec 10 and builds it in its next cycle.
 
 ### 1.2: The Reading View and Listen Along (iOS)
 
@@ -203,7 +203,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 | Release build | 1.2.0 release APK, 142 MB |
 | GitHub Actions CI/CD | Done |
 | GitHub Releases (APK) | 1.2.0 live (Dec 9, 2026) |
-| F-Droid | 1.0.0 live; 1.2.0 building from the tag |
+| F-Droid | 1.0.0 live; 1.2.0 queued Dec 10, waiting for F-Droid's build cycle |
 | Play Store | Closed testing on the personal account; moving to OmSpark |
 | Production release | After the transfer |
 
