@@ -4,6 +4,7 @@
 > Created: February 2026
 > Author: Nikhil
 > Status (Dec 8, 2026): iOS 1.2 on the App Store; Android 1.0.0 on F-Droid and GitHub; Android 1.2 in progress (docs/android-1.2-spec.md)
+> Dec 11, 2026: Android is now com.omspark.gitavani and ships on Google Play only. GitHub Releases and F-Droid were dropped (CURRENT_STATE.md).
 
 ---
 

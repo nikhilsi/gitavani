@@ -2,11 +2,21 @@
 
 > Android app submission checklist and configuration reference
 > Created: February 19, 2026
-> Updated: December 8, 2026 (Play Console checked read-only in Nikhil's Chrome; section 0)
+> Updated: December 11, 2026 (a new app, com.omspark.gitavani, in the OmSpark account; section 0)
 
 ---
 
-## 0. State on December 8, 2026 (checked in Play Console)
+## 0. State on December 11, 2026
+
+- **New app:** package com.omspark.gitavani, created Dec 11, 2026 in the OmSpark LLC organization account (ID 5724558444795565032). Its production track is open: an organization account has no 12-tester rule.
+- **Why a new app:** the old app (com.nikhilsi.gitavani), transferred from the personal account on Dec 11, still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old Play app is unpublished and being deleted.
+- **Google Play is the only Android channel.** GitHub Releases and F-Droid were dropped Dec 11, 2026. No APK on GitHub going forward.
+- **A release:** bump versionCode and versionName in `android/GitaVani/app/build.gradle.kts`, build the signed bundle locally with `./gradlew bundleRelease`, upload it to the production track (or internal testing first) and roll it out.
+- Accounts and steps: the CenterEye cards app-store-accounts and android-build.
+
+### Earlier: state on December 8, 2026 (checked in Play Console)
+
+The bullets below describe the old app (com.nikhilsi.gitavani) on the personal account.
 
 - **Decided (Nikhil, Dec 8, 2026): GitaVani moves to the OmSpark LLC organization account, then this personal account closes.** The OmSpark account (ID 5724558444795565032) was created and fully verified on Dec 8. The move is a Google app transfer, which keeps the package name, users and ratings. Test groups don't move. The 12 testers rule below doesn't apply to an organization account. Steps, Google's rules and both accounts' details: the CenterEye card app-store-accounts.
 - **Account:** personal (not an organization), ID 7407386146617056591. No pending identity verification warning; the March "pending" has cleared. Contact email and phone verified.
@@ -20,6 +30,8 @@
 
 
 ### Developer Account
+- Since Dec 11, 2026: the OmSpark LLC organization account, ID 5724558444795565032 (created and verified Dec 8, 2026)
+- The lines below are Nikhil's personal account, where the first app lived
 - Google Play Developer account: $25 one-time fee
 - Account ID: 7407386146617056591
 - Device verification: Pixel 8a
@@ -28,7 +40,7 @@
 
 ### App Creation
 - App name: GitaVani - Bhagavad Gita
-- Package: com.nikhilsi.gitavani
+- Package: com.omspark.gitavani (a new app in the OmSpark account, Dec 11, 2026). The first app, com.nikhilsi.gitavani (Feb 2026), is unpublished and being deleted
 - Default language: English (United States)
 - Type: App (not Game)
 - Pricing: Free
@@ -112,27 +124,25 @@ Tablet screenshots (same sequence, 4 screens):
 - **ProGuard rules**: kotlinx.serialization model classes preserved
 - **Build command**: `./gradlew bundleRelease`
 - **AAB output**: `app/build/outputs/bundle/release/app-release.aab`
-- **Version**: 1.0.0 (versionCode 1)
+- **Version**: 1.2.0 (versionCode 3)
 - **Min SDK**: 26 (Android 8.0)
-- **Target SDK**: 35 (Android 15)
+- **Target SDK**: 37 (Android 17) since 1.2.0
 
 ---
 
 ## 6. Testing Tracks
 
 ### Internal Testing
-- Released: Feb 19, 2026 (version 1, 1.0.0)
-- Status: Available to internal testers
-- Testers: TBD (add via Testers tab)
+- Optional: a release can go to internal testing before production
+- The first app (com.nikhilsi.gitavani): released Feb 19, 2026 (version 1, 1.0.0)
 
-### Closed Testing (Required for Production)
-- Must complete before publishing to production
-- Requires 12 opted-in testers
-- Countries/regions: TBD
+### Closed Testing
+- Not required: an organization account has no 12-tester rule
+- The first app, on the personal account, needed 12 opted-in testers for 14 days before production
 
 ### Production
-- Requires completed closed test with 12+ testers
-- Identity verification must be approved
+- Open for com.omspark.gitavani since Dec 11, 2026
+- Upload the signed AAB to the production track and roll it out
 
 ---
 
@@ -157,16 +167,17 @@ Tablet screenshots (same sequence, 4 screens):
 | All content declarations | Done |
 | Store settings (category, contact) | Done |
 | Release signing (keystore) | Done |
-| Signed AAB uploaded | Done |
-| Internal testing release | Done |
-| GitHub Actions CI/CD | Done |
-| GitHub Releases (APK download) | Done |
-| F-Droid submission (MR #34390) | Live (merged Apr 27, 2026) |
-| Closed testing (12 testers) | Not needed: GitaVani moves to the OmSpark organization account (Dec 8, 2026) |
-| Target API 36 (policy issue since Aug 30, 2026) | Not started (#739) |
+| Signed AAB uploaded | Done for the first app (Feb 2026). The new app needs its own |
+| Internal testing release | Done for the first app (Feb 19, 2026) |
+| GitHub Actions CI (Android Check) | Done. The release workflow was removed Dec 11, 2026 |
+| GitHub Releases (APK download) | Dropped Dec 11, 2026: releases and tags deleted |
+| F-Droid (MR #34390, live Apr 27, 2026) | Dropped Dec 11, 2026: listing removed. Archive request on fdroiddata pending Nikhil |
+| Closed testing (12 testers) | Not needed: the new app is on the OmSpark organization account |
+| Target API 36 (policy issue since Aug 30, 2026) | Done: 1.2.0 targets 37 (#739) |
 | Trader status declaration (by Feb 2027) | Done: non-trader on the personal account. The OmSpark account is a trader |
-| App transfer to the OmSpark account | Not started (decided Dec 8, 2026) |
-| Production release | After the transfer, from the OmSpark account |
+| App transfer to the OmSpark account | Done Dec 11, 2026. The transferred app kept the 12-tester rule. A new app replaced it |
+| New app com.omspark.gitavani in the OmSpark account | Created Dec 11, 2026. Production track open |
+| Production release | Next, for com.omspark.gitavani |
 
 ---
 
@@ -184,7 +195,7 @@ Tablet screenshots (same sequence, 4 screens):
 | Feature graphic | N/A | 1024x500 (required) |
 | Review process | Manual review (1-3 days) | Automated + manual (hours to days) |
 | Testing | TestFlight | Internal/Closed/Open testing tracks |
-| Production requirement | None (submit directly) | Closed test with 12 testers |
+| Production requirement | None (submit directly) | None on an organization account. A closed test with 12 testers on a personal account |
 | Bundle format | .ipa (via Xcode) | .aab (Android App Bundle) |
 | Size limit | 4 GB | 150 MB base AAB |
 | Signing | Apple-managed | Play App Signing (upload key + signing key) |

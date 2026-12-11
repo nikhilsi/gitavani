@@ -113,7 +113,7 @@ Bundled JSON (gita_data.json, 35.6 MB)
 - **docs/android-architecture.md** - Android architecture, Kotlin/Compose, build commands
 - **docs/submission_prep.md** - App Store (iOS) submission checklist and code review
 - **docs/play_store_prep.md** - Play Store (Android) submission checklist and configuration
-- **docs/android-playbook.md** - Android distribution guide (GitHub Releases, F-Droid, Play Store)
+- **docs/android-playbook.md** - Android distribution guide (Google Play only)
 - **docs/testing/test-plan.md** - Every feature on iOS and Android, and how each is tested (update it with every feature)
 
 **Code:**
@@ -169,7 +169,7 @@ GitaVani/
 │           └── Assets.xcassets/
 ├── android/
 │   └── GitaVani/
-│       ├── app/src/main/java/com/nikhilsi/gitavani/
+│       ├── app/src/main/java/com/omspark/gitavani/
 │       │   ├── model/          # Data models (kotlinx.serialization)
 │       │   ├── data/           # GitaDataService
 │       │   ├── audio/          # VersePlayer, PlaybackService, ChapterPlayerConnection (Media3)
@@ -179,11 +179,8 @@ GitaVani/
 │       │   └── viewmodel/      # GitaViewModel
 │       ├── app/src/main/assets/ # audio/ and now_playing.png (the lock screen artwork). The verse data is split from data/ at build time (buildSrc/SplitGitaData.kt)
 │       └── gradle/             # Build config
-├── .github/workflows/   # CI/CD
-│   ├── android-check.yml # Android tests, lint and an unsigned release build on pushes to main
-│   └── release.yml      # Android release on a vX.Y.Z tag matching versionName
-├── fastlane/            # F-Droid metadata (auto-picked up)
-│   └── metadata/android/en-US/  # Title, descriptions, screenshots, icon
+├── .github/workflows/   # CI
+│   └── android-check.yml # Android tests, lint and an unsigned release build on pushes to main
 ├── appstore/            # iOS App Store assets
 │   ├── metadata/        # Description, keywords, review notes
 │   └── screenshots/     # iPhone + iPad screenshots
@@ -253,11 +250,12 @@ scripts/emulator.sh start gv-api37-pixel8a && scripts/android-ui-tests.sh
 ### Android Signing
 - Keystore and credentials are gitignored (`keystore/` and `keystore.properties`)
 - `build.gradle.kts` reads signing config from `keystore.properties`
-- Signing config is conditional: builds succeed without keystore (required for F-Droid)
+- Signing config is conditional: builds succeed without keystore (unsigned). Android Check builds that way on every push
+- The keystore is the Play upload key. Play App Signing holds the app signing key
 - Backup the keystore password in a password manager
 
 ### Android Distribution
-- **GitHub Releases**: Automated via `.github/workflows/release.yml`. Push a `vX.Y.Z` tag matching versionName (for example `v1.2.0`) to test, build and publish; other tags don't release
-- **F-Droid**: Live since Apr 27, 2026 (MR #34390 merged). New version tags are picked up automatically
-- **Play Store**: closed testing on Nikhil's personal account. GitaVani moves to the OmSpark LLC organization account by app transfer, then the personal account closes (decided Dec 8, 2026). Accounts and steps: the CenterEye card app-store-accounts
-- **Releasing updates**: Bump versionCode/versionName in `build.gradle.kts`, tag `vX.Y.Z` with the same versionName, push the tag
+- **Google Play only** (since Dec 11, 2026). The package is `com.omspark.gitavani` (renamed Dec 11 from `com.nikhilsi.gitavani`; iOS keeps `com.nikhilsi.GitaVani`). The app lives in the OmSpark LLC organization account. Its production track is open: an organization account has no 12-tester rule
+- **Old Play app** (`com.nikhilsi.gitavani`): transferred from Nikhil's personal account on Dec 11, 2026, it still carried that account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old app is unpublished and being deleted
+- **GitHub Releases and F-Droid**: dropped Dec 11, 2026. The releases and their tags are deleted. `release.yml` and `fastlane/` are gone. No APK on GitHub. F-Droid will be asked to archive `com.nikhilsi.gitavani`
+- **Releasing updates**: Bump versionCode/versionName in `build.gradle.kts`. Run the unit tests and the UI tests (test emulator only). Build the signed bundle locally with `./gradlew bundleRelease`. Upload it in Play Console to production (or internal testing first) and roll it out. Accounts and steps: the CenterEye cards app-store-accounts and android-build

@@ -1,6 +1,6 @@
 # GitaVani Android
 
-The Android app of GitaVani: a clean, ad-free Bhagavad Gita reader in Kotlin and Jetpack Compose. Version 1.2.0 (versionCode 3). It matches the iOS app feature for feature.
+The Android app of GitaVani: a clean, ad-free Bhagavad Gita reader in Kotlin and Jetpack Compose. Version 1.2.0 (versionCode 3), package `com.omspark.gitavani`. It matches the iOS app feature for feature.
 
 - How the code works: [docs/android-architecture.md](../../docs/android-architecture.md)
 - The 1.2 spec, cited below as "spec N": [docs/android-1.2-spec.md](../../docs/android-1.2-spec.md)
@@ -33,7 +33,7 @@ The Android app of GitaVani: a clean, ad-free Bhagavad Gita reader in Kotlin and
 | Audio | Media3 1.11.1 (ExoPlayer, MediaSession) |
 | Build | Gradle 9.9.3, AGP 9.5.3 (built-in Kotlin), Java 17 bytecode |
 
-The app declares AndroidX libraries and kotlinx.serialization only. Media3 brings in Guava (Apache-2.0). Every library is open source, as F-Droid requires. The full table: [docs/android-architecture.md](../../docs/android-architecture.md#toolchain).
+The app declares AndroidX libraries and kotlinx.serialization only. Media3 brings in Guava (Apache-2.0). Every library is open source. The full table: [docs/android-architecture.md](../../docs/android-architecture.md#toolchain).
 
 ## Requirements
 
@@ -52,7 +52,7 @@ The app declares AndroidX libraries and kotlinx.serialization only. Media3 bring
 2. Wait for the Gradle sync.
 3. Pick an emulator or a device, then Run.
 
-The debug build installs as "GitaVani (test)" (`com.nikhilsi.gitavani.debug`), next to a store copy. The build splits the verse data from `data/` (task `splitGitaData`) and logs the sizes.
+The debug build installs as "GitaVani (test)" (`com.omspark.gitavani.debug`), next to a store copy. The build splits the verse data from `data/` (task `splitGitaData`) and logs the sizes.
 
 ### Terminal
 
@@ -82,7 +82,7 @@ android/GitaVani/
 ├── app/
 │   ├── build.gradle.kts            # version, signing, debug suffix, the data split wiring
 │   └── src/
-│       ├── main/                   # the app: java/com/nikhilsi/gitavani, assets/audio, res
+│       ├── main/                   # the app: java/com/omspark/gitavani, assets/audio, res
 │       ├── debug/                  # Learn's listener self test, debug builds only
 │       ├── test/                   # JVM unit tests
 │       └── androidTest/            # UI tests
@@ -104,7 +104,7 @@ Every source file and what it does: [docs/android-architecture.md](../../docs/an
 - `ReadingLogicTest` (28 tests): the reading rules. The same cases as iOS's `ios/ReadingLogicTests`, run against the repo's `data/` files.
 - `ChantScorerFixtureTest` (4 tests): Learn's scorer against `scripts/data/scorer_fixtures.json`, the cases the Python, Swift and Kotlin scorers share.
 
-CI runs both on pushes to `main` that touch the app or the data. The release workflow runs them too.
+CI runs both on pushes to `main` that touch the app or the data.
 
 ### UI tests: on the test emulator only
 
@@ -156,7 +156,7 @@ It fails if the iOS and Android theme colors differ, if a window or splash backg
 Debug builds take intent extras that open a screen, pick a theme, fill Favorites or start playback. For example:
 
 ```bash
-adb -s emulator-5580 shell am start -n com.nikhilsi.gitavani.debug/com.nikhilsi.gitavani.MainActivity \
+adb -s emulator-5580 shell am start -n com.omspark.gitavani.debug/com.omspark.gitavani.MainActivity \
   --es theme dusk --ei openChapter 2 --ez play true
 ```
 
@@ -166,44 +166,37 @@ The full list: [docs/android-architecture.md](../../docs/android-architecture.md
 
 | Workflow | When | What |
 |---|---|---|
-| Android Check (`.github/workflows/android-check.yml`) | Every push to `main` that touches `android/`, `data/` or the workflow. Also by hand | Unit tests and lint. Then `assembleRelease` with no keystore, from `android/GitaVani/app`, the folder F-Droid builds in |
-| Android Release (`.github/workflows/release.yml`) | A tag `vX.Y.Z` | Checks the tag matches `versionName`. Decodes the keystore, runs unit tests and lint, builds the signed APK and AAB, publishes a GitHub Release |
+| Android Check (`.github/workflows/android-check.yml`) | Every push to `main` that touches `android/`, `data/` or the workflow. Also by hand | Unit tests, lint and the UI test build. Then `assembleRelease` with no keystore, from `android/GitaVani/app`. That proves the release build works without the keystore |
 
-Both run on Ubuntu with JDK 17 (Temurin) and Gradle's cache. The UI tests don't run in CI.
+It runs on Ubuntu with JDK 17 (Temurin) and Gradle's cache. The UI tests don't run in CI. There is no release workflow: `.github/workflows/release.yml` was removed Dec 11, 2026.
 
 ## Signing
 
 - `keystore/gitavani-release.jks` and `keystore.properties` hold the release key. Both are gitignored. Keep the passwords in a password manager.
 - `keystore.properties` has `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. `storeFile` is relative to `app/`.
-- `app/build.gradle.kts` creates the release signing config only when `keystore.properties` exists. Without it the release build is unsigned. That's how F-Droid and the CI check build.
-- The release workflow writes both files from the GitHub secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS` and `KEY_PASSWORD`.
+- `app/build.gradle.kts` creates the release signing config only when `keystore.properties` exists. Without it the release build is unsigned. That's how the CI check builds.
 - On Google Play this key is the upload key. Play App Signing holds the app signing key ([docs/play_store_prep.md](../../docs/play_store_prep.md)).
 
 ## Releasing
 
 1. Bump `versionCode` and `versionName` in `app/build.gradle.kts`.
-2. Add `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` at the repo root. F-Droid shows it as the release notes. F-Droid's listing comes from the tagged commit, so refresh `full_description.txt` and the screenshots when features change.
-3. Check that F-Droid's build server can run this Gradle version and install the compile platform (spec 15).
-4. Run the unit tests and the UI tests on the test emulator. Run the contrast check if colors changed.
-5. Commit and push to `main`. Wait for Android Check to pass.
-6. Tag the exact versionName and push the tag:
+2. Run the unit tests and the UI tests on the test emulator. Run the contrast check if colors changed.
+3. Commit and push to `main`. Wait for Android Check to pass.
+4. Build the signed bundle locally. It needs `keystore.properties` and `keystore/`:
    ```bash
-   git tag v1.2.0 && git push origin v1.2.0
+   ./gradlew bundleRelease          # app/build/outputs/bundle/release/app-release.aab
    ```
-   The release workflow runs only on `vX.Y.Z` tags. It stops if the tag doesn't match versionName. iOS releases don't use `v` tags.
-7. The workflow publishes `GitaVani-<version>.apk` and `GitaVani-<version>.aab` to GitHub Releases. GitHub generates the notes.
-8. F-Droid picks up the tag. It builds from source and signs with its own key.
-9. Google Play: upload the AAB in Play Console. GitaVani moves to the OmSpark LLC organization account by app transfer (decided Dec 8, 2026). Accounts: the CenterEye card app-store-accounts. Store details: [docs/play_store_prep.md](../../docs/play_store_prep.md).
+5. In Play Console (the OmSpark LLC organization account), upload the AAB to the production track, or to internal testing first. Roll it out.
+
+Accounts and Play Console steps: the CenterEye cards app-store-accounts and android-build. Store details: [docs/play_store_prep.md](../../docs/play_store_prep.md).
 
 ## Distribution
 
 | Channel | How | Updates |
 |---|---|---|
-| GitHub Releases | The release workflow, on a `vX.Y.Z` tag | Each tag |
-| F-Droid | Live since Apr 27, 2026. Its recipe builds `android/GitaVani/app` from source and reads tags (spec 4.5.1) | Each new tag, on F-Droid's build schedule |
-| Google Play | The AAB, uploaded by hand in Play Console | By hand |
+| Google Play | The app `com.omspark.gitavani` in the OmSpark LLC organization account. The AAB, uploaded by hand in Play Console | By hand |
 
-F-Droid's listing comes from `fastlane/metadata/android/en-US/`: title, short and full descriptions, a changelog per versionCode, the icon, the feature graphic and the phone, 7-inch and 10-inch screenshots.
+Google Play is the only channel since Dec 11, 2026. GitHub Releases and F-Droid were dropped that day. The GitHub releases and their tags were deleted. `fastlane/` (F-Droid's listing) was removed. F-Droid will be asked to archive the old package, `com.nikhilsi.gitavani`.
 
 ## Size
 
@@ -215,7 +208,7 @@ F-Droid's listing comes from `fastlane/metadata/android/en-US/`: title, short an
 | `chant_data.json` and `word_times.json` | 1.2 MB |
 | Release APK (the Dec 8, 2026 build) | 142 MB |
 
-MB here means 1,000,000 bytes. Play's base limit is 500 MB (spec 4.4.7). No Play Asset Delivery is needed. F-Droid couldn't take its library.
+MB here means 1,000,000 bytes. Play's base limit is 500 MB (spec 4.4.7). No Play Asset Delivery is needed.
 
 ## License
 

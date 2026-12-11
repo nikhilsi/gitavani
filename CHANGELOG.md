@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+- Android's package is now com.omspark.gitavani (Dec 11, 2026): the applicationId, the Gradle namespace and the Kotlin packages. The debug build is com.omspark.gitavani.debug. The version stays 1.2.0 (versionCode 3). iOS keeps com.nikhilsi.GitaVani.
+- Android ships on Google Play only (Dec 11, 2026), as a new app in the OmSpark LLC organization account. The GitHub releases v1.0.0, v1.0.0-android and v1.2.0 and their tags were deleted. .github/workflows/release.yml was removed. The F-Droid listing (fastlane/) was removed. F-Droid will be asked to archive com.nikhilsi.gitavani.
+
 ## [1.2.1] iOS, live 2026-12-09, and [1.2.0] Android, released 2026-12-09
 
 iOS 1.2.1 is the readability release: the iOS entries below. Android 1.2.0 brings Android to parity with iOS 1.2 (#739): the Android entries below. Android 1.1 was never released, so Android 1.2.0 also carries 1.1's Learn and Word by word.

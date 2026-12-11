@@ -1,7 +1,7 @@
 name: Android Check
 
-# Every push to main that touches the Android app or its data: unit tests, lint, and the release build
-# with no keystore, which is how F-Droid builds it from source (docs/android-1.2-spec.md 4.3).
+# Every push to main that touches the Android app or its data: unit tests, lint, the UI test build and
+# a release build with no keystore. That last build proves the app builds without the signing key.
 on:
   push:
     branches: [main]
@@ -34,7 +34,7 @@ jobs:
         working-directory: android/GitaVani
         run: ./gradlew testDebugUnitTest lintDebug assembleDebugAndroidTest
 
-      - name: Release build without a keystore, from the folder F-Droid builds in
+      - name: Release build without a keystore, from the app folder
         working-directory: android/GitaVani/app
         run: |
           test ! -f ../keystore.properties

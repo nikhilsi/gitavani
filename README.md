@@ -50,7 +50,7 @@ Every Gita app out there is plagued with gaudy backgrounds, unreadable fonts, an
 
 ```
 GitaVani/
-├── .github/workflows/   # CI/CD (Android release on tag push)
+├── .github/workflows/   # CI (Android Check: tests, lint, an unsigned release build)
 ├── docs/                # Architecture documentation
 ├── scripts/             # Data pipeline (Python)
 │   ├── fetch_gita_data.py      # Fetch from API
@@ -58,7 +58,6 @@ GitaVani/
 ├── data/                # Generated JSON data (35.6 MB)
 ├── ios/GitaVani/        # Xcode project (SwiftUI)
 ├── android/GitaVani/    # Android Studio project (Kotlin + Compose)
-├── fastlane/            # F-Droid metadata (auto-picked up by F-Droid)
 ├── appstore/            # iOS App Store metadata & screenshots
 └── playstore/           # Google Play Store metadata & screenshots
 ```
@@ -97,22 +96,10 @@ cd android/GitaVani && ./gradlew bundleRelease
 ## Download
 
 ### Android
-- **Direct APK**: Download from [GitHub Releases](https://github.com/nikhilsi/gitavani/releases). Install directly on any Android 8.0+ device
-- **F-Droid**: [Get it on F-Droid](https://f-droid.org/packages/com.nikhilsi.gitavani/)
-- **Play Store**: Coming soon. Google needs 12 testers first (see below)
+- **Google Play**: Coming soon (`com.omspark.gitavani`). Google Play is the only Android channel. There are no APK downloads on GitHub. GitaVani is no longer on F-Droid.
 
 ### iOS
 - **App Store**: [Download on the App Store](https://apps.apple.com/us/app/gitavani/id6759077934)
-
-## Help Get GitaVani on the Play Store
-
-Google requires **12 testers** to opt in before an app can go to production on the Play Store. If you have an Android phone and want to help:
-
-1. [Join the closed test](https://play.google.com/apps/testing/com.nikhilsi.gitavani)
-2. Install the app from the Play Store link that appears
-3. That's it. You're helping an open-source, ad-free Gita app reach everyone
-
-No personal data collected. Takes 2 minutes. Thank you!
 
 ## Data Source
 

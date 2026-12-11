@@ -1,6 +1,6 @@
 # GitaVani Android: Architecture
 
-**Last updated:** December 8, 2026, for version 1.2.0 (versionCode 3)
+**Last updated:** December 11, 2026, for version 1.2.0 (versionCode 3), package `com.omspark.gitavani`
 
 For developers and AIs working on the Android code in `android/GitaVani`. The 1.2 rebuild's intent and section numbers are in [android-1.2-spec.md](android-1.2-spec.md), cited here as "spec N". Code comments also cite "PT N", the iOS parity target in [reviews/2026-12-08-ios-parity-target.md](reviews/2026-12-08-ios-parity-target.md). Where the spec and the code differ, the code wins. How to build, run, test and release: [android/GitaVani/README.md](../android/GitaVani/README.md).
 
@@ -37,7 +37,7 @@ compileSdk is 37.2 because Compose 1.13 needs 37.1 or later. The target stays 37
 - The app declares AndroidX (Jetpack) libraries and JetBrains' kotlinx.serialization. Nothing else.
 - Media3 brings in Guava (Apache-2.0). The app uses only its futures, for the media controller and the session callbacks.
 - The UI test libraries (Compose UI test, AndroidX Test runner and JUnit, UiAutomator, Espresso-Intents) are test-only. None ships in the app.
-- All of it is open source. F-Droid requires that (spec 4.5.2).
+- All of it is open source.
 
 ## Project structure
 
@@ -57,7 +57,7 @@ android/GitaVani/
         │   ├── AndroidManifest.xml
         │   ├── assets/               # in git: audio/ (701 MP3s) and now_playing.png. The build adds the data
         │   ├── res/                  # window themes per app theme, launcher and notification icons, FileProvider paths
-        │   └── java/com/nikhilsi/gitavani/
+        │   └── java/com/omspark/gitavani/
         │       ├── GitaVaniApp.kt
         │       ├── MainActivity.kt           # window theme, edge to edge, onboarding gate, debug test hooks
         │       ├── model/                    # @Serializable: Chapter, Verse, Translation, Commentary,
@@ -92,7 +92,7 @@ android/GitaVani/
 
 ### The split at build time
 
-The repo's `data/` folder is the only copy of the verse data Android uses (spec 5). `buildSrc/src/main/kotlin/SplitGitaData.kt` is a typed Gradle task. `app/build.gradle.kts` registers it as `splitGitaData` and adds its output to every variant's assets. It reads `../../data` from the Gradle root. A build needs the full repo. F-Droid's clone has it.
+The repo's `data/` folder is the only copy of the verse data Android uses (spec 5). `buildSrc/src/main/kotlin/SplitGitaData.kt` is a typed Gradle task. `app/build.gradle.kts` registers it as `splitGitaData` and adds its output to every variant's assets. It reads `../../data` from the Gradle root. A build needs the full repo.
 
 What it writes to `app/build/generated/assets/splitGitaData/`:
 - `gita_core.json`: metadata, chapters and verses, without each verse's commentaries. About 5.1 MB.
@@ -324,7 +324,7 @@ Two SharedPreferences files with iOS's key names (spec 9). Each class keeps a `M
 Debug builds read intent extras that mirror iOS's launch arguments (spec 4.2.7). Release builds ignore them (`BuildConfig.DEBUG`). The UI tests and the screenshot sweep use them.
 
 ```bash
-adb -s emulator-5580 shell am start -n com.nikhilsi.gitavani.debug/com.nikhilsi.gitavani.MainActivity <extras>
+adb -s emulator-5580 shell am start -n com.omspark.gitavani.debug/com.omspark.gitavani.MainActivity <extras>
 ```
 
 | Extras | Effect |
@@ -384,7 +384,9 @@ Spec 13 gives each difference and its reason. In short:
 
 - Commands, signing, CI and the release steps: [android/GitaVani/README.md](../android/GitaVani/README.md).
 - The configuration cache is on for every build (`gradle.properties`).
-- Debug builds have `applicationIdSuffix ".debug"`, the version suffix `-debug` and the label "GitaVani (test)". They install next to the store app.
+- The applicationId and the namespace are `com.omspark.gitavani` (renamed from `com.nikhilsi.gitavani` on Dec 11, 2026). iOS keeps `com.nikhilsi.GitaVani`.
+- Debug builds have `applicationIdSuffix ".debug"` (`com.omspark.gitavani.debug`), the version suffix `-debug` and the label "GitaVani (test)". They install next to the store app.
 - Release builds run R8 and resource shrinking. `proguard-rules.pro` keeps kotlinx.serialization's serializers for the model classes.
-- Signing is optional. `app/build.gradle.kts` creates the release signing config only when `keystore.properties` exists. F-Droid and the CI check build without it.
-- Releases are `vX.Y.Z` tags matching `versionName` (spec 4.5.4).
+- Signing is optional. `app/build.gradle.kts` creates the release signing config only when `keystore.properties` exists. The CI check builds without it, unsigned. That proves the release build works without the keystore.
+- The keystore is the Play upload key. Play App Signing holds the app signing key.
+- Releases go to Google Play only (since Dec 11, 2026), from the OmSpark LLC organization account. A release is a signed bundle built locally with `./gradlew bundleRelease` and uploaded in Play Console. There are no release tags, GitHub releases or F-Droid builds. The steps: the README's Releasing section.
