@@ -2,9 +2,9 @@
 
 **Last Updated**: December 11, 2026
 
-## Status: iOS Live on the App Store / Android on Google Play Only (not public yet)
+## Status: iOS Live on the App Store / Android in Google Play Review
 
-All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. iOS 1.2.1 (readability and fixes, build 11) has been live on the App Store since Dec 9, 2026, 9:21 PM PT. Android 1.2.0 (#739) went out on GitHub Releases Dec 9, 2026. On Dec 11, 2026 the Android package became com.omspark.gitavani and Android moved to Google Play only. GitHub Releases and F-Droid were dropped that day (see Android App below).
+All V1 + V2 + V3 (audio) features built, tested, and shipped. iOS 1.2 (the reading view and listen along) has been live on the App Store since Dec 2, 2026. iOS 1.1.0 (Word by word and Learn) went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026. iOS 1.2.1 (readability and fixes, build 11) has been live on the App Store since Dec 9, 2026, 9:21 PM PT. Android 1.2.0 (#739) went out on GitHub Releases Dec 9, 2026. On Dec 11, 2026 the Android package became com.omspark.gitavani and Android moved to Google Play only. GitHub Releases and F-Droid were dropped that day (see Android App below). Its first Play release, 1.2.0, went to Google for review the same day.
 
 ### 1.2: The Reading View and Listen Along (iOS)
 
@@ -153,10 +153,10 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 
 ## Android App
 
-**Status**: Google Play only since Dec 11, 2026. Not public yet.
+**Status**: Google Play only since Dec 11, 2026. 1.2.0 in Google's review since Dec 11.
 - **Package rename (Dec 11, 2026):** com.nikhilsi.gitavani became com.omspark.gitavani: the applicationId, the Gradle namespace and the Kotlin packages (source under app/src/*/java/com/omspark/gitavani). The debug build is com.omspark.gitavani.debug. The version stays 1.2.0 (versionCode 3). iOS is unchanged: its bundle ID stays com.nikhilsi.GitaVani.
 - **New Play app (Dec 11, 2026):** created with package com.omspark.gitavani in the OmSpark LLC organization account (ID 5724558444795565032). Its production track is open: an organization account has no 12-tester rule.
-- **Why a new app:** the old app (com.nikhilsi.gitavani), transferred from Nikhil's personal account on Dec 11, still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old Play app is unpublished and being deleted.
+- **Why a new app:** the old app (com.nikhilsi.gitavani), transferred from Nikhil's personal account on Dec 11, still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old Play app was deleted Dec 11. Play keeps it recoverable until Dec 18, 2026.
 - **GitHub Releases dropped (Dec 11, 2026):** the releases v1.0.0, v1.0.0-android and v1.2.0 and their tags were deleted. .github/workflows/release.yml was removed. No APK on GitHub going forward.
 - **F-Droid dropped (Dec 11, 2026):** fastlane/ (F-Droid's listing) was removed. F-Droid will be asked to archive com.nikhilsi.gitavani (a merge request on fdroiddata, pending Nikhil). Nikhil: nobody uses the F-Droid channel and he doesn't want it.
 - Android 1.1 was built but never released (no v1.1.0 tag). 1.2.0 carries its features.
@@ -164,7 +164,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 **1.2.0 (#739, docs/android-1.2-spec.md), built Dec 8, 2026:** steps 1 to 12 done, each with its tests and a breaker pass (docs/reviews/2026-12-08-android-*.md). It brings Android to parity with iOS 1.2: the reading view, listening to a chapter with lock screen controls, word follow, iOS's colors and rules, and a fix for a launch crash on phones with little memory. Released Dec 9, 2026 on GitHub Releases (tag v1.2.0, deleted Dec 11):
 - Help and About carry the text Nikhil approved Dec 9. The promise check: docs/reviews/2026-12-09-promise-check.md.
 - Nikhil skipped his phone checks (Dec 9). Left untested on a real phone: rotation during a Learn take, the themed icon, a Dusk cold start on Android 8 to 11, headphones out, Learn's reciter, and a hardening "muted" entry seen once.
-- Next: the first Google Play release of the new app (com.omspark.gitavani) from the OmSpark account.
+- Sent to Google for review Dec 11, 2026: production, full rollout, all 178 countries and regions. Publishing approval is off. It goes live when Google approves it. The playback declaration's video is unlisted on Nikhil's YouTube channel (https://www.youtube.com/watch?v=kp5gohwItlQ).
 
 ### What's Done (Android 1.2.0)
 - [x] Toolchain: Kotlin 2.5.0 and Jetpack Compose (BOM 2026.12.00), Gradle 9.9.3, AGP 9.5.3, target and compile Android 17 (37.2), min API 26, Java 17 bytecode
@@ -197,9 +197,11 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] OmSpark LLC organization account created and verified (Dec 8, 2026, ID 5724558444795565032)
 - [x] Transfer GitaVani to the OmSpark account: complete Dec 11, 2026, 6:24 AM PT. The transferred app kept the personal account's 12-tester rule
 - [x] Package renamed to com.omspark.gitavani and a new Play app created in the OmSpark account (Dec 11, 2026). Its production track is open
-- [x] Old Play app (com.nikhilsi.gitavani) unpublished (Dec 11, 2026). Its deletion is under way
+- [x] New app's store listing, App content (11 declarations and the media playback foreground service with its video) and the 1.2.0 production release (Dec 11, 2026)
+- [x] Old Play app (com.nikhilsi.gitavani) unpublished and deleted (Dec 11, 2026). Recoverable until Dec 18, 2026
 - [ ] Close the personal Play account (after GitaVani's developer verification is checked under OmSpark)
-- [ ] First production release of com.omspark.gitavani from the OmSpark account
+- [x] First production release of com.omspark.gitavani sent for review (Dec 11, 2026)
+- [ ] Google approves it and it goes live
 
 ### Android Feature Status
 
@@ -209,14 +211,14 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 | Word follow | Built (1.2.0) |
 | Verse screen, share, favorites, search | Built (1.2.0) |
 | Word by word and Learn | Built in 1.1, first released in 1.2.0 |
-| Onboarding, Help, About | Built; Help and About text waits on Nikhil's OK |
-| Release build | 1.2.0 release APK, 142 MB |
+| Onboarding, Help, About | Built; Nikhil approved the Help and About text Dec 9 |
+| Release build | 1.2.0 signed bundle, 144.5 MB (Play installs about 140 MB) |
 | Package | com.omspark.gitavani since Dec 11, 2026 (was com.nikhilsi.gitavani) |
 | GitHub Actions CI | Android Check done. The release workflow was removed Dec 11, 2026 |
 | GitHub Releases (APK) | Dropped Dec 11, 2026: releases and tags deleted |
 | F-Droid | Dropped Dec 11, 2026: listing removed (archive request pending Nikhil) |
-| Play Store | The only channel since Dec 11, 2026: a new app on the OmSpark account. Not public yet |
-| Production release | Next. The production track is open (no 12-tester rule) |
+| Play Store | The only channel since Dec 11, 2026: a new app on the OmSpark account. 1.2.0 in review since Dec 11 |
+| Production release | 1.2.0 sent for review Dec 11, 2026. It goes live when Google approves it |
 
 ---
 

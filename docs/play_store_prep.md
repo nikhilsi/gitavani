@@ -9,7 +9,10 @@
 ## 0. State on December 11, 2026
 
 - **New app:** package com.omspark.gitavani, created Dec 11, 2026 in the OmSpark LLC organization account (ID 5724558444795565032). Its production track is open: an organization account has no 12-tester rule.
-- **Why a new app:** the old app (com.nikhilsi.gitavani), transferred from the personal account on Dec 11, still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old Play app is unpublished and being deleted.
+- **Why a new app:** the old app (com.nikhilsi.gitavani), transferred from the personal account on Dec 11, still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old Play app was deleted Dec 11. Play keeps it recoverable until Dec 18, 2026, then deletes it for good.
+- **First release sent for review (Dec 11, 2026):** 1.2.0 (versionCode 3) to production, full rollout, all 178 countries and regions. Release notes from `playstore/metadata/release_notes.txt`. Publishing approval is off. It goes live when Google approves it.
+- **Play App Signing:** Google holds the app signing key. Nikhil's keystore is the upload key (SHA-256 BF:AF:58:05:...:16:36:09:BF).
+- **Foreground service declaration:** media playback. Play asks for it only after a bundle is uploaded. The video is 30 seconds on the test emulator: a chapter plays, the app goes to the background, and the player shows in the notification shade. It's unlisted on Nikhil's YouTube channel: https://www.youtube.com/watch?v=kp5gohwItlQ.
 - **Google Play is the only Android channel.** GitHub Releases and F-Droid were dropped Dec 11, 2026. No APK on GitHub going forward.
 - **A release:** bump versionCode and versionName in `android/GitaVani/app/build.gradle.kts`, build the signed bundle locally with `./gradlew bundleRelease`, upload it to the production track (or internal testing first) and roll it out.
 - Accounts and steps: the CenterEye cards app-store-accounts and android-build.
@@ -40,7 +43,7 @@ The bullets below describe the old app (com.nikhilsi.gitavani) on the personal a
 
 ### App Creation
 - App name: GitaVani - Bhagavad Gita
-- Package: com.omspark.gitavani (a new app in the OmSpark account, Dec 11, 2026). The first app, com.nikhilsi.gitavani (Feb 2026), is unpublished and being deleted
+- Package: com.omspark.gitavani (a new app in the OmSpark account, Dec 11, 2026). The first app, com.nikhilsi.gitavani (Feb 2026), was deleted Dec 11, 2026
 - Default language: English (United States)
 - Type: App (not Game)
 - Pricing: Free
@@ -61,6 +64,7 @@ The bullets below describe the old app (com.nikhilsi.gitavani) on the personal a
 | Government app | No |
 | Financial features | No |
 | Health app | No |
+| Foreground service | Media playback. Video: https://www.youtube.com/watch?v=kp5gohwItlQ (unlisted) |
 
 ---
 

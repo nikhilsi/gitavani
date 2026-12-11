@@ -11,7 +11,7 @@ Accounts, Play Console steps and the build machine setup live in the CenterEye c
 ## 1. The Channel
 
 - **Google Play, only.** The app is com.omspark.gitavani in the OmSpark LLC organization account (ID 5724558444795565032), created Dec 11, 2026. Its production track is open: an organization account has no 12-tester rule.
-- **The old Play app** (com.nikhilsi.gitavani) was transferred from Nikhil's personal account on Dec 11, 2026. It still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old app is unpublished and being deleted.
+- **The old Play app** (com.nikhilsi.gitavani) was transferred from Nikhil's personal account on Dec 11, 2026. It still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old app was deleted Dec 11, 2026 (Play keeps it recoverable until Dec 18).
 - **Dropped Dec 11, 2026:**
   - GitHub Releases. The releases v1.0.0, v1.0.0-android and v1.2.0 and their tags were deleted. `.github/workflows/release.yml` was removed. No APK on GitHub going forward.
   - F-Droid. `fastlane/` (F-Droid's listing) was removed. F-Droid will be asked to archive com.nikhilsi.gitavani (a merge request on fdroiddata, pending Nikhil).
@@ -46,7 +46,9 @@ Android Check (`.github/workflows/android-check.yml`) runs on every push to `mai
    # app/build/outputs/bundle/release/app-release.aab
    ```
 5. In Play Console (the OmSpark account), upload the bundle to the production track, or to internal testing first.
-6. Roll it out.
+6. Send the changes for review from Publishing overview. Publishing approval is off. The release goes live when Google approves it.
+
+The first release (Dec 11, 2026) needed two more steps. The production track needs its countries and regions. The foreground service declaration needs a video. Play asks for that declaration only after a bundle is uploaded.
 
 ---
 
