@@ -14,7 +14,7 @@ Accounts, Play Console steps and the build machine setup live in the CenterEye c
 - **The old Play app** (com.nikhilsi.gitavani) was transferred from Nikhil's personal account on Dec 11, 2026. It still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old app was deleted Dec 11, 2026 (Play keeps it recoverable until Dec 18).
 - **Dropped Dec 11, 2026:**
   - GitHub Releases. The releases v1.0.0, v1.0.0-android and v1.2.0 and their tags were deleted. `.github/workflows/release.yml` was removed. No APK on GitHub going forward.
-  - F-Droid. `fastlane/` (F-Droid's listing) was removed. F-Droid will be asked to archive com.nikhilsi.gitavani (a merge request on fdroiddata, pending Nikhil).
+  - F-Droid. `fastlane/` (F-Droid's listing) was removed. The old F-Droid listing (com.nikhilsi.gitavani) stays as it is (Nikhil, Dec 11). It gets 1.2.0 from its recipe and no updates after that. Don't push `v*` tags: F-Droid's bot watches them.
 
 ---
 

@@ -196,7 +196,7 @@ Accounts and Play Console steps: the CenterEye cards app-store-accounts and andr
 |---|---|---|
 | Google Play | The app `com.omspark.gitavani` in the OmSpark LLC organization account. The AAB, uploaded by hand in Play Console | By hand |
 
-Google Play is the only channel since Dec 11, 2026. GitHub Releases and F-Droid were dropped that day. The GitHub releases and their tags were deleted. `fastlane/` (F-Droid's listing) was removed. F-Droid will be asked to archive the old package, `com.nikhilsi.gitavani`.
+Google Play is the only channel since Dec 11, 2026. GitHub Releases and F-Droid were dropped that day. The GitHub releases and their tags were deleted. `fastlane/` (F-Droid's listing) was removed. The old F-Droid listing (`com.nikhilsi.gitavani`) stays as it is and gets no updates after 1.2.0. Don't push `v*` tags: F-Droid's bot watches them.
 
 ## Size
 

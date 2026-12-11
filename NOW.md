@@ -24,12 +24,12 @@
 ### In Flight
 
 - **iOS 1.2.1 (build 11) live on the App Store** since Dec 9, 9:21 PM PT (submitted 11:09 AM, in review at 8:54 PM). It ships #728's readability fixes, the keyboard fix, the commentary language fix and Help's icons. Checked: all UI tests on the iPhone 17 and iPad Pro 11 Simulators, and the sweeps plus two walk-throughs on Nikhil's iPhone 15 Pro. New App Store screenshots. Promise check: docs/reviews/2026-12-09-promise-check.md.
-- **Android, Google Play only (Dec 11):** the package is now com.omspark.gitavani (applicationId, namespace, Kotlin packages; debug build com.omspark.gitavani.debug). The version stays 1.2.0 (versionCode 3). The GitHub releases v1.0.0, v1.0.0-android and v1.2.0 and their tags are deleted. .github/workflows/release.yml and fastlane/ are removed. Pending Nikhil: a merge request on fdroiddata asking F-Droid to archive com.nikhilsi.gitavani.
+- **Android, Google Play only (Dec 11):** the package is now com.omspark.gitavani (applicationId, namespace, Kotlin packages; debug build com.omspark.gitavani.debug). The version stays 1.2.0 (versionCode 3). The GitHub releases v1.0.0, v1.0.0-android and v1.2.0 and their tags are deleted. .github/workflows/release.yml and fastlane/ are removed. The old F-Droid listing (com.nikhilsi.gitavani) stays as it is (Nikhil, Dec 11): no archive request and no new F-Droid app. Its recipe builds 1.2.0 from commit 47c3ba4, which is still on main. After that it gets no updates. Don't push v* tags: F-Droid's bot watches them.
 - **Google Play:** the app transfer to OmSpark completed Dec 11 at 6:24 AM PT (Play Console notice and Google support, case 5-7279000041388). The transferred app (com.nikhilsi.gitavani) still carried the personal account's rule: a closed test with 12 testers for 14 days before production. So Nikhil chose a clean start. A new Play app, com.omspark.gitavani, was created Dec 11 in the OmSpark account. Its production track is open. Version 1.2.0 (versionCode 3) went to Google for review on Dec 11: production, full rollout, all 178 countries and regions. Publishing approval is off. It goes live when Google approves it. Google says reviews usually take up to 7 days. The old app was deleted Dec 11. Play keeps it recoverable until Dec 18, 2026, then deletes it for good.
 
 ### Next
 
-1. #739: Google's review of com.omspark.gitavani 1.2.0. Once it's live: the Play link on gitavani.app and in the README, a check of developer verification under OmSpark, then close the personal Play account and ask for its $25 refund.
+1. #739: Google's review of com.omspark.gitavani 1.2.0. Once it's live: the Play link on gitavani.app and in the README, a check of developer verification under OmSpark. The personal Play account: Nikhil asked Google support to close it on Dec 11 (case 5-7279000041388, no refund wanted).
 2. The next update, both apps:
    - iOS onboarding at the largest text size: the text scrolls behind the page dots (seen on the iPhone 15 Pro, Dec 9; also in 1.2).
    - Not checked on a phone: Android's rotation during a Learn take, the themed icon, a Dusk cold start on Android 8 to 11, headphones out, Learn's reciter, a hardening "muted" entry; iOS's swipe back from a chapter with its search open.
@@ -40,7 +40,7 @@
 |---------|--------|-------|
 | iOS App Store | Live | v1.2.1 (build 11), live Dec 9, 2026. v1.2 (build 10), live Dec 2, 2026. v1.1.0 went live Nov 11, 2026. The first release, v1.0.0, went live Feb 18, 2026 |
 | Google Play | In review | The only Android channel since Dec 11, 2026. A new app, com.omspark.gitavani, in the OmSpark LLC organization account. 1.2.0 sent for review Dec 11, 2026. The old app (com.nikhilsi.gitavani) was deleted Dec 11 (recoverable until Dec 18) |
-| F-Droid | Dropped | Dec 11, 2026: fastlane/ (the listing) removed. A merge request on fdroiddata will ask F-Droid to archive com.nikhilsi.gitavani (pending Nikhil). Was live since Apr 27, 2026 |
+| F-Droid | Dropped | Dec 11, 2026: fastlane/ (the listing) removed. The old listing (com.nikhilsi.gitavani) stays and gets 1.2.0 from its recipe, then no updates. Was live since Apr 27, 2026 |
 | GitHub Releases | Dropped | Dec 11, 2026: the releases v1.0.0, v1.0.0-android and v1.2.0 and their tags deleted. release.yml removed. No APK on GitHub going forward |
 
 ### Active

@@ -175,7 +175,7 @@ Tablet screenshots (same sequence, 4 screens):
 | Internal testing release | Done for the first app (Feb 19, 2026) |
 | GitHub Actions CI (Android Check) | Done. The release workflow was removed Dec 11, 2026 |
 | GitHub Releases (APK download) | Dropped Dec 11, 2026: releases and tags deleted |
-| F-Droid (MR #34390, live Apr 27, 2026) | Dropped Dec 11, 2026: listing removed. Archive request on fdroiddata pending Nikhil |
+| F-Droid (MR #34390, live Apr 27, 2026) | Dropped Dec 11, 2026: listing removed. The old listing stays and gets 1.2.0 from its recipe, then no updates |
 | Closed testing (12 testers) | Not needed: the new app is on the OmSpark organization account |
 | Target API 36 (policy issue since Aug 30, 2026) | Done: 1.2.0 targets 37 (#739) |
 | Trader status declaration (by Feb 2027) | Done: non-trader on the personal account. The OmSpark account is a trader |

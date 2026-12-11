@@ -158,7 +158,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - **New Play app (Dec 11, 2026):** created with package com.omspark.gitavani in the OmSpark LLC organization account (ID 5724558444795565032). Its production track is open: an organization account has no 12-tester rule.
 - **Why a new app:** the old app (com.nikhilsi.gitavani), transferred from Nikhil's personal account on Dec 11, still carried the personal account's rule (a closed test with 12 testers for 14 days before production). Nikhil chose a clean start under OmSpark. The old Play app was deleted Dec 11. Play keeps it recoverable until Dec 18, 2026.
 - **GitHub Releases dropped (Dec 11, 2026):** the releases v1.0.0, v1.0.0-android and v1.2.0 and their tags were deleted. .github/workflows/release.yml was removed. No APK on GitHub going forward.
-- **F-Droid dropped (Dec 11, 2026):** fastlane/ (F-Droid's listing) was removed. F-Droid will be asked to archive com.nikhilsi.gitavani (a merge request on fdroiddata, pending Nikhil). Nikhil: nobody uses the F-Droid channel and he doesn't want it.
+- **F-Droid dropped (Dec 11, 2026):** fastlane/ (F-Droid's listing) was removed. Nikhil: nobody uses the F-Droid channel and he doesn't want it. The old F-Droid listing (com.nikhilsi.gitavani) stays as it is (Nikhil, Dec 11): no archive request and no new F-Droid app. Its recipe builds 1.2.0 from commit 47c3ba4, which is still on main. After that it gets no updates. Don't push v* tags: F-Droid's bot watches them.
 - Android 1.1 was built but never released (no v1.1.0 tag). 1.2.0 carries its features.
 
 **1.2.0 (#739, docs/android-1.2-spec.md), built Dec 8, 2026:** steps 1 to 12 done, each with its tests and a breaker pass (docs/reviews/2026-12-08-android-*.md). It brings Android to parity with iOS 1.2: the reading view, listening to a chapter with lock screen controls, word follow, iOS's colors and rules, and a fix for a launch crash on phones with little memory. Released Dec 9, 2026 on GitHub Releases (tag v1.2.0, deleted Dec 11):
@@ -190,7 +190,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Release workflow (.github/workflows/release.yml) removed (Dec 11, 2026). A release is a signed bundle built locally with `./gradlew bundleRelease` and uploaded in Play Console
 - [x] GitHub Releases dropped (Dec 11, 2026): v1.0.0, v1.0.0-android and v1.2.0 and their tags deleted
 - [x] F-Droid dropped (Dec 11, 2026): fastlane/ removed. It had been live since Apr 27, 2026 ([MR #34390](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/34390))
-- [ ] Ask F-Droid to archive com.nikhilsi.gitavani: a merge request on fdroiddata (pending Nikhil)
+- [x] The old F-Droid listing left as it is (Nikhil, Dec 11, 2026). Its recipe builds 1.2.0 from 47c3ba4. No v* tags from now on
 - [x] Play Store developer account, device and phone verification, listing, internal testing release (v1.0.0, Feb 19)
 - [x] Identity verification: no longer pending (checked Dec 8, 2026)
 - [x] Trader status: non-trader on the personal account (Dec 8, 2026)
@@ -199,7 +199,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Package renamed to com.omspark.gitavani and a new Play app created in the OmSpark account (Dec 11, 2026). Its production track is open
 - [x] New app's store listing, App content (11 declarations and the media playback foreground service with its video) and the 1.2.0 production release (Dec 11, 2026)
 - [x] Old Play app (com.nikhilsi.gitavani) unpublished and deleted (Dec 11, 2026). Recoverable until Dec 18, 2026
-- [ ] Close the personal Play account (after GitaVani's developer verification is checked under OmSpark)
+- [ ] Close the personal Play account: asked of Google Play support Dec 11, 2026 (case 5-7279000041388)
 - [x] First production release of com.omspark.gitavani sent for review (Dec 11, 2026)
 - [ ] Google approves it and it goes live
 
@@ -216,7 +216,7 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 | Package | com.omspark.gitavani since Dec 11, 2026 (was com.nikhilsi.gitavani) |
 | GitHub Actions CI | Android Check done. The release workflow was removed Dec 11, 2026 |
 | GitHub Releases (APK) | Dropped Dec 11, 2026: releases and tags deleted |
-| F-Droid | Dropped Dec 11, 2026: listing removed (archive request pending Nikhil) |
+| F-Droid | Dropped Dec 11, 2026. The old listing stays and gets 1.2.0 from its recipe, then no updates |
 | Play Store | The only channel since Dec 11, 2026: a new app on the OmSpark account. 1.2.0 in review since Dec 11 |
 | Production release | 1.2.0 sent for review Dec 11, 2026. It goes live when Google approves it |
 
