@@ -188,7 +188,8 @@ Design: docs/reading-view-spec.md. Reviews: docs/reviews/reading-view-spec-revie
 - [x] Identity verification: no longer pending (checked Dec 8, 2026)
 - [x] Trader status: non-trader on the personal account (Dec 8, 2026)
 - [x] OmSpark LLC organization account created and verified (Dec 8, 2026, ID 5724558444795565032)
-- [ ] Transfer GitaVani to the OmSpark account, then close the personal account (decided Dec 8, 2026). No 12 testers needed after the move
+- [x] Transfer GitaVani to the OmSpark account: complete Dec 11, 2026, 6:24 AM PT. No 12 testers needed there
+- [ ] Close the personal Play account (after GitaVani's developer verification is checked under OmSpark)
 - [ ] Production release from the OmSpark account
 
 ### Android Feature Status

@@ -1,6 +1,6 @@
 # Now: Current Priorities
 
-**Last Updated**: December 10, 2026
+**Last Updated**: December 11, 2026
 
 ## Phase: Android 1.2.0 and iOS 1.2.1 out, Google Play next
 
@@ -25,11 +25,11 @@
 
 - **iOS 1.2.1 (build 11) live on the App Store** since Dec 9, 9:21 PM PT (submitted 11:09 AM, in review at 8:54 PM). It ships #728's readability fixes, the keyboard fix, the commentary language fix and Help's icons. Checked: all UI tests on the iPhone 17 and iPad Pro 11 Simulators, and the sweeps plus two walk-throughs on Nikhil's iPhone 15 Pro. New App Store screenshots. Promise check: docs/reviews/2026-12-09-promise-check.md.
 - **Android 1.2.0** on GitHub Releases since Dec 9. F-Droid's checkupdates bot added the 1.2.0 build to the recipe on Dec 10 (commit 47c3ba4). It builds in F-Droid's next build cycle; the last one ran Dec 7 to 9. Check f-droid.org shows 1.2.0.
-- **Google Play:** the app transfer to OmSpark was confirmed by Google support Dec 8 (2 business days, can't be expedited). No completion notice yet on Dec 10, 6:45 AM PT.
+- **Google Play:** the app transfer to OmSpark completed Dec 11 at 6:24 AM PT (Play Console notice and Google support, case 5-7279000041388). GitaVani is in the OmSpark account. The Play steps (#739) start, each Play Console step on Nikhil's go.
 
 ### Next
 
-1. #739, Google Play on the OmSpark account once the transfer lands (about Dec 10 or 11): internal test, app content (with the foreground service video, recorded on the emulator), the store listing for Nikhil's OK, production on his go. Then close the personal account.
+1. #739, Google Play on the OmSpark account (the transfer landed Dec 11): internal test, app content (with the foreground service video, recorded on the emulator), the store listing for Nikhil's OK, production on his go. Then close the personal account.
 2. The next update, both apps:
    - iOS onboarding at the largest text size: the text scrolls behind the page dots (seen on the iPhone 15 Pro, Dec 9; also in 1.2).
    - F-Droid's fixed listing (new tablet screenshots, clean status bars, "more contrast") is on main and ships with the next Android version.
