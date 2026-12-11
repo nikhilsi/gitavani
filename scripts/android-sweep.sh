@@ -14,7 +14,7 @@ export ANDROID_HOME="$SDK"
 export ANDROID_SERIAL=emulator-5580
 export JAVA_HOME="${JAVA_HOME:-/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home}"
 ADB=("$SDK/platform-tools/adb" -s "$ANDROID_SERIAL")
-APP=com.nikhilsi.gitavani.debug
+APP=com.omspark.gitavani.debug
 
 if [[ "$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" != "1" ]]; then
   echo "no booted emulator at $ANDROID_SERIAL; run scripts/emulator.sh start <avd> first"
@@ -24,7 +24,7 @@ fi
 "${ADB[@]}" uninstall "$APP.test" >/dev/null 2>&1 || true
 log="${TMPDIR:-/tmp}/gitavani-sweep.log"
 (cd "$ROOT/android/GitaVani" && ./gradlew connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.nikhilsi.gitavani.SweepTest \
+  -Pandroid.testInstrumentationRunnerArguments.class=com.omspark.gitavani.SweepTest \
   -Pandroid.testInstrumentationRunnerArguments.sweep=true \
   "-Pandroid.testInstrumentationRunnerArguments.scales=$SCALES" \
   -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \

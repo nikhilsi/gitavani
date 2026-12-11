@@ -21,12 +21,12 @@ if [[ "$("${ADB[@]}" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
   echo "no booted emulator at $ANDROID_SERIAL; run scripts/emulator.sh start <avd> first"
   exit 1
 fi
-"${ADB[@]}" uninstall com.nikhilsi.gitavani.debug >/dev/null 2>&1 || true
-"${ADB[@]}" uninstall com.nikhilsi.gitavani.debug.test >/dev/null 2>&1 || true
+"${ADB[@]}" uninstall com.omspark.gitavani.debug >/dev/null 2>&1 || true
+"${ADB[@]}" uninstall com.omspark.gitavani.debug.test >/dev/null 2>&1 || true
 rm -rf "${RESULTS:?}"
 
 filter=()
-[[ -n "${1:-}" ]] && filter=("-Pandroid.testInstrumentationRunnerArguments.class=com.nikhilsi.gitavani.$1")
+[[ -n "${1:-}" ]] && filter=("-Pandroid.testInstrumentationRunnerArguments.class=com.omspark.gitavani.$1")
 log="${TMPDIR:-/tmp}/gitavani-ui-tests.log"
 (cd "$ROOT/android/GitaVani" && ./gradlew connectedDebugAndroidTest ${filter[@]+"${filter[@]}"} --console=plain > "$log" 2>&1) || true
 

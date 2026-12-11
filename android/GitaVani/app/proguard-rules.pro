@@ -7,10 +7,10 @@
 -keepclasseswithmembers class kotlinx.serialization.json.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
--keep,includedescriptorclasses class com.nikhilsi.gitavani.model.**$$serializer { *; }
--keepclassmembers class com.nikhilsi.gitavani.model.** {
+-keep,includedescriptorclasses class com.omspark.gitavani.model.**$$serializer { *; }
+-keepclassmembers class com.omspark.gitavani.model.** {
     *** Companion;
 }
--keepclasseswithmembers class com.nikhilsi.gitavani.model.** {
+-keepclasseswithmembers class com.omspark.gitavani.model.** {
     kotlinx.serialization.KSerializer serializer(...);
 }

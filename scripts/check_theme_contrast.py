@@ -32,7 +32,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SWIFT = os.path.join(ROOT, "ios", "GitaVani", "GitaVani", "Theme", "AppTheme.swift")
-KOTLIN = os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "java", "com", "nikhilsi", "gitavani",
+KOTLIN = os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "java", "com", "omspark", "gitavani",
                       "theme", "AppTheme.kt")
 RES = os.path.join(ROOT, "android", "GitaVani", "app", "src", "main", "res")
 ROLES = ["backgroundColor", "primaryTextColor", "secondaryTextColor", "accentColor", "cardBackgroundColor",

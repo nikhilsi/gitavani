@@ -14,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.nikhilsi.gitavani"
+    namespace = "com.omspark.gitavani"
     // Compile against Android 17 QPR2 (37.2): Compose 1.13 needs 37.1 or later. QPR2 changes no target
     // behavior; targetSdk stays 37 (spec 4.1).
     compileSdk {
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.nikhilsi.gitavani"
+        applicationId = "com.omspark.gitavani"
         manifestPlaceholders["appLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 37
@@ -33,7 +33,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // Signing exists only when keystore.properties does. F-Droid and the CI check build without it, unsigned;
+    // Signing exists only when keystore.properties does. The CI check builds without it, unsigned;
     // AGP 9 refuses an empty keystore path.
     signingConfigs {
         if (keystorePropertiesFile.exists()) {
@@ -89,7 +89,7 @@ kotlin {
 }
 
 // The verse data comes from the repo's data/ folder, split at build time (docs/android-1.2-spec.md 5).
-// The Gradle root is android/GitaVani, so data/ is two folders up. F-Droid's clone includes it.
+// The Gradle root is android/GitaVani, so data/ is two folders up.
 val splitGitaData = tasks.register<SplitGitaData>("splitGitaData") {
     val data = rootProject.layout.projectDirectory.dir("../../data")
     gitaData.set(data.file("gita_data.json"))
